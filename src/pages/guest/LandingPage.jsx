@@ -1,8 +1,6 @@
 import Home from "./sections/Home";
+import ProblemSection from "./sections/ProblemSection";
 import About from "./sections/About";
-import OrdinaryTravel from "./sections/OrdinaryTravel";
-import FindYourPlace from "./sections/FindYourPlace";
-import Recomendations from "./sections/Recomendations";
 import HowItWorks from "./sections/HowItWorks";
 
 // Menyusun semua section landing page. Tambah section baru di sini.
@@ -12,22 +10,15 @@ function LandingPage() {
       <div id="home">
         <Home />
       </div>
+      <div id="problem">
+        <ProblemSection />
+      </div>
       <div id="about">
-        < About />
+        <About />
       </div>
-      <div id="ordinary-travel">
-        < OrdinaryTravel />
+      <div id="how-it-works">
+        <HowItWorks />
       </div>
-      <div id="find-your-place">
-        < FindYourPlace />
-      </div>
-      <div id="recomendations" className="sticky top-0 z-0">
-        < Recomendations />
-      </div>
-      <div id="how-it-works" className="relative z-10">
-        < HowItWorks />
-      </div>
-      
     </>
   );
 }

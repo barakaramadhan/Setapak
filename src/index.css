@@ -11,24 +11,32 @@
   font-style: normal;
 }
 
-@theme {
-  --font-clash: "Clash Display", sans-serif;
-  --font-jakarta: "Plus Jakarta Sans", sans-serif;
-
-  --color-white-new: #F3EBDD;
-  --color-dark-brown-new: #29241F;
-  --color-brown-mid: #75604A;
-  --color-light-brown-new: #C8AA78;
-  --color-grey-new: #B9B1A3;
-  --color-new-bright: #FDFDFD;
-  --color-bright-white: #FAFAFA;
-  --color-grey-light: #292929;
-  --color-grey-label: #969696;
-  --color-arctic-blue: #83ADD0
+@font-face {
+  font-family: "Clash Display Static";
+  src: url("./assets/fonts/ClashDisplay-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
 }
 
-@layer base{
-  body{
+@theme {
+  --font-clash: "Clash Display", sans-serif;
+  --font-clash-static: "Clash Display Static", sans-serif;
+  --font-jakarta: "Plus Jakarta Sans", sans-serif;
+
+  --color-white-new: #f3ebdd;
+  --color-dark-brown-new: #29241f;
+  --color-brown-mid: #75604a;
+  --color-light-brown-new: #c8aa78;
+  --color-grey-new: #b9b1a3;
+  --color-new-bright: #fdfdfd;
+  --color-bright-white: #fafafa;
+  --color-grey-light: #292929;
+  --color-grey-label: #969696;
+  --color-arctic-blue: #83add0;
+}
+
+@layer base {
+  body {
     @apply bg-bright-white;
   }
 }
