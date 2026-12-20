@@ -1,0 +1,84 @@
+import React, { useState } from 'react'
+
+const faqs = [
+  {
+    question: 'Is Setapak free?',
+    answer:
+      "Yes, Setapak is free to use while we're in early access. If that changes, we'll let you know first.",
+  },
+  {
+    question: 'How accurate are the cost estimates?',
+    answer:
+      "Setapak gives you a realistic ballpark so you can plan around your budget, but they're estimates, not exact quotes. Prices for hotels, transport, and tickets can change with the date and season, so double-check the big costs before you book.",
+  },
+  {
+    question: 'How does Setapak build an itinerary?',
+    answer:
+     "Enter your destination, dates, and budget. AI plans each day, and you can edit anything afterwards.",
+  },
+  {
+    question: 'Can I edit and share it?',
+    answer:
+      "Yes. The plan is just a starting point. Edit any day or activity, save it, and share it with everyone coming along.",
+  },
+]
+
+function FaqSection() {
+  const [openIndex, setOpenIndex] = useState(2)
+
+  const handleToggle = (index) => {
+    setOpenIndex((prev) => (prev === index ? null : index))
+  }
+
+  return (
+   <section className='bg-[#FFF8F4] px-16 py-28 flex items-start justify-between gap-16'>
+     <div>
+        <h3 className='font-jakarta font-bold text-sm pb-2.5 text-red-muted'>FAQ</h3>
+        <h1 className='font-clash font-bold text-5xl text-blue-dark max-w-[451px]'>Questions people often ask.</h1>
+     </div>
+    
+    {/* bagian FAQ */}
+     <div className='flex-1 max-w-3xl flex flex-col gap-4'>
+       {faqs.map((item, index) => {
+         const isOpen = openIndex === index
+
+         return (
+           <div
+             key={item.question}
+             className='bg-white rounded-2xl px-7 py-6'
+           >
+             <button
+               type='button'
+               onClick={() => handleToggle(index)}
+               aria-expanded={isOpen}
+               className='w-full flex items-center justify-between text-left gap-4'
+             >
+               <span className='font-jakarta font-bold text-base text-blue-dark'>
+                 {item.question}
+               </span>
+               <i
+                 aria-hidden='true'
+                 className={`fi fi-rr-angle-down text-blue-dark text-base leading-none shrink-0 transition-transform duration-300 ease-out ${isOpen ? 'rotate-180' : 'rotate-0'}`}
+               />
+             </button>
+
+             <div
+               className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+             >
+               <div className='overflow-hidden'>
+                 <p
+                   className={`font-jakarta text-base font-normal text-[#969696] pt-4 leading-relaxed transition-opacity duration-300 ease-out ${isOpen ? 'opacity-100' : 'opacity-0'}`}
+                 >
+                   {item.answer}
+                 </p>
+               </div>
+             </div>
+           </div>
+         )
+       })}
+     </div>
+   </section>
+  )
+}
+
+export default FaqSection

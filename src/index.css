@@ -33,6 +33,14 @@
   --color-grey-light: #292929;
   --color-grey-label: #969696;
   --color-arctic-blue: #83add0;
+  --color-red-muted: #BA4B40;
+  --color-dark-description: #14202F;
+  --color-crimson-muted: #B8453A;
+  --color-badge-red: #FFE6DC;
+  --color-blue-muted: #2B4C73;
+  --color-brown-muted: #D2AD72;
+  --color-dark-blue: #1E3A5A;
+  --color-blue-dark: #14202F;
 }
 
 @layer base {

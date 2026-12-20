@@ -33,7 +33,9 @@ function Home() {
       {/* desc and button */}
       <div className="absolute bottom-12 left-0 right-0 z-40 flex items-center justify-between px-14">
         <p className="max-w-[500px] text-base font-jakarta font-semibold text-white">
-          Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt 
+          Every journey starts with a plan. Let SETAPAK turn your travel ideas
+          into personalized itineraries, tailored to your budget and
+          preferences.
         </p>
 
         {/* button masih sementara karna belom di buat */}

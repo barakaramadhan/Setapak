@@ -4,7 +4,7 @@ import ImageFooter from "../../assets/images/footer/imagefooter.webp";
 
 function Footer() {
   return (
-    <footer id="footer" className="relative w-full overflow-hidden bg-black font-sans text-grey-light">
+    <footer id="footer" className="relative w-full overflow-hidden bg-black font-sans text-grey-light rounded-t-4xl">
       {/* Foto latar (img, paling belakang) */}
       <img
         src={ImageFooter}
@@ -47,9 +47,7 @@ function Footer() {
       {/* TABLET: pb ditambah jadi 16 supaya jarak ke SVG lebih lega (mobile tetap max-sm:pb-10) */}
       <section className="relative mb-10 z-10 flex items-center justify-between gap-8 px-20 pt-7 pb-10 text-white max-lg:mb-0 max-lg:px-8 max-lg:pt-6 max-lg:pb-16 max-sm:mb-10 max-sm:flex-col max-sm:gap-4 max-sm:px-5 max-sm:pt-20 max-sm:pb-10">
         <h2 className="text-8xl font-bold leading-none font-clash text-bright-white max-lg:text-6xl max-sm:text-5xl max-sm:-ml-20">
-          Start
-          <br />
-          Exploring.
+         Be the first to try Setapak.
         </h2>
 
         {/* Blok kanan: pakai relative + top, bukan mt */}
