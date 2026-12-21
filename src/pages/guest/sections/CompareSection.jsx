@@ -5,17 +5,76 @@ import ImageLombok from "../../../assets/images/lombok.png";
 function CompareSection() {
   return (
     <section className="bg-[#FFE6DC] px-16 py-28">
-      <div>
-        <h3 className="text-red-muted font-jakarta font-bold text-sm pb-2.5">
-          COMPARE
-        </h3>
-        <h1 className="font-clash font-bold text-5xl text-dark-blue max-w-[789px]">
-          Bali or Lombok? Let the data decide.
-        </h1>
-        <p className="font-jakarta font-normal text-base text-dark-description max-w-[789px] pt-6">
-          Pick two destinations and enter your budget. Setapak compares costs
-          and atmosphere, then tells you which one fits.
-        </p>
+      <div className="flex items-center gap-9">
+        <div>
+          <h3 className="text-red-muted font-jakarta font-bold text-sm pb-2.5">
+            COMPARE
+          </h3>
+          <h1 className="font-clash font-bold text-5xl text-dark-blue max-w-[789px]">
+            Bali or Lombok? Let the data decide.
+          </h1>
+          <p className="font-jakarta font-normal text-base text-dark-description max-w-[617px] pt-6">
+            Pick two destinations and enter your budget. Setapak compares costs
+            and atmosphere, then tells you which one fits.
+          </p>
+        </div>
+
+        <div className="relative w-[489px] h-[230px] mt-4">
+          <svg
+            width="489"
+            height="230"
+            viewBox="0 0 489 230"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="relative"
+          >
+            <path
+              d="M1.5 146.6C25 173 52 190 80 195C100 199 120 197 138 193C165 186 182 163 182 135C182 115 171 104 158 104C143 104 134 116 134 132C134 160 155 180 188 180C235 180 292 148 292 98C292 45 325 18 374 18C392 18 409 22 425 27.5"
+              stroke="#B84C3E"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeDasharray="3 8"
+            />
+            <path
+              d="M474.308 7.64052L444.764 2.43107C437.149 1.08843 429.888 6.17279 428.545 13.7873L423.336 43.3315C421.993 50.9461 427.078 58.2073 434.692 59.5499L464.237 64.7594C471.851 66.102 479.112 61.0177 480.455 53.4031L485.664 23.8589C487.007 16.2444 481.923 8.98317 474.308 7.64052Z"
+              fill="#D2AE72"
+            />
+            <path
+              d="M452.547 44.6742C452.547 44.6742 462.51 38.5614 463.66 32.037C464.063 29.7516 463.542 27.3998 462.211 25.4988C460.879 23.5978 458.848 22.3035 456.562 21.9005C454.277 21.4975 451.925 22.0189 450.024 23.35C448.123 24.6811 446.829 26.7128 446.426 28.9982C445.275 35.5225 452.547 44.6742 452.547 44.6742Z"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              stroke="#152032"
+            />
+            <path
+              d="M458.12 31.0603C457.821 32.76 456.2 33.8949 454.5 33.5952C452.8 33.2955 451.665 31.6747 451.965 29.975C452.265 28.2753 453.886 27.1404 455.585 27.4401C457.285 27.7398 458.42 29.3606 458.12 31.0603Z"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              stroke="#152032"
+            />
+            <path
+              d="M118.425 166.59L90.8508 171.452C83.2363 172.794 78.1519 180.056 79.4946 187.67L84.3567 215.245C85.6993 222.859 92.9606 227.944 100.575 226.601L128.15 221.739C135.764 220.396 140.849 213.135 139.506 205.52L134.644 177.946C133.301 170.331 126.04 165.247 118.425 166.59Z"
+              fill="#2A466B"
+            />
+            <path
+              d="M118.964 183.08L108.554 197.947M108.554 197.947L97.4035 195.174L118.964 183.08L114.973 207.477L108.554 197.947Z"
+              strokeWidth="2.33333"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              stroke="white"
+            />
+          </svg>
+          <div className="bg-[#FFF8F4] w-[250px] h-[130px] py-6 px-7 rounded-3xl absolute left-[150px] top-[38px] -rotate-4">
+            <p className="font-jakarta font-normal text-sm text-blue-dark pb-2">
+              Your budget
+            </p>
+            <h2 className="font-clash font-bold text-3xl text-blue-dark pb-3">
+              IDR 3.0M
+            </h2>
+            <div className="bg-red-muted w-[148px] h-[10px] rounded-full"></div>
+          </div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-16">
@@ -47,7 +106,9 @@ function CompareSection() {
               </p>
             </div>
             <div className="flex items-center justify-between py-2">
-              <h3 className="font-jakarta font-normal text-sm text-white">Vibe</h3>
+              <h3 className="font-jakarta font-normal text-sm text-white">
+                Vibe
+              </h3>
               <p className="font-jakarta font-bold text-sm text-white">
                 Lively, crowded
               </p>
@@ -55,11 +116,17 @@ function CompareSection() {
           </div>
         </div>
 
-        <div className="bg-brown-muted rounded-2xl overflow-hidden shadow-md">
+        {/* Hanya bagian ini yang diubah */}
+        <div className="relative bg-brown-muted rounded-2xl shadow-md">
+          <div className="bg-red-muted px-6 py-2 rounded-full absolute -top-4 right-8 z-10">
+            <p className="font-jakarta font-bold text-base text-white text-center">
+              Fits your budget
+            </p>
+          </div>
           <img
             src={ImageLombok}
             alt="Lombok"
-            className="w-full h-36 object-cover object-center"
+            className="w-full h-36 object-cover object-center rounded-t-2xl"
           />
           <div className="px-6 py-8">
             <h2 className="font-clash font-bold text-3xl text-blue-dark mb-2">
@@ -82,7 +149,9 @@ function CompareSection() {
               </p>
             </div>
             <div className="flex items-center justify-between py-2">
-              <h3 className="font-jakarta font-normal text-sm text-blue-dark">Vibe</h3>
+              <h3 className="font-jakarta font-normal text-sm text-blue-dark">
+                Vibe
+              </h3>
               <p className="font-jakarta font-bold text-sm text-blue-dark">
                 Calm, scenic
               </p>

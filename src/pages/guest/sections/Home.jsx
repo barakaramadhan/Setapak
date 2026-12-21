@@ -1,6 +1,7 @@
 import React from "react";
 import ImageFull from "../../../assets/images/fullimagehero.png";
 import ImageGapura from "../../../assets/images/gapuraimage.png";
+import SwapButton from "../../../components/ui/SwapButton";
 
 function Home() {
   return (
@@ -38,10 +39,9 @@ function Home() {
           preferences.
         </p>
 
-        {/* button masih sementara karna belom di buat */}
-        <button className="mt-4 rounded-full bg-white px-6 py-3 text-black hover:bg-gray-200">
-          Pelajari Lebih Lanjut
-        </button>
+        <SwapButton>
+          Let's Go
+        </SwapButton>
       </div>
     </section>
   );
