@@ -1,9 +1,10 @@
 import Home from "./sections/Home";
-import About from "./sections/About";
-import OrdinaryTravel from "./sections/OrdinaryTravel";
-import FindYourPlace from "./sections/FindYourPlace";
-import Recomendations from "./sections/Recomendations";
-import HowItWorks from "./sections/HowItWorks";
+import ProblemSection from "./sections/ProblemSection";
+import WhySection from "./sections/WhySection";
+import CompareSection from "./sections/CompareSection";
+import HowItWorksSection from "./sections/HowItWorksSection";
+import FutureUsersSection from "./sections/FutureUsersSection";
+import FaqSection from "./sections/FaqSection";
 
 // Menyusun semua section landing page. Tambah section baru di sini.
 function LandingPage() {
@@ -12,22 +13,24 @@ function LandingPage() {
       <div id="home">
         <Home />
       </div>
-      <div id="about">
-        < About />
+      <div id="problem">
+        <ProblemSection />
       </div>
-      <div id="ordinary-travel">
-        < OrdinaryTravel />
+      <div id="why">
+        <WhySection />
       </div>
-      <div id="find-your-place">
-        < FindYourPlace />
+      <div id="compare">
+        <CompareSection />
       </div>
-      <div id="recomendations" className="sticky top-0 z-0">
-        < Recomendations />
+      <div id="how-it-works" className="relative z-10 bg-bright-white">
+        <HowItWorksSection />
       </div>
-      <div id="how-it-works" className="relative z-10">
-        < HowItWorks />
+      <div id="future" className="relative z-10 bg-bright-white">
+        <FutureUsersSection />
       </div>
-      
+      <div id="faq" className="relative z-10 bg-bright-white">
+        <FaqSection />
+      </div>
     </>
   );
 }

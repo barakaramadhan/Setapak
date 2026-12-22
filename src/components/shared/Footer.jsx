@@ -1,10 +1,11 @@
 import React from "react";
 import FillButton from "../ui/FillButton";
 import ImageFooter from "../../assets/images/footer/imagefooter.webp";
+import LogoSetapakFooter from"../../assets/images/footer/logosetapakfooter.png"
 
 function Footer() {
   return (
-    <footer id="footer" className="relative w-full overflow-hidden bg-black font-sans text-grey-light">
+    <footer id="footer" className="relative w-full overflow-hidden bg-black font-sans text-grey-light rounded-t-4xl">
       {/* Foto latar (img, paling belakang) */}
       <img
         src={ImageFooter}
@@ -25,7 +26,7 @@ function Footer() {
       >
         <path
           d="M-8 15.7433C93.5339 -11.6046 151.26 2.21836 250 15.7433C432.108 40.6876 497.94 120.478 649 190.606C765.861 227.599 842.801 227.471 1005.5 180.647C1099.36 155.303 1159.87 179.455 1272 243.034V500H-8V15.7433Z"
-          fill="#FAFAFA"
+          fill="#FFF8F4"
         />
       </svg>
 
@@ -47,9 +48,7 @@ function Footer() {
       {/* TABLET: pb ditambah jadi 16 supaya jarak ke SVG lebih lega (mobile tetap max-sm:pb-10) */}
       <section className="relative mb-10 z-10 flex items-center justify-between gap-8 px-20 pt-7 pb-10 text-white max-lg:mb-0 max-lg:px-8 max-lg:pt-6 max-lg:pb-16 max-sm:mb-10 max-sm:flex-col max-sm:gap-4 max-sm:px-5 max-sm:pt-20 max-sm:pb-10">
         <h2 className="text-8xl font-bold leading-none font-clash text-bright-white max-lg:text-6xl max-sm:text-5xl max-sm:-ml-20">
-          Start
-          <br />
-          Exploring.
+         Be the first to try Setapak.
         </h2>
 
         {/* Blok kanan: pakai relative + top, bukan mt */}
@@ -163,92 +162,68 @@ function Footer() {
             fillClassName="bg-bright-white text-dark-brown-new"
           >
             Start Planning
-          </FillButton> 
+          </FillButton>
         </div>
       </section>
 
       {/* 2. Brand + Social (di atas area putih) */}
-      <section className="relative z-10 flex items-start justify-between gap-10 px-12 pt-14 pb-14 max-lg:px-8 max-lg:pt-6 max-lg:pb-4 max-sm:flex-col max-sm:gap-8 max-sm:px-5 max-sm:pt-24 max-sm:pb-0">
+      <section className="relative z-10 flex items-start justify-between gap-10 px-11 pt-0 pb-28 max-sm:flex-col max-sm:gap-8 max-sm:px-5 max-sm:pt-24 max-sm:pb-0">
         {/* Brand */}
-        <div className="flex max-w-xs flex-col gap-3 max-sm:gap-2">
-          <h2 className="text-4xl font-bold font-clash text-grey-light uppercase max-lg:text-4xl max-sm:text-black max-sm:text-3xl">
-            SETAPAK
-          </h2>
+        <div className="flex max-w-[340px] flex-col gap-2 max-sm:max-w-xs">
+          <img src={LogoSetapakFooter} alt="" className="w-62 max-sm:w-full" />
 
-          <p className="text-base font-jakarta font-normal leading-relaxed text-grey-light max-lg:text-base max-sm:text-sm max-sm:leading-snug max-sm:text-black">
+          <p className="text-base font-jakarta font-normal leading-tight text-grey-light max-sm:text-sm max-sm:leading-snug max-sm:text-black">
             Discover new places, explore local experiences, and create
             meaningful journeys filled with unforgettable moments with Setapak.
           </p>
         </div>
 
-        {/* Social: pakai relative + top, bukan mt */}
-        <nav className="relative top-32 flex flex-col items-end gap-3 max-lg:top-24 max-sm:top-0 max-sm:items-start">
-          <h3 className="text-3xl font-bold font-clash text-grey-light max-lg:text-3xl max-sm:text-xl max-sm:text-black">
+        {/* Social */}
+        <nav className="relative top-35 flex flex-col items-end gap-0 max-sm:top-0 max-sm:items-start max-sm:gap-3">
+          <h3 className="text-3xl font-bold font-clash text-grey-light max-sm:text-xl max-sm:text-black">
             Social
           </h3>
 
-          <div className="flex flex-col items-end gap-2 text-xs font-medium text-grey-light max-sm:items-start max-sm:-mt-4 max-sm:gap-0">
+          <div className="flex flex-col items-end gap-0.5 text-xs font-medium text-grey-light sm:[&_i]:pt-0.5 sm:[&_i]:text-xl sm:[&_i]:leading-none max-sm:items-start max-sm:-mt-4 max-sm:gap-0">
             {/* Baris 1 */}
-            <ul className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 max-lg:gap-x-3 max-sm:justify-start max-sm:gap-x-2 ">
+            <ul className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 max-sm:justify-start max-sm:gap-x-2">
               <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-lg:text-base max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-youtube text-2xl max-lg:text-xl max-sm:text-xl leading-[70%]" />
+                <a href="#" className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black">
+                  <i className="fi fi-brands-youtube text-2xl pt-2 max-lg:text-xl max-sm:text-xl" />
                   Setapak.
                 </a>
               </li>
-
               <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-lg:text-base max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-instagram text-2xl max-lg:text-xl max-sm:text-xl leading-[70%]" />
+                <a href="#" className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black">
+                  <i className="fi fi-brands-instagram text-2xl pt-1 max-lg:text-xl max-sm:text-xl" />
                   SetapakGo
                 </a>
               </li>
-
               <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-lg:text-base max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-facebook text-2xl max-lg:text-xl max-sm:text-xl leading-[70%]" />
+                <a href="#" className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black">
+                  <i className="fi fi-brands-facebook text-2xl pt-1 max-lg:text-xl max-sm:text-xl" />
                   Setapak
                 </a>
               </li>
             </ul>
 
             {/* Baris 2 */}
-            <ul className="flex flex-wrap items-center justify-end gap-x-4 gap-y-2 max-lg:gap-x-3 max-sm:justify-start max-sm:gap-x-3">
+            <ul className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 max-sm:justify-start">
               <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 font-jakarta font-normal text-base text-grey-light hover:opacity-75 max-lg:text-base max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-github text-2xl max-lg:text-xl max-sm:text-xl leading-[70%]" />
+                <a href="#" className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black">
+                  <i className="fi fi-brands-github text-2xl pt-1 max-lg:text-xl max-sm:text-xl" />
                   fawwazRN
                 </a>
               </li>
-
               <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 font-jakarta font-normal text-base text-grey-light hover:opacity-75 max-lg:text-base max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-github text-2xl max-lg:text-xl max-sm:text-xl leading-[70%]" />
+                <a href="#" className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black">
+                  <i className="fi fi-brands-github text-2xl pt-1 max-lg:text-xl max-sm:text-xl" />
                   barakaramadhan
                 </a>
               </li>
-
               <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 font-jakarta font-normal text-base text-grey-light hover:opacity-75 max-lg:text-base max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-github text-2xl max-lg:text-xl max-sm:text-xl leading-[70%]" />
+                <a href="#" className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black">
+                  <i className="fi fi-brands-github text-2xl pt-1 max-lg:text-xl max-sm:text-xl" />
                   Izzamnuddin
                 </a>
               </li>
@@ -257,11 +232,8 @@ function Footer() {
             {/* Baris 3 */}
             <ul className="flex items-center justify-end max-sm:justify-start">
               <li>
-                <a
-                  href="mailto:setapakinfo@gmail.com"
-                  className="flex items-center gap-2 font-jakarta font-semibold text-base text-grey-light hover:opacity-75 max-lg:text-base max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-sr-envelope text-xl max-lg:text-xl max-sm:text-lg leading-[70%]" />
+                <a href="mailto:setapakinfo@gmail.com" className="flex items-center gap-2 font-jakarta font-semibold text-base text-grey-light hover:opacity-75 max-sm:text-sm max-sm:text-black">
+                  <i className="fi fi-sr-envelope text-xl pt-1 max-lg:text-xl max-sm:text-lg" />
                   setapakinfo@gmail.com
                 </a>
               </li>
@@ -271,8 +243,8 @@ function Footer() {
       </section>
 
       {/* 3. Copyright */}
-      <div className="relative z-10 px-10 pt-10 pb-6 max-lg:px-8 max-lg:pt-6 max-lg:pb-4 max-sm:px-5 max-sm:pt-6 max-sm:pb-6">
-        <small className="block text-base font-jakarta font-bold text-grey-light max-lg:text-base max-sm:text-sm max-sm:font-normal max-sm:text-black">
+      <div className="relative z-10 px-11 pt-1.5 pb-7 max-sm:px-5 max-sm:pt-6 max-sm:pb-6">
+        <small className="block text-base font-jakarta font-bold text-grey-light max-sm:text-sm max-sm:font-normal max-sm:text-black">
           © 2026 Setapak. Crafted by The Rijalz.
         </small>
       </div>
