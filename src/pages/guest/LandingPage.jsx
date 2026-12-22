@@ -22,7 +22,7 @@ function LandingPage() {
       <div id="compare">
         <CompareSection />
       </div>
-      <div id="how-it-works" className="relative z-10 bg-bright-white">
+      <div id="how-it-works" className="relative z-10">
         <HowItWorksSection />
       </div>
       <div id="future" className="relative z-10 bg-bright-white">

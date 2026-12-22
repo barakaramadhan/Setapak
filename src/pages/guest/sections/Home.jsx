@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import React from "react";
 import ImageFull from "../../../assets/images/fullimagehero.png";
 import ImageGapura from "../../../assets/images/gapuraimage.png";
@@ -6,7 +7,10 @@ import SwapButton from "../../../components/ui/SwapButton";
 function Home() {
   return (
     <section className="relative h-[95vh] w-full overflow-hidden rounded-b-4xl bg-black">
-      <img
+      <motion.img
+        initial={{ scale: 1.1 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 2, ease: "easeOut" }}
         src={ImageFull}
         alt="full image"
         className="absolute -inset-px size-[calc(100%+2px)] max-w-none object-cover object-bottom"
@@ -14,10 +18,22 @@ function Home() {
 
       {/* text full color */}
       <h1 className="absolute inset-0 z-10 flex items-center justify-center font-clash-static font-bold text-[180px] text-white/79">
-        SETAPAK
+        <span className="block overflow-hidden">
+          <motion.span
+            className="block"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            transition={{ duration: 1.1, delay: 0.2, ease: "easeOut" }}
+          >
+            SETAPAK
+          </motion.span>
+        </span>
       </h1>
 
-      <img
+      <motion.img
+        initial={{ scale: 1.1 }}
+        animate={{ scale: 1 }}
+        transition={{ duration: 2, ease: "easeOut" }}
         src={ImageGapura}
         alt="gapura & orang"
         className="absolute -inset-px z-20 size-[calc(100%+2px)] max-w-none object-cover object-bottom"
@@ -28,20 +44,39 @@ function Home() {
         aria-hidden="true"
         className="absolute inset-0 z-30 flex items-center justify-center font-clash-static font-bold text-[180px] text-transparent [-webkit-text-stroke:1.5px_white]"
       >
-        SETAPAK
+        <span className="block overflow-hidden">
+          <motion.span
+            className="block"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            transition={{ duration: 1.1, delay: 0.2, ease: "easeOut" }}
+          >
+            SETAPAK
+          </motion.span>
+        </span>
       </h1>
 
       {/* desc and button */}
       <div className="absolute bottom-12 left-0 right-0 z-40 flex items-center justify-between px-14">
-        <p className="max-w-[500px] text-base font-jakarta font-semibold text-white">
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.9, ease: "easeOut" }} className="max-w-[500px] text-base font-jakarta font-semibold text-white">
           Every journey starts with a plan. Let SETAPAK turn your travel ideas
           into personalized itineraries, tailored to your budget and
           preferences.
-        </p>
+        </motion.p>
 
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 1.1, ease: "easeOut" }}
+          whileHover={{ scale: 1.03, transition: { duration: 0.2 } }}
+        >
         <SwapButton>
           Let's Go
         </SwapButton>
+        </motion.div>
       </div>
     </section>
   );

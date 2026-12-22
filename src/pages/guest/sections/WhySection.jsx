@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import React from "react";
 
 function WhySection() {
@@ -8,16 +9,28 @@ function WhySection() {
           <h3 className="font-jakarta font-bold text-sm pb-2.5 text-brown-muted">
             WHY SETAPAK
           </h3>
-          <h1 className="font-clash font-bold text-5xl text-white max-w-[565px]">
+          <motion.h1
+            initial={{ opacity: 0, y: 35 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: "easeOut" }} className="font-clash font-bold text-5xl text-white max-w-[565px]">
             Start with your budget, not a mess of open tabs.
-          </h1>
-          <p className="text-white font-jakarta font-normal text-base pt-6">
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }} className="text-white font-jakarta font-normal text-base pt-6">
             Setapak pulls it all together into one itinerary.
-          </p>
+          </motion.p>
         </div>
 
         <div className="flex gap-9 shrink-0">
-          <svg
+          <motion.svg
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1, y: [0, -8, 0] }}
+            viewport={{ once: true }}
+            transition={{ opacity: { duration: 0.8 }, y: { duration: 3, repeat: 2, delay: 1 } }}
             width="180"
             height="250"
             viewBox="0 0 195 262"
@@ -109,8 +122,12 @@ function WhySection() {
               strokeLinejoin="round"
               stroke="#1C2438"
             />
-          </svg>
-          <div className="w-[380px] max-w-[380px] bg-white px-7 py-5 rounded-3xl rotate-6">
+          </motion.svg>
+          <motion.div
+            initial={{ opacity: 0, y: 30, clipPath: "inset(15% 0% 0% 0%)" }}
+            whileInView={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }}
+            viewport={{ once: true }}
+            transition={{ duration: 1, delay: 0.35, ease: "easeOut" }} className="w-[380px] max-w-[380px] bg-white px-7 py-5 rounded-3xl rotate-6">
             <h2 className="font-jakarta font-bold text-xl text-blue-dark border-b-2 border-[#EEEEEE] pb-3 mb-2">
               Bali, day 1
             </h2>
@@ -143,12 +160,16 @@ function WhySection() {
                 Estimated total: IDR 3.8M
               </h3>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-16">
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}>
           <h3 className="font-jakarta font-bold text-sm text-white mb-4">
             WITHOUT SETAPAK
           </h3>
@@ -167,9 +188,13 @@ function WhySection() {
               Saved TikToks, Maps pins, and notes all over the place
             </p>
           </div>
-        </div>
+        </motion.div>
 
-        <div>
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.4, ease: "easeOut" }}>
           <h3 className="font-jakarta font-bold text-sm text-brown-muted mb-4">
             WITH SETAPAK
           </h3>
@@ -188,7 +213,7 @@ function WhySection() {
               Everything in one itinerary with an organized route
             </p>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

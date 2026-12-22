@@ -1,23 +1,41 @@
-import React from "react";
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import React, { useRef } from "react";
 
 function ProblemSection() {
+  const visualRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: visualRef,
+    offset: ["start end", "end start"],
+  });
+  const lineY = useTransform(scrollYProgress, [0, 1], [15, -15]);
+  const reduceMotion = useReducedMotion();
+
   return (
     <section className="relative bg-[#FFF8F4] flex  px-16 py-28 gap-40">
       <div>
         <h3 className="text-red-muted font-jakarta font-bold text-sm pb-2.5">
           THE PROBLEM
         </h3>
-        <h1 className="max-w-[495px] font-clash font-bold text-5xl text-black">
+        <motion.h1
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, ease: "easeOut" }} className="max-w-[495px] font-clash font-bold text-5xl text-black">
           The hard part isn't just choosing where to go.
-        </h1>
-        <p className="text-dark-description font-jakarta text-base font-normal pt-6 max-w-[500px]">
+        </motion.h1>
+        <motion.p
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }} className="text-dark-description font-jakarta text-base font-normal pt-6 max-w-[500px]">
           The budget is hard to control, everyone wants something different, and
           the ideas are scattered everywhere.
-        </p>
+        </motion.p>
 
         {/* Hanya bagian ini yang diubah */}
-        <div className="relative w-[720px] h-[240px] mt-8">
-          <svg
+        <div ref={visualRef} className="relative w-[720px] h-[240px] mt-8">
+          <motion.svg
+            style={{ y: reduceMotion ? 0 : lineY }}
             className="w-full h-full"
             width="719"
             height="221"
@@ -32,10 +50,14 @@ function ProblemSection() {
               strokeLinecap="round"
               strokeDasharray="2.6 12"
             />
-          </svg>
+          </motion.svg>
 
           {/* card 1 */}
-          <div className="absolute left-0 top-12 flex items-center bg-dark-blue w-[210px] h-[105px] gap-3 px-5 py-4 rounded-3xl -rotate-12 shadow-sm">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.1, delay: 0.2, ease: "easeOut" }} className="absolute left-0 top-12 flex items-center bg-dark-blue w-[210px] h-[105px] gap-3 px-5 py-4 rounded-3xl -rotate-12 shadow-sm">
             <i className="fi fi-sr-play text-white text-lg shrink-0"></i>
             <div>
               <h2 className="font-clash font-bold text-base text-white leading-tight">
@@ -45,10 +67,14 @@ function ProblemSection() {
                 “Hidden beach!”
               </p>
             </div>
-          </div>
+          </motion.div>
 
           {/* card 2 */}
-          <div className="absolute left-[245px] top-16 flex items-center bg-white w-[215px] h-[102px] gap-3 px-5 py-4 rounded-3xl rotate-3 border-2 border-crimson-muted">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.1, delay: 0.35, ease: "easeOut" }} className="absolute left-[245px] top-16 flex items-center bg-white w-[215px] h-[102px] gap-3 px-5 py-4 rounded-3xl rotate-3 border-2 border-crimson-muted">
             <i className="fi fi-sr-marker text-dark-blue text-xl shrink-0"></i>
             <div>
               <h2 className="font-clash font-bold text-base text-dark-blue leading-tight">
@@ -58,10 +84,14 @@ function ProblemSection() {
                 “12 places saved”
               </p>
             </div>
-          </div>
+          </motion.div>
 
           {/* card 3 */}
-          <div className="absolute left-[495px] top-10 flex items-center bg-[#CFA967] w-[220px] h-[112px] gap-3 px-5 py-4 rounded-3xl rotate-12 ">
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 1.1, delay: 0.5, ease: "easeOut" }} className="absolute left-[495px] top-10 flex items-center bg-[#CFA967] w-[220px] h-[112px] gap-3 px-5 py-4 rounded-3xl rotate-12 ">
             <i className="fi fi-sr-note-sticky text-dark-blue text-lg shrink-0"></i>
             <div>
               <h2 className="font-clash font-bold text-base text-dark-blue leading-tight">
@@ -72,13 +102,17 @@ function ProblemSection() {
                 Dad : City tour?
               </p>
             </div>
-          </div>
+          </motion.div>
         </div>
       </div>
 
       <div>
         {/* 01 */}
-        <div className="flex gap-6 border-b-2 border-badge-red pb-3 mb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, ease: "easeOut" }} className="flex gap-6 border-b-2 border-badge-red pb-3 mb-8">
           <h3 className="font-clash font-bold text-4xl text-crimson-muted">
             01
           </h3>
@@ -94,9 +128,13 @@ function ProblemSection() {
               48% of survey respondents
             </p>
           </div>
-        </div>
+        </motion.div>
         {/* 02 */}
-        <div className="flex gap-6 border-b-2 border-badge-red pb-3 mb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }} className="flex gap-6 border-b-2 border-badge-red pb-3 mb-8">
           <h3 className="font-clash font-bold text-4xl text-crimson-muted">
             02
           </h3>
@@ -112,9 +150,13 @@ function ProblemSection() {
               43% of survey respondents
             </p>
           </div>
-        </div>
+        </motion.div>
         {/* 03 */}
-        <div className="flex gap-6 border-b-2 border-badge-red pb-3 mb-8">
+        <motion.div
+          initial={{ opacity: 0, y: 25 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }} className="flex gap-6 border-b-2 border-badge-red pb-3 mb-8">
           <h3 className="font-clash font-bold text-4xl text-crimson-muted">
             03
           </h3>
@@ -130,7 +172,7 @@ function ProblemSection() {
               48% of survey respondents
             </p>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );
