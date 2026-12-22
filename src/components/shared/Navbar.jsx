@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import Logo from "../../assets/images/logosetapak.png";
 import { getSectionTop } from "../../utils/scroll";
+import FillButton from "../ui/FillButton";
 
 const navLinks = [
   { label: "About", href: "#About" },
@@ -63,9 +64,7 @@ function Navbar() {
               key={link.label}
               href={link.href}
               onClick={(e) => handleClick(e, link.href)}
-              className={`font-jakarta text-base font-bold ${
-                scrolled ? "text-white" : "text-grey-light"
-              }`}
+              className="font-jakarta text-base font-bold text-white"
             >
               {link.label}
             </a>
@@ -74,17 +73,12 @@ function Navbar() {
 
         {/* tombol sign up */}
         <div className="hidden md:block">
-          <a
-            href="#signup"
-            onClick={(e) => e.preventDefault()}
-            className={`px-6 py-2.5 rounded-2xl text-base font-jakarta font-bold border-2 ${
-              scrolled
-                ? "text-white border-white"
-                : "text-grey-light border-grey-light"
-            }`}
+          <FillButton
+            className="ring-bright-white text-bright-white"
+            fillClassName="bg-bright-white text-dark-brown-new"
           >
             Sign Up
-          </a>
+          </FillButton>
         </div>
 
         {/* Tombol menu mobile (disesuaikan agar kontras & glass) */}
@@ -105,18 +99,17 @@ function Navbar() {
               key={link.label}
               href={link.href}
               onClick={(e) => handleClick(e, link.href)}
-              className="font-jakarta text-base font-bold text-grey-light hover:text-white"
+              className="font-jakarta text-base font-bold text-white"
             >
               {link.label}
             </a>
           ))}
-          <a
-            href="#signup"
-            onClick={(e) => e.preventDefault()}
-            className="mt-2 text-center px-4 py-2.5 rounded-xl border border-white/20 text-sm font-bold text-black bg-[#e8b4a8] hover:opacity-90 transition-opacity"
+          <FillButton
+            className="mt-2 ring-bright-white text-bright-white max-sm:px-4 max-sm:py-3"
+            fillClassName="bg-bright-white text-dark-brown-new"
           >
             Sign Up
-          </a>
+          </FillButton>
         </div>
       )}
     </header>

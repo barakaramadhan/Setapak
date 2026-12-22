@@ -190,7 +190,7 @@ function Footer() {
               <li>
                 <a href="#" className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black">
                   <i className="fi fi-brands-youtube text-2xl pt-2 max-lg:text-xl max-sm:text-xl" />
-                  Setapak.
+                  Setapak
                 </a>
               </li>
               <li>

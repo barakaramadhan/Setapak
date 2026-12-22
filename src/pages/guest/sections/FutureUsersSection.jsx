@@ -1,7 +1,35 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import ImageAtas from"../../../assets/images/imageatas.png"
 import ImageBawah from"../../../assets/images/imagebawah.png"
 
+gsap.registerPlugin(ScrollTrigger)
+
+// Angka naik dari 0 saat terlihat di layar
+function CountUp({ to }) {
+  const ref = useRef(null)
+
+  useEffect(() => {
+    const el = ref.current
+
+    const ctx = gsap.context(() => {
+      const count = { value: 0 }
+
+      gsap.to(count, {
+        value: to,
+        duration: 2,
+        ease: 'power1.out',
+        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+        onUpdate: () => (el.textContent = `${Math.round(count.value)}%`),
+      })
+    })
+
+    return () => ctx.revert()
+  }, [to])
+
+  return <span ref={ref}>0%</span>
+}
 function FutureUsersSection() {
   return (
     <section className='relative overflow-hidden bg-brown-muted px-16 py-28 mx-4 rounded-4xl'>
@@ -17,15 +45,15 @@ function FutureUsersSection() {
 
         <div className='relative z-10 grid grid-cols-3 gap-40 pt-20 text-center max-w-5xl mx-auto'>
             <div>
-                <h2 className='font-clash font-bold text-7xl text-blue-dark'>86%</h2>
+                <h2 className='font-clash font-bold text-7xl text-blue-dark'><CountUp to={86} /></h2>
                 <p className='font-jakarta font-semibold text-lg text-dark-description max-w-[300px] mx-auto pt-2'>want an automatic total budget estimate</p>
             </div>
             <div>
-                <h2 className='font-clash font-bold text-7xl text-blue-dark'>57%</h2>
+                <h2 className='font-clash font-bold text-7xl text-blue-dark'><CountUp to={57} /></h2>
                 <p className='font-jakarta font-semibold text-lg text-dark-description max-w-[300px] mx-auto pt-2'>want recommendations that match the mood and vibe</p>
             </div>
             <div>
-                <h2 className='font-clash font-bold text-7xl text-blue-dark'>52%</h2>
+                <h2 className='font-clash font-bold text-7xl text-blue-dark'><CountUp to={52} /></h2>
                 <p className='font-jakarta font-semibold text-lg text-dark-description max-w-[300px] mx-auto pt-2'>want routes that are ordered automatically</p>
             </div>
         </div>

@@ -1,15 +1,24 @@
+import { useRef } from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "../shared/Navbar";
 import Footer from "../shared/Footer";
+import useScrollAnimations from "../../hooks/useScrollAnimations";
 
 function GuestLayout() {
+  const mainRef = useRef(null);
+  const footerRef = useRef(null);
+
+  useScrollAnimations(mainRef, footerRef);
+
   return (
     <>
       <Navbar />
-      <main>
+      <main ref={mainRef}>
         <Outlet />
       </main>
-      <Footer />
+      <div ref={footerRef} className="overflow-hidden">
+        <Footer />
+      </div>
     </>
   );
 }

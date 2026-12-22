@@ -28,7 +28,7 @@ function HowItWorksSection() {
   const [activeIndex, setActiveIndex] = useState(0)
 
   return (
-    <section className='bg-[#FFF8F4] px-16 py-28 flex items-center justify-between gap-12'>
+    <section className='bg-[#FFF8F4] px-16 py-28 flex items-center justify-between gap-12 rounded-t-4xl'>
       <div>
         <h3 className='font-jakarta font-bold text-sm pb-2.5 text-red-muted'>HOW IT WORKS</h3>
         <h1 className='font-clash font-bold text-5xl text-blue-dark max-w-[451px]'>Three steps to your trip</h1>
