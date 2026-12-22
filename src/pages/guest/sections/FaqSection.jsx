@@ -1,84 +1,106 @@
-import React, { useState } from 'react'
+import React, { useState } from "react";
+import ImageFaq from "../../../assets/images/imagefaq.png";
 
 const faqs = [
   {
-    question: 'Is Setapak free?',
+    question: "Is Setapak free?",
     answer:
       "Yes, Setapak is free to use while we're in early access. If that changes, we'll let you know first.",
   },
   {
-    question: 'How accurate are the cost estimates?',
+    question: "How accurate are the cost estimates?",
     answer:
       "Setapak gives you a realistic ballpark so you can plan around your budget, but they're estimates, not exact quotes. Prices for hotels, transport, and tickets can change with the date and season, so double-check the big costs before you book.",
   },
   {
-    question: 'How does Setapak build an itinerary?',
+    question: "How does Setapak build an itinerary?",
     answer:
-     "Enter your destination, dates, and budget. AI plans each day, and you can edit anything afterwards.",
+      "Enter your destination, dates, and budget. AI plans each day, and you can edit anything afterwards.",
   },
   {
-    question: 'Can I edit and share it?',
+    question: "Can I edit and share it?",
     answer:
       "Yes. The plan is just a starting point. Edit any day or activity, save it, and share it with everyone coming along.",
   },
-]
+];
 
 function FaqSection() {
-  const [openIndex, setOpenIndex] = useState(2)
+  const [openIndex, setOpenIndex] = useState(2);
 
   const handleToggle = (index) => {
-    setOpenIndex((prev) => (prev === index ? null : index))
-  }
+    setOpenIndex((prev) => (prev === index ? null : index));
+  };
 
   return (
-   <section className='bg-[#FFF8F4] px-16 py-28 flex items-start justify-between gap-16'>
-     <div>
-        <h3 className='font-jakarta font-bold text-sm pb-2.5 text-red-muted'>FAQ</h3>
-        <h1 className='font-clash font-bold text-5xl text-blue-dark max-w-[451px]'>Questions people often ask.</h1>
-     </div>
-    
-    {/* bagian FAQ */}
-     <div className='flex-1 max-w-3xl flex flex-col gap-4'>
-       {faqs.map((item, index) => {
-         const isOpen = openIndex === index
+    <section className="bg-[#FFF8F4] px-16 py-28 flex items-start justify-between gap-16">
+      <div>
+        <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">
+          FAQ
+        </h3>
+        <h1 className="font-clash font-bold text-5xl text-blue-dark max-w-[451px]">
+          Questions people often ask.
+        </h1>
+        <div className="relative overflow-hidden w-[425px] min-h-[248px] bg-[#FFE6DC] px-7 py-6 rounded-4xl mt-9">
+          <img
+            src={ImageFaq}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none select-none absolute right-0 bottom-0 w-[255px] max-w-none opacity-45 object-contain"
+          />
+          <div className="relative z-10 flex flex-col items-start">
+            <h3 className="font-jakarta font-bold text-[28px] leading-tight text-black mb-2">
+              Still have questions?
+            </h3>
+            <p className="font-jakarta font-normal text-lg text-dark-description max-w-[360px] leading-snug mb-6">
+              Can’t find your answer here? Send us a message about your budget
+              or itinerary, and we’ll help you sort out your trip.
+            </p>
+            <button className="bg-white font-jakarta font-semibold text-base text-[#5D5454] px-7 py-3.5 rounded-full text-center">
+              Email us
+            </button>
+          </div>
+        </div>
+      </div>
 
-         return (
-           <div
-             key={item.question}
-             className='bg-white rounded-2xl px-7 py-6'
-           >
-             <button
-               type='button'
-               onClick={() => handleToggle(index)}
-               aria-expanded={isOpen}
-               className='w-full flex items-center justify-between text-left gap-4'
-             >
-               <span className='font-jakarta font-bold text-base text-blue-dark'>
-                 {item.question}
-               </span>
-               <i
-                 aria-hidden='true'
-                 className={`fi fi-rr-angle-down text-blue-dark text-base leading-none shrink-0 transition-transform duration-300 ease-out ${isOpen ? 'rotate-180' : 'rotate-0'}`}
-               />
-             </button>
+      {/* bagian FAQ */}
+      <div className="flex-1 max-w-3xl flex flex-col gap-4">
+        {faqs.map((item, index) => {
+          const isOpen = openIndex === index;
 
-             <div
-               className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
-             >
-               <div className='overflow-hidden'>
-                 <p
-                   className={`font-jakarta text-base font-normal text-[#969696] pt-4 leading-relaxed transition-opacity duration-300 ease-out ${isOpen ? 'opacity-100' : 'opacity-0'}`}
-                 >
-                   {item.answer}
-                 </p>
-               </div>
-             </div>
-           </div>
-         )
-       })}
-     </div>
-   </section>
-  )
+          return (
+            <div key={item.question} className="bg-white rounded-2xl px-7 py-6">
+              <button
+                type="button"
+                onClick={() => handleToggle(index)}
+                aria-expanded={isOpen}
+                className="w-full flex items-center justify-between text-left gap-4"
+              >
+                <span className="font-jakarta font-bold text-base text-blue-dark">
+                  {item.question}
+                </span>
+                <i
+                  aria-hidden="true"
+                  className={`fi fi-rr-angle-down text-blue-dark text-base leading-none shrink-0 transition-transform duration-300 ease-out ${isOpen ? "rotate-180" : "rotate-0"}`}
+                />
+              </button>
+
+              <div
+                className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`}
+              >
+                <div className="overflow-hidden">
+                  <p
+                    className={`font-jakarta text-base font-normal text-[#969696] pt-4 leading-relaxed transition-opacity duration-300 ease-out ${isOpen ? "opacity-100" : "opacity-0"}`}
+                  >
+                    {item.answer}
+                  </p>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
 }
 
-export default FaqSection
+export default FaqSection;
