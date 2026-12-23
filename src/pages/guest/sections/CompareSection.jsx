@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import React from "react";
 import ImageBali from "../../../assets/images/bali.png";
 import ImageLombok from "../../../assets/images/lombok.png";
@@ -10,13 +11,21 @@ function CompareSection() {
           <h3 className="text-red-muted font-jakarta font-bold text-sm pb-2.5">
             COMPARE
           </h3>
-          <h1 className="font-clash font-bold text-5xl text-dark-blue max-w-[789px]">
+          <motion.h1
+            initial={{ opacity: 0, y: 35 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8, ease: "easeOut" }} className="font-clash font-bold text-5xl text-dark-blue max-w-[789px]">
             Bali or Lombok? Let the data decide.
-          </h1>
-          <p className="font-jakarta font-normal text-base text-dark-description max-w-[617px] pt-6">
+          </motion.h1>
+          <motion.p
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }} className="font-jakarta font-normal text-base text-dark-description max-w-[617px] pt-6">
             Pick two destinations and enter your budget. Setapak compares costs
             and atmosphere, then tells you which one fits.
-          </p>
+          </motion.p>
         </div>
 
         <div className="relative w-[489px] h-[230px] mt-4">
@@ -79,11 +88,16 @@ function CompareSection() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-16">
         {/* compare bali to lombok */}
-        <div className="bg-blue-dark rounded-2xl overflow-hidden shadow-md">
+        <motion.div
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }}
+          whileHover={{ y: -6, transition: { duration: 0.3 } }} className="bg-blue-dark rounded-2xl overflow-hidden shadow-md">
           <img
             src={ImageBali}
             alt="Bali"
-            className="w-full h-36 object-cover object-center"
+            className="w-full h-36 object-cover object-center transition-transform duration-500 hover:scale-105"
           />
           <div className="px-6 py-8">
             <h2 className="font-clash font-bold text-3xl text-white mb-2">
@@ -114,20 +128,27 @@ function CompareSection() {
               </p>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Hanya bagian ini yang diubah */}
-        <div className="relative bg-brown-muted rounded-2xl shadow-md">
+        <motion.div
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7, delay: 0.45, ease: "easeOut" }}
+          whileHover={{ y: -6, transition: { duration: 0.3 } }} className="relative bg-brown-muted rounded-2xl shadow-md">
           <div className="bg-red-muted px-6 py-2 rounded-full absolute -top-4 right-8 z-10">
             <p className="font-jakarta font-bold text-base text-white text-center">
               Fits your budget
             </p>
           </div>
-          <img
+          <div className="overflow-hidden rounded-t-2xl">
+            <img
             src={ImageLombok}
             alt="Lombok"
-            className="w-full h-36 object-cover object-center rounded-t-2xl"
+            className="w-full h-36 object-cover object-center transition-transform duration-500 hover:scale-105"
           />
+          </div>
           <div className="px-6 py-8">
             <h2 className="font-clash font-bold text-3xl text-blue-dark mb-2">
               Lombok
@@ -157,7 +178,7 @@ function CompareSection() {
               </p>
             </div>
           </div>
-        </div>
+        </motion.div>
       </div>
     </section>
   );

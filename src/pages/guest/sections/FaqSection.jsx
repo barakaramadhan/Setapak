@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import React, { useState } from "react";
 import ImageFaq from "../../../assets/images/imagefaq.png";
 
@@ -33,7 +34,11 @@ function FaqSection() {
 
   return (
     <section className="bg-[#FFF8F4] px-16 py-28 flex items-start justify-between gap-16">
-      <div>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.7, ease: "easeOut" }}>
         <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">
           FAQ
         </h3>
@@ -60,10 +65,14 @@ function FaqSection() {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* bagian FAQ */}
-      <div className="flex-1 max-w-3xl flex flex-col gap-4">
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true }}
+        transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }} className="flex-1 max-w-3xl flex flex-col gap-4">
         {faqs.map((item, index) => {
           const isOpen = openIndex === index;
 
@@ -98,7 +107,7 @@ function FaqSection() {
             </div>
           );
         })}
-      </div>
+      </motion.div>
     </section>
   );
 }

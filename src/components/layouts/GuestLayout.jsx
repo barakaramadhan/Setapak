@@ -1,3 +1,4 @@
+import { MotionConfig } from "framer-motion";
 import { useRef } from "react";
 import { Outlet } from "react-router-dom";
 import Navbar from "../shared/Navbar";
@@ -11,7 +12,7 @@ function GuestLayout() {
   useScrollAnimations(mainRef, footerRef);
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <Navbar />
       <main ref={mainRef}>
         <Outlet />
@@ -19,7 +20,7 @@ function GuestLayout() {
       <div ref={footerRef} className="overflow-hidden">
         <Footer />
       </div>
-    </>
+    </MotionConfig>
   );
 }
 
