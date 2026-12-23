@@ -1,89 +1,16 @@
 import { React, useState } from "react";
 import FillButton from "../../../components/ui/FillButton";
+import InputAll from "../../../components/ui/InputAll";
 import ImageHeaderUser from "../../../assets/images/imageuserhome.png";
 import ImageTravelUser1 from "../../../assets/images/imagetraveluser1.png";
 import ImageTravelUser2 from "../../../assets/images/imagetraveluser2.png";
 import ImageTravelUser3 from "../../../assets/images/imagetraveluser3.png";
+import CompareResult from "./CompareResult";
 
 const dummyUser = {
   name: "Fulann",
   photo:
     "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQLuR5PKWFCU9Lm6xnsIznp7vNosgUMbRaxQXtdnuGfEQ&s=10",
-};
-
-// DATA DUMMY "For you" (sementara, nanti diganti hasil AI planning)
-const coffeeAndSnacks = [
-  {
-    id: 1,
-    name: "Coffe & Breads",
-    rating: 4.5,
-    address: "Jl. Pajajaran No. 12, Bogor",
-    image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600",
-  },
-  {
-    id: 2,
-    name: "Kopi Kenangan Hills",
-    rating: 4.7,
-    address: "Jl. Suryakencana No. 5, Bogor",
-    image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600",
-  },
-  {
-    id: 3,
-    name: "Roti Unyil Venus",
-    rating: 4.4,
-    address: "Jl. Pangrango No. 3, Bogor",
-    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600",
-  },
-  {
-    id: 4,
-    name: "Warung Kopi Bogor",
-    rating: 4.6,
-    address: "Jl. Ahmad Yani No. 20, Bogor",
-    image: "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=600",
-  },
-];
-
-const outdoorParks = [
-  {
-    id: 5,
-    name: "Kebun Raya Bogor",
-    rating: 4.8,
-    address: "Jl. Ir. H. Juanda No. 13, Bogor",
-    image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600",
-  },
-  {
-    id: 6,
-    name: "Taman Safari",
-    rating: 4.6,
-    address: "Jl. Raya Puncak, Cisarua",
-    image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600",
-  },
-  {
-    id: 7,
-    name: "Curug Cilember",
-    rating: 4.5,
-    address: "Cisarua, Bogor",
-    image: "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=600",
-  },
-  {
-    id: 8,
-    name: "Gunung Pancar",
-    rating: 4.4,
-    address: "Babakan Madang, Bogor",
-    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600",
-  },
-];
-
-// "near" = sekitar, "in" = di dalam kota (sementara urutannya dibalik supaya kelihatan bedanya)
-const dummyPlaces = {
-  near: {
-    "Coffe And Snacks": coffeeAndSnacks,
-    "Outdoor parks & Trials": outdoorParks,
-  },
-  in: {
-    "Coffe And Snacks": [...coffeeAndSnacks].reverse(),
-    "Outdoor parks & Trials": [...outdoorParks].reverse(),
-  },
 };
 
 const dayNames = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -102,10 +29,10 @@ const monthNames = [
   "December",
 ];
 
-function HomeUser() {
+function Dashboard() {
   const [viewDate, setViewDate] = useState(new Date());
   const [selectedDate, setSelectedDate] = useState(null);
-  const [mode, setMode] = useState("near"); // "in" | "near"
+  const [showResult, setShowResult] = useState(false);
 
   const year = viewDate.getFullYear();
   const month = viewDate.getMonth();
@@ -170,17 +97,13 @@ function HomeUser() {
     },
   ];
 
-  // data "For you" sesuai toggle
-  // NANTI kalau AI sudah jadi: ganti baris ini dengan hasil fetch (state dari API)
-  const places = dummyPlaces[mode];
-
   return (
     // [PERBAIKAN 1]: Ditambah max-w-7xl mx-auto w-full agar layout terpusat rapi
-    <section className="font-jakarta max-w-7xl mx-auto w-full bg-bright-white">
+    <section className="font-jakarta max-w-7xl mx-auto w-full bg-[#FFF8F4]">
       {/* bagian atas: sapaan + lonceng + profil */}
       <header className="flex items-start justify-between px-10 pt-9 max-sm:px-5">
         <div>
-          <h1 className="text-4xl font-bold font-jakarta text-grey-light max-sm:text-3xl">
+          <h1 className="text-4xl font-semibold font-clash text-grey-light max-sm:text-3xl">
             Hello, {dummyUser.name}!
           </h1>
           <p className="text-base font-jakarta font-normal text-grey-light max-sm:text-sm max-sm:w-96">
@@ -291,7 +214,7 @@ function HomeUser() {
               <button
                 type="button"
                 onClick={handleNextMonth}
-                className="h-8 w-8 rounded-full hover:bg-grey-label/50 flex items-center justify-center pt-1"
+                className="h-8 w-8 rounded-full flex items-center justify-center pt-1"
               >
                 <i className="fi fi-rr-angle-small-right text-lg leading-[70%]"></i>
               </button>
@@ -326,9 +249,9 @@ function HomeUser() {
                     key={index}
                     type="button"
                     onClick={() => setSelectedDate(date)}
-                    className={`h-9 rounded-xl text-base font-jakarta font-medium text-grey-light/80 ${
+                    className={`h-9 rounded-full text-base font-jakarta font-medium text-grey-light/80 ${
                       isSelected
-                        ? "bg-arctic-blue text-white"
+                        ? "bg-[#F4A289] text-white"
                         : "text-grey-light hover:bg-grey-label/30"
                     }`}
                   >
@@ -351,7 +274,7 @@ function HomeUser() {
                   key={item.id}
                   className="flex items-center gap-2 rounded-2xl border-2 border-grey-label/80 bg-white px-3 py-3"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-arctic-blue text-white">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-dark-blue text-white">
                     <i className="fi fi-rr-marker text-sm leading-[70%]"></i>
                   </span>
                   <div className="min-w-0">
@@ -369,77 +292,122 @@ function HomeUser() {
         </div>
       </div>
 
-      {/* bagian for you (data dummy, nanti dari AI planning) */}
-      <div className="px-10 pb-10 mt-20 max-sm:px-5 max-sm:mt-10">
-        {/* judul: For you [In|Near] Bogor > */}
-        <div className="flex items-center gap-3">
-          <h2 className="text-3xl font-jakarta font-bold text-grey-light">
-            For you
-          </h2>
+      {/* bagian compare */}
+      <div className="px-10 pt-10">
+        <h2 className="font-clash font-semibold text-3xl text-black">
+          Compare
+        </h2>
+        <p className="font-jakarta font-normal text-base text-dark-description w-[458px]">
+          Torn between two places? Put them head to head and let the data
+          decide.
+        </p>
 
-          <div className="flex rounded-full bg-grey-label/50 p-0.5">
-            {["in", "near"].map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => setMode(m)}
-                className={`rounded-full px-3 py-1 text-sm font-jakarta font-medium capitalize ${
-                  mode === m
-                    ? "bg-arctic-blue text-white"
-                    : "text-grey-light/80"
-                }`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
+        {/* bagian input compare */}
+        <div className="bg-white w-auto min-h-[220px] rounded-3xl border border-grey-label mt-6 mb-6 px-8 py-6 flex flex-col justify-between gap-5">
+          <div className="flex items-end gap-4">
+            {/* input 01 */}
+            <div className="flex-1 min-w-0">
+              <h3 className="text-base font-jakarta font-semibold text-black mb-2">
+                Deatination A
+              </h3>
+              <InputAll
+                type="text"
+                placeholder="Search city or place"
+                className="w-full h-[46px] rounded-xl border border-grey-label/70 bg-white px-4 text-sm placeholder:text-grey-label/70"
+              />
+            </div>
 
-          <h2 className="text-3xl font-jakarta font-bold text-grey-light">
-            Bogor
-          </h2>
-          <i className="fi fi-rr-angle-small-right text-2xl leading-[70%]"></i>
-        </div>
+            {/* badge VS */}
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-xs font-jakarta font-bold text-white mb-[3px]">
+              VS
+            </div>
 
-        {/* kategori + card tempat */}
-        {Object.entries(places).map(([category, items]) => (
-          <div key={category} className="mt-8">
-            <h3 className="text-xl font-jakarta font-bold text-grey-light">
-              {category}
-            </h3>
-
-            <div className="mt-3 grid w-full grid-cols-4 gap-4 max-md:grid-cols-2 max-sm:flex max-sm:overflow-x-auto hide-scrollbar">
-              {items.map((place) => (
-                <div
-                  key={place.id}
-                  className="flex flex-col max-sm:w-48 max-sm:flex-shrink-0"
-                >
-                  <img
-                    src={place.image}
-                    alt={place.name}
-                    className="aspect-[4/3] w-full rounded-2xl bg-grey-label/50 object-cover"
-                  />
-
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <h4 className="truncate text-base font-jakarta font-semibold text-grey-light">
-                      {place.name}
-                    </h4>
-                    <span className="shrink-0 text-sm font-jakarta font-medium text-grey-light">
-                      <i className="fi fi-sr-star text-xs leading-[70%]"></i>{" "}
-                      {place.rating}
-                    </span>
-                  </div>
-
-                  <p className="line-clamp-2 text-sm font-jakarta font-normal text-grey-light/80">
-                    {place.address}
-                  </p>
-                </div>
-              ))}
+            {/* input 02 */}
+            <div className="flex-1 min-w-0">
+              <h3 className="text-base font-jakarta font-semibold text-black mb-2">
+                Deatination B
+              </h3>
+              <InputAll
+                type="text"
+                placeholder="Search city or place"
+                className="w-full h-[46px] rounded-xl border border-grey-label/70 bg-white px-4 text-sm placeholder:text-grey-label/70"
+              />
             </div>
           </div>
-        ))}
+
+          <div className="flex items-end gap-4">
+            {/* budget */}
+            <div className="flex-1 min-w-0">
+              <h3 className="text-base font-jakarta font-semibold text-black mb-2">
+                Budget
+              </h3>
+              <InputAll
+                type="text"
+                placeholder="-"
+                className="w-full h-[46px] rounded-xl border border-grey-label/70 bg-white px-4 text-sm placeholder:text-grey-label/70"
+              />
+            </div>
+
+            {/* travelers */}
+            <div className="flex-1 min-w-0">
+              <h3 className="text-base font-jakarta font-semibold text-black mb-2">
+                Travelers
+              </h3>
+              <InputAll
+                type="text"
+                placeholder="-"
+                className="w-full h-[46px] rounded-xl border border-grey-label/70 bg-white px-4 text-sm placeholder:text-grey-label/70"
+              />
+            </div>
+
+            {/* day */}
+            <div className="flex-1 min-w-0">
+              <h3 className="text-base font-jakarta font-semibold text-black mb-2">
+                Day
+              </h3>
+              <InputAll
+                type="text"
+                placeholder="-"
+                className="w-full h-[46px] rounded-xl border border-grey-label/70 bg-white px-4 text-sm placeholder:text-grey-label/70"
+              />
+            </div>
+
+            {/* tombol compare */}
+            <button
+              type="button"
+              onClick={() => setShowResult(true)}
+              className="h-[46px] shrink-0 rounded-full bg-dark-description px-6 text-base font-jakarta font-medium text-white transition-colors hover:bg-dark-description/90"
+            >
+              Compare
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* bagian compare muncul */}
+      <div className="px-10 pt-10">
+        {showResult ? (
+          <CompareResult />
+        ) : (
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#CFE0F4] text-neutral-900">
+              <i className="fi fi-rr-exchange text-xl leading-none"></i>
+            </div>
+
+            <h3 className="mt-5 font-jakarta text-2xl font-bold text-black">
+              Your comparison will appear here
+            </h3>
+
+            <p className="mt-2 max-w-md font-jakarta text-base font-normal leading-relaxed text-dark-description">
+              Pick two destinations and a budget, then press Compare. You&apos;ll
+              see costs side by side, what each place has, and Setapak&apos;s
+              pick.
+            </p>
+          </div>
+        )}
       </div>
     </section>
   );
 }
 
-export default HomeUser;
+export default Dashboard;

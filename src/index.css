@@ -45,7 +45,7 @@
 
 @layer base {
   body {
-    @apply bg-bright-white;
+    @apply bg-[#FFF8F4];
   }
 }
 
