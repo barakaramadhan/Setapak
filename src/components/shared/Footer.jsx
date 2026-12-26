@@ -55,7 +55,7 @@ function Footer() {
           onViewportEnter={() => setShowText(true)}
           viewport={{ once: true, amount: 0.5 }}
           animate={showText ? "show" : "hidden"}
-          className="relative top-6 text-8xl font-bold leading-none font-clash text-bright-white max-lg:top-2 max-lg:text-6xl max-sm:text-5xl max-sm:-ml-20">
+          className="relative top-6 text-8xl font-bold leading-none font-clash text-bright-white max-lg:top-2 max-lg:text-6xl max-md:text-[52px] max-md:leading-[1.03] max-sm:text-5xl max-sm:-ml-20">
           <span className="block overflow-hidden pb-3 -mb-3">
             <motion.span
               className="block"

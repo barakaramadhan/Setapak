@@ -34,32 +34,34 @@ function FaqSection() {
   };
 
   return (
-    <section className="bg-[#FFF8F4] px-16 py-28 flex items-start justify-between gap-16 max-lg:px-8 max-lg:py-16 max-lg:gap-10">
+    <section className="bg-[#FFF8F4] px-16 py-28 flex items-start justify-between gap-16 max-lg:px-8 max-lg:py-16 max-lg:gap-10 max-md:flex-col max-md:items-stretch max-md:gap-6 max-md:px-6 max-md:py-14">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
         transition={{ duration: 0.7, ease: "easeOut" }}
-        className="max-lg:w-[370px] max-lg:shrink-0"
+        className="max-lg:w-[370px] max-lg:shrink-0 max-md:contents"
       >
-        <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">
-          FAQ
-        </h3>
-        <h1 className="font-clash font-bold text-5xl text-blue-dark max-w-[451px] max-lg:text-[40px] max-lg:leading-[1.06]">
-          Questions people often ask.
-        </h1>
-        <div className="relative overflow-hidden w-[425px] min-h-[248px] bg-[#FFE6DC] px-7 py-6 rounded-4xl mt-9 max-lg:w-full max-lg:min-h-[210px] max-lg:px-6 max-lg:py-5 max-lg:rounded-3xl max-lg:mt-6">
+        <div className="max-md:order-1">
+          <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">
+            FAQ
+          </h3>
+          <h1 className="font-clash font-bold text-5xl text-blue-dark max-w-[451px] max-lg:text-[40px] max-lg:leading-[1.06] max-md:max-w-none max-md:text-[40px] max-md:leading-[1.05]">
+            Questions people often ask.
+          </h1>
+        </div>
+        <div className="relative overflow-hidden w-[425px] min-h-[248px] bg-[#FFE6DC] px-7 py-6 rounded-4xl mt-9 max-lg:w-full max-lg:min-h-[210px] max-lg:px-6 max-lg:py-5 max-lg:rounded-3xl max-lg:mt-6 max-md:order-3 max-md:w-full max-md:min-h-[205px] max-md:px-6 max-md:py-6 max-md:rounded-3xl max-md:mt-2">
           <img
             src={ImageFaq}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute right-0 bottom-0 w-[255px] max-w-none opacity-45 object-contain max-lg:w-[205px]"
+            className="pointer-events-none select-none absolute right-0 bottom-0 w-[255px] max-w-none opacity-45 object-contain max-lg:w-[205px] max-md:w-[215px]"
           />
           <div className="relative z-10 flex flex-col items-start">
-            <h3 className="font-jakarta font-bold text-[28px] leading-tight text-black mb-2 max-lg:text-2xl">
+            <h3 className="font-jakarta font-bold text-[28px] leading-tight text-black mb-2 max-lg:text-2xl max-md:text-2xl">
               Still have questions?
             </h3>
-            <p className="font-jakarta font-normal text-lg text-dark-description max-w-[360px] leading-snug mb-6 max-lg:text-sm max-lg:max-w-[310px] max-lg:mb-5">
+            <p className="font-jakarta font-normal text-lg text-dark-description max-w-[360px] leading-snug mb-6 max-lg:text-sm max-lg:max-w-[310px] max-lg:mb-5 max-md:text-sm max-md:max-w-[380px] max-md:mb-5">
               Can’t find your answer here? Send us a message about your budget
               or itinerary, and we’ll help you sort out your trip.
             </p>
@@ -75,12 +77,12 @@ function FaqSection() {
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }} className="flex-1 min-w-0 max-w-3xl flex flex-col gap-4 max-lg:gap-3">
+        transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }} className="flex-1 min-w-0 max-w-3xl flex flex-col gap-4 max-lg:gap-3 max-md:order-2 max-md:max-w-none max-md:gap-3.5">
         {faqs.map((item, index) => {
           const isOpen = openIndex === index;
 
           return (
-            <div key={item.question} className="bg-white rounded-2xl px-7 py-6 max-lg:px-6 max-lg:py-5">
+            <div key={item.question} className="bg-white rounded-2xl px-7 py-6 max-lg:px-6 max-lg:py-5 max-md:px-6 max-md:py-5">
               <button
                 type="button"
                 onClick={() => handleToggle(index)}
