@@ -3,9 +3,9 @@ import React from "react";
 
 function WhySection() {
   return (
-    <section className="relative bg-dark-blue px-16 py-28">
-      <div className="flex items-center gap-28">
-        <div>
+    <section className="relative bg-dark-blue px-16 py-28 max-lg:px-8 max-lg:py-16">
+      <div className="flex items-center gap-28 ">
+        <div className="min-w-0 max-lg:w-[32%] max-lg:shrink-0">
           <h3 className="font-jakarta font-bold text-sm pb-2.5 text-brown-muted">
             WHY SETAPAK
           </h3>
@@ -13,19 +13,19 @@ function WhySection() {
             initial={{ opacity: 0, y: 35 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: "easeOut" }} className="font-clash font-bold text-5xl text-white max-w-[565px]">
+            transition={{ duration: 0.8, ease: "easeOut" }} className="font-clash font-bold text-5xl text-white max-w-[565px] max-lg:text-[38px] max-lg:leading-[1.03]">
             Start with your budget, not a mess of open tabs.
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }} className="text-white font-jakarta font-normal text-base pt-6">
+            transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }} className="text-white font-jakarta font-normal text-base pt-6 max-lg:text-xs max-lg:pt-4 max-lg:leading-relaxed">
             Setapak pulls it all together into one itinerary.
           </motion.p>
         </div>
 
-        <div className="flex gap-9 shrink-0">
+        <div className="flex gap-9 shrink-0 max-lg:flex-1 max-lg:min-w-0 max-lg:items-center">
           <motion.svg
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1, y: [0, -8, 0] }}
@@ -36,6 +36,7 @@ function WhySection() {
             viewBox="0 0 195 262"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
+            className="max-lg:w-[132px] max-lg:h-auto max-lg:shrink-0"
           >
             <rect
               x="5.06445"
@@ -127,36 +128,36 @@ function WhySection() {
             initial={{ opacity: 0, y: 30, clipPath: "inset(15% 0% 0% 0%)" }}
             whileInView={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }}
             viewport={{ once: true }}
-            transition={{ duration: 1, delay: 0.35, ease: "easeOut" }} className="w-[380px] max-w-[380px] bg-white px-7 py-5 rounded-3xl rotate-6">
-            <h2 className="font-jakarta font-bold text-xl text-blue-dark border-b-2 border-[#EEEEEE] pb-3 mb-2">
+            transition={{ duration: 1, delay: 0.35, ease: "easeOut" }} className="w-[380px] max-w-[380px] bg-white px-7 py-5 rounded-3xl rotate-6 max-lg:w-full max-lg:max-w-[310px] max-lg:px-5 max-lg:py-4">
+            <h2 className="font-jakarta font-bold text-xl text-blue-dark border-b-2 border-[#EEEEEE] pb-3 mb-2 max-lg:text-base max-lg:pb-2">
               Bali, day 1
             </h2>
-            <div className="flex gap-5 border-b-2 border-[#EEEEEE] items-center pb-3 mb-2">
-              <h3 className="font-jakarta text-xl font-bold text-red-muted">
+            <div className="flex gap-5 border-b-2 border-[#EEEEEE] items-center pb-3 mb-2 max-lg:gap-3 max-lg:pb-2">
+              <h3 className="font-jakarta text-xl font-bold text-red-muted max-lg:text-base">
                 09:00
               </h3>
-              <p className="font-jakarta font-normal text-base text-blue-dark">
+              <p className="font-jakarta font-normal text-base text-blue-dark max-lg:text-sm">
                 Melasti Beach
               </p>
             </div>
-            <div className="flex gap-5 border-b-2 border-[#EEEEEE] items-center pb-3 mb-2">
-              <h3 className="font-jakarta text-xl font-bold text-red-muted">
+            <div className="flex gap-5 border-b-2 border-[#EEEEEE] items-center pb-3 mb-2 max-lg:gap-3 max-lg:pb-2">
+              <h3 className="font-jakarta text-xl font-bold text-red-muted max-lg:text-base">
                 09:00
               </h3>
-              <p className="font-jakarta font-normal text-base text-blue-dark">
+              <p className="font-jakarta font-normal text-base text-blue-dark max-lg:text-sm">
                 Melasti Beach
               </p>
             </div>
-            <div className="flex gap-5 items-center pb-3 mb-2">
-              <h3 className="font-jakarta text-xl font-bold text-red-muted">
+            <div className="flex gap-5 items-center pb-3 mb-2 max-lg:gap-3 max-lg:pb-2">
+              <h3 className="font-jakarta text-xl font-bold text-red-muted max-lg:text-base">
                 09:00
               </h3>
-              <p className="font-jakarta font-normal text-base text-blue-dark">
+              <p className="font-jakarta font-normal text-base text-blue-dark max-lg:text-sm">
                 Melasti Beach
               </p>
             </div>
             <div className="bg-brown-muted px-3 py-2 rounded-2xl">
-              <h3 className="font-jakarta font-bold text-base text-blue-dark">
+              <h3 className="font-jakarta font-bold text-base text-blue-dark max-lg:text-xs">
                 Estimated total: IDR 3.8M
               </h3>
             </div>
@@ -164,7 +165,7 @@ function WhySection() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-16">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-16 max-lg:gap-5 max-lg:pt-12">
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -173,18 +174,18 @@ function WhySection() {
           <h3 className="font-jakarta font-bold text-sm text-white mb-4">
             WITHOUT SETAPAK
           </h3>
-          <div className="bg-blue-muted px-7 py-5 rounded-xl mb-4">
-            <p className="font-jakarta font-bold text-white text-sm">
+          <div className="bg-blue-muted px-7 py-5 rounded-xl mb-4 max-lg:px-5 max-lg:py-4">
+            <p className="font-jakarta font-bold text-white text-sm max-lg:text-xs">
               You only see the total cost after logging everything
             </p>
           </div>
-          <div className="bg-blue-muted px-7 py-5 rounded-xl mb-4">
-            <p className="font-jakarta font-bold text-white text-sm">
+          <div className="bg-blue-muted px-7 py-5 rounded-xl mb-4 max-lg:px-5 max-lg:py-4">
+            <p className="font-jakarta font-bold text-white text-sm max-lg:text-xs">
               Plans scattered across chats and everyone's heads
             </p>
           </div>
-          <div className="bg-blue-muted px-7 py-5 rounded-xl">
-            <p className="font-jakarta font-bold text-white text-sm">
+          <div className="bg-blue-muted px-7 py-5 rounded-xl max-lg:px-5 max-lg:py-4">
+            <p className="font-jakarta font-bold text-white text-sm max-lg:text-xs">
               Saved TikToks, Maps pins, and notes all over the place
             </p>
           </div>
@@ -198,18 +199,18 @@ function WhySection() {
           <h3 className="font-jakarta font-bold text-sm text-brown-muted mb-4">
             WITH SETAPAK
           </h3>
-          <div className="bg-brown-muted px-7 py-5 rounded-xl mb-4">
-            <p className="font-jakarta font-bold text-dark-blue text-sm">
+          <div className="bg-brown-muted px-7 py-5 rounded-xl mb-4 max-lg:px-5 max-lg:py-4">
+            <p className="font-jakarta font-bold text-dark-blue text-sm max-lg:text-xs">
               Set your budget upfront and see the estimated total right away
             </p>
           </div>
-          <div className="bg-brown-muted px-7 py-5 rounded-xl mb-4">
-            <p className="font-jakarta font-bold text-dark-blue text-sm">
+          <div className="bg-brown-muted px-7 py-5 rounded-xl mb-4 max-lg:px-5 max-lg:py-4">
+            <p className="font-jakarta font-bold text-dark-blue text-sm max-lg:text-xs">
               One plan you can share with family or friends
             </p>
           </div>
-          <div className="bg-brown-muted px-7 py-5 rounded-xl">
-            <p className="font-jakarta font-bold text-dark-blue text-sm">
+          <div className="bg-brown-muted px-7 py-5 rounded-xl max-lg:px-5 max-lg:py-4">
+            <p className="font-jakarta font-bold text-dark-blue text-sm max-lg:text-xs">
               Everything in one itinerary with an organized route
             </p>
           </div>

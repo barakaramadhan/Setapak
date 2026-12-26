@@ -1,3 +1,5 @@
+import Fillbutton from"../../../components/ui/FillButton"
+
 const dummyCompare = [
   {
     city: "Bali",
@@ -106,21 +108,15 @@ function CompareResult() {
       </div>
 
       {/* bar bawah */}
-      <div className="mt-4 flex items-center justify-between gap-3 bg-[#EAF2FC] p-4">
-        <p className="text-sm text-grey-light">
-          <b className="mr-1 text-black">Ready to go?</b>
-          Turn your pick into a day-by-day itinerary.
-        </p>
+      <div className="mt-4 flex items-center justify-between gap-3 bg-[#EAF2FB] p-4 rounded-2xl">
+        <h3 className="font-jakarta font-normal text-base text-grey-label"><span className="font-bold text-black pr-1">Ready to go?</span>Turn your pick into a day-by-day itinerary.</h3>
         <div className="flex gap-2">
+          <Fillbutton className="rounded-full" baseClassName="ring-1 ring-inset ring-grey-light text-grey-light" fillClassName="bg-grey-light text-white">
+            Plan to bali
+          </Fillbutton>
           <button
             type="button"
-            className="rounded-full border border-neutral   -900 px-6 py-2 text-sm font-semibold"
-          >
-            Plan to Bali
-          </button>
-          <button
-            type="button"
-            className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-semibold text-white"
+            className="rounded-full bg-grey-light px-4 py-2 text-base font-jakarta font-semibold text-white"
           >
             Plan to Lombok
           </button>

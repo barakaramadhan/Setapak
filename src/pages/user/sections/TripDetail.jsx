@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import OutlineButton from "../../../components/ui/OutlineButton";
 import FillBUtton from "../../..//components/ui/FillButton";
 
@@ -112,6 +112,7 @@ const DETAIL_DUMMY = {
 
 function TripDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   // State untuk mengatur tab hari yang sedang aktif (default Day 1)
   const [activeDay, setActiveDay] = useState(1);
 
@@ -123,9 +124,19 @@ function TripDetail() {
   return (
     <div className="px-10 py-9 w-full min-h-screen font-jakarta text-grey-light">
       {/* HEADER ATAS (Judul & Tags) */}
-      <h1 className="font-jakarta font-bold text-4xl text-grey-light">
-        {tripData.title}
-      </h1>
+      <div className="flex items-center gap-3">
+        <button
+          type="button"
+          aria-label="Back to Your Plan"
+          onClick={() => navigate("/trip")}
+          className="flex items-center justify-center cursor-pointer"
+        >
+          <i className="fi fi-br-angle-left text-2xl pt-2"></i>
+        </button>
+        <h1 className="font-jakarta font-bold text-4xl text-grey-light">
+          {tripData.title}
+        </h1>
+      </div>
       <p className="font-jakarta font-normal text-base text-grey-light/80 mt-1">
         {tripData.subtitle}
       </p>
@@ -136,7 +147,7 @@ function TripDetail() {
           <OutlineButton
             key={index}
             title={tag}
-            className="border border-grey-light/50 text-grey-light px-6 py-2 font-jakarta font-semibold text-base"
+            className="border border-grey-light/50 text-black px-6 py-2 font-jakarta font-normal text-base"
           ></OutlineButton>
         ))}
       </div>
@@ -152,8 +163,8 @@ function TripDetail() {
               onClick={() => setActiveDay(day.dayNumber)}
               className={`px-6 py-2 font-jakarta font-semibold text-base transition-colors cursor-pointer ${
                 isActive
-                  ? "bg-grey-light text-white border border-grey-light"
-                  : "border-2 border-dark-brown-new text-grey-light hover:bg-grey-label/20"
+                  ? "bg-dark-blue text-white border border-dark-blue"
+                  : "border border-dark-blue text-dark-blue hover:bg-dark-blue/20 hover:border-dark-blue/50"
               }`}
             />
           );
@@ -188,11 +199,11 @@ function TripDetail() {
                   <div key={item.id} className="flex gap-5">
                     {/* Bagian Kiri: Jam, Titik Hitam, dan Garis Vertikal */}
                     <div className="flex items-start gap-3.5 pt-4">
-                      <span className="font-jakarta text-grey-light text-sm font-bold w-10 text-right">
+                      <span className="font-jakarta text-black text-sm font-bold w-10 text-right">
                         {item.time}
                       </span>
                       <div className="flex flex-col items-center h-full">
-                        <div className="w-2.5 h-2.5 rounded-full bg-grey-light mt-1.5 shrink-0" />
+                        <div className="w-2.5 h-2.5 rounded-full bg-dark-blue mt-1.5 shrink-0" />
                         {/* Garis vertikal penghubung (hilang di item terakhir) */}
                         {!isLast && (
                           <div className="w-[1.5px] bg-grey-label/50 flex-1 my-1.5" />
@@ -254,13 +265,9 @@ function TripDetail() {
 
             {/* Tombol + Add place di bagian paling bawah timeline */}
             <div className="pl-[68px] mt-1">
-              <FillBUtton
-                baseClassName="ring-1 ring-inset ring-grey-label text-grey-light bg-white"
-                fillClassName="bg-grey-light text-white font-semibold"
-                className="px-5 py-2 text-sm font-semibold rounded-2xl"
-              >
+              <button className="px-4 py-3 bg-dark-blue text-white rounded-2xl text-sm transition-colors duration-300 ease-out hover:bg-dark-blue/93">
                 + Add place
-              </FillBUtton>
+              </button>
             </div>
           </div>
         </div>
@@ -278,7 +285,9 @@ function TripDetail() {
 
           {/* Kotak Budget */}
           <div className="p-6 border border-grey-label/70 rounded-4xl bg-white">
-            <h3 className="font-jakarta font-bold text-grey-light text-base mb-2">Budget</h3>
+            <h3 className="font-jakarta font-bold text-grey-light text-base mb-2">
+              Budget
+            </h3>
             <p className="font-jakarta font-bold text-2xl">
               {tripData.budgetDetails.usedFormatted}
             </p>
@@ -290,7 +299,7 @@ function TripDetail() {
             {/* Progress Bar */}
             <div className="w-full bg-gray-200 rounded-full h-2 my-4">
               <div
-                className="bg-arctic-blue h-2 rounded-full"
+                className="bg-dark-blue h-2 rounded-full"
                 style={{ width: `${tripData.budgetDetails.percentage}%` }}
               ></div>
             </div>
@@ -299,8 +308,12 @@ function TripDetail() {
             <div className="flex flex-col gap-2.5 mt-4 pt-2">
               {tripData.budgetDetails.breakdown.map((item, index) => (
                 <div key={index} className="flex justify-between text-sm">
-                  <span className="font-jakarta font-normal text-grey-light/80">{item.label}</span>
-                  <span className="font-jakarta font-bold text-grey-light">{item.amount}</span>
+                  <span className="font-jakarta font-normal text-grey-light/80">
+                    {item.label}
+                  </span>
+                  <span className="font-jakarta font-bold text-grey-light">
+                    {item.amount}
+                  </span>
                 </div>
               ))}
             </div>

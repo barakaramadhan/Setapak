@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import FillButton from "../../../components/ui/FillButton";
+import OutlineButton from "../../../components/ui/OutlineButton";
 import InputAll from "../../../components/ui/InputAll";
 import ImageLightMode from "../../../assets/images/lightmode.png";
 import ImageDarkMode from "../../../assets/images/darkmode.png";
@@ -15,7 +16,7 @@ const dummyUser = {
 };
 
 function Settings() {
-const [locationAccess, setLocationAccess] = useState(true);
+  const [locationAccess, setLocationAccess] = useState(true);
   return (
     <section className="px-20 py-10">
       <div>
@@ -83,13 +84,12 @@ const [locationAccess, setLocationAccess] = useState(true);
                 <p className="font-jakarta font-semibold text-grey-light text-base">
                   {dummyUser.name}
                 </p>
-                <FillButton
-                  className="px-4 py-1 rounded-lg font-semibold"
-                  fillClassName="bg-grey-light rounded-lg text-white font-semibold"
-                  baseClassName="ring-grey-light ring-1 ring-inset"
-                >
-                  Edit
-                </FillButton>
+                <OutlineButton
+                  title={
+                    <i className="fi fi-rr-pencil text-xs flex items-center justify-center"></i>
+                  }
+                  className="w-9 h-9 p-0 min-w-0 border border-grey-label rounded-xl flex items-center justify-center text-grey-light hover:bg-grey-label/10 cursor-pointer"
+                />
               </div>
             </div>
 
@@ -104,13 +104,12 @@ const [locationAccess, setLocationAccess] = useState(true);
                 <p className="font-jakarta font-semibold text-arctic-blue text-base">
                   Reveal
                 </p>
-                <FillButton
-                  className="px-4 py-1 rounded-lg font-semibold"
-                  fillClassName="bg-grey-light rounded-lg text-white font-semibold"
-                  baseClassName="ring-grey-light ring-1 ring-inset"
-                >
-                  Edit
-                </FillButton>
+                <OutlineButton
+                  title={
+                    <i className="fi fi-rr-pencil text-xs flex items-center justify-center"></i>
+                  }
+                  className="w-9 h-9 p-0 min-w-0 border border-grey-label rounded-xl flex items-center justify-center text-grey-light hover:bg-grey-label/10 cursor-pointer"
+                />
               </div>
             </div>
 
@@ -125,13 +124,12 @@ const [locationAccess, setLocationAccess] = useState(true);
                 <p className="font-jakarta font-semibold text-arctic-blue text-base">
                   Reveal
                 </p>
-                <FillButton
-                  className="px-4 py-1 rounded-lg font-semibold"
-                  fillClassName="bg-grey-light rounded-lg text-white font-semibold"
-                  baseClassName="ring-grey-light ring-1 ring-inset"
-                >
-                  Edit
-                </FillButton>
+                <OutlineButton
+                  title={
+                    <i className="fi fi-rr-pencil text-xs flex items-center justify-center"></i>
+                  }
+                  className="w-9 h-9 p-0 min-w-0 border border-grey-label rounded-xl flex items-center justify-center text-grey-light hover:bg-grey-label/10 cursor-pointer"
+                />
               </div>
             </div>
           </div>
@@ -211,13 +209,12 @@ const [locationAccess, setLocationAccess] = useState(true);
                   placeholder="Bogor"
                   className="w-36 rounded-xl border-2 border-grey-light px-4 py-2 text-base text-grey-light placeholder:text-grey-light"
                 />
-                <FillButton
-                  className="px-4 py-1 rounded-lg font-semibold"
-                  fillClassName="bg-grey-light rounded-lg text-white font-semibold"
-                  baseClassName="ring-grey-light ring-1 ring-inset"
-                >
-                  Edit
-                </FillButton>
+                <OutlineButton
+                  title={
+                    <i className="fi fi-rr-pencil text-xs flex items-center justify-center"></i>
+                  }
+                  className="w-9 h-9 p-0 min-w-0 border border-grey-label rounded-xl flex items-center justify-center text-grey-light hover:bg-grey-label/10 cursor-pointer"
+                />
               </div>
             </div>
             {/* bagian Location access */}

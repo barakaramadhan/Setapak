@@ -1,7 +1,6 @@
-
 import { twMerge } from "tailwind-merge";
 
-export default function OutlineButton({ title, className, onClick }) {
+export default function OutlineButton({ title, children, className, onClick }) {
   return (
     <button
       onClick={onClick}
@@ -10,7 +9,7 @@ export default function OutlineButton({ title, className, onClick }) {
         className
       )}
     >
-      {title}
+      {children ?? title}
     </button>
   );
 }

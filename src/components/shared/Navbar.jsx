@@ -39,14 +39,16 @@ function Navbar() {
 
   // Efek Floating Glass Pill saat di-scroll vs Transparan saat di atas
   const barClass = scrolled
-    ? "max-w-6xl mx-auto mt-3 px-6 py-3.5 flex items-center justify-between rounded-2xl bg-black/20 backdrop-blur-xl shadow-2xl transition-all duration-300"
-    : "max-w-6xl mx-auto px-6 py-8 flex items-center justify-between bg-transparent transition-all duration-300";
+    ? "max-w-6xl mx-auto mt-3 px-6 py-3.5 flex items-center justify-between rounded-2xl bg-black/20 backdrop-blur-xl shadow-2xl transition-all duration-300 max-lg:max-w-4xl"
+    : "max-w-6xl mx-auto px-6 py-8 flex items-center justify-between bg-transparent transition-all duration-300 max-lg:max-w-4xl max-lg:px-4 max-lg:py-6";
 
   return (
     <motion.header
       initial={{ opacity: 0, y: -15 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 1.4, ease: "easeOut" }} className="fixed top-0 left-0 right-0 z-50 px-4">
+      transition={{ duration: 0.7, delay: 1.4, ease: "easeOut" }}
+      className="fixed top-0 left-0 right-0 z-50 px-4 max-lg:px-2"
+    >
       <div className={barClass}>
         {/* Kiri: gambar logo */}
         <a
@@ -62,7 +64,7 @@ function Navbar() {
         </a>
 
         {/* Tengah: tulisan navigasi */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden md:flex items-center gap-8 max-lg:relative max-lg:left-auto max-lg:translate-x-0">
           {navLinks.map((link) => (
             <a
               key={link.label}

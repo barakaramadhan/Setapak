@@ -7,7 +7,7 @@ function ArrowCircle({ className, arrowClassName }) {
     <span
       aria-hidden="true"
       className={twMerge(
-        "absolute top-0 flex size-12 items-center justify-center overflow-hidden rounded-full ring-1 ring-inset ring-current/60",
+        "absolute top-0 flex size-12 items-center justify-center overflow-hidden rounded-full bg-brown-muted text-white",
         move,
         className
       )}
@@ -55,7 +55,7 @@ function SwapButton({
       {/* Tombol teks */}
       <span
         className={twMerge(
-          "flex h-full items-center whitespace-nowrap rounded-full px-8 ring-1 ring-inset ring-current/60 group-hover:translate-x-12",
+          "flex h-full items-center whitespace-nowrap rounded-full bg-brown-muted px-8 text-white group-hover:translate-x-12",
           move,
           pillClassName
         )}

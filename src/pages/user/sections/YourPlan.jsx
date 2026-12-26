@@ -60,22 +60,22 @@ function YourPlan() {
       <div className="flex gap-3 pt-7">
         <OutlineButton
           title="All"
-          className="bg-grey-light text-white border-grey-light px-8 py-2 font-semibold text-base"
+          className="bg-dark-blue text-white border-none px-8 py-2 font-semibold text-base"
         />
 
         <OutlineButton
           title="Upcoming"
-          className="border-2 border-grey-light text-grey-light px-8 py-2 font-semibold text-base"
+          className="border-2 border-dark-blue text-dark-blue px-8 py-2 font-semibold text-base"
         />
 
         <OutlineButton
           title="Past"
-          className="border-2 border-grey-light text-grey-light px-8 py-2 font-semibold text-base"
+          className="border-2 border-dark-blue text-dark-blue px-8 py-2 font-semibold text-base"
         />
 
         <OutlineButton
           title="Draft"
-          className="border-2 border-grey-light text-grey-light px-8 py-2 font-semibold text-base"
+          className="border-2 border-dark-blue text-dark-blue px-8 py-2 font-semibold text-base"
         />
       </div>
 
@@ -125,7 +125,7 @@ function YourPlan() {
               <div className="mt-auto">
                 {trip.status === "Draft" ? (
                   <div className="flex justify-center w-full">
-                    <FillButton className="w-full">Continue Planing</FillButton>
+                    <FillButton className="w-full" baseClassName="ring-1 fing-inset ring-dark-blue text-dark-blue" fillClassName="bg-dark-blue text-white">Continue Planing</FillButton>
                   </div>
                 ) : (
                   <div>
@@ -137,7 +137,7 @@ function YourPlan() {
                     </div>
                     <div className="w-full bg-gray-200 rounded-full h-1.5">
                       <div
-                        className="bg-blue-400 h-1.5 rounded-full"
+                        className="bg-dark-blue h-1.5 rounded-full"
                         style={{
                           width: `${(trip.budgetUsed / trip.budgetTotal) * 100}%`,
                         }}
