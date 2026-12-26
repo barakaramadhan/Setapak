@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import React, { useState } from "react";
 import ImageFaq from "../../../assets/images/imagefaq.png";
+import { h1 } from "framer-motion/client";
 
 const faqs = [
   {
@@ -33,34 +34,36 @@ function FaqSection() {
   };
 
   return (
-    <section className="bg-[#FFF8F4] px-16 py-28 flex items-start justify-between gap-16">
+    <section className="bg-[#FFF8F4] px-16 py-28 flex items-start justify-between gap-16 max-lg:px-8 max-lg:py-16 max-lg:gap-10">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.7, ease: "easeOut" }}>
+        transition={{ duration: 0.7, ease: "easeOut" }}
+        className="max-lg:w-[370px] max-lg:shrink-0"
+      >
         <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">
           FAQ
         </h3>
-        <h1 className="font-clash font-bold text-5xl text-blue-dark max-w-[451px]">
+        <h1 className="font-clash font-bold text-5xl text-blue-dark max-w-[451px] max-lg:text-[40px] max-lg:leading-[1.06]">
           Questions people often ask.
         </h1>
-        <div className="relative overflow-hidden w-[425px] min-h-[248px] bg-[#FFE6DC] px-7 py-6 rounded-4xl mt-9">
+        <div className="relative overflow-hidden w-[425px] min-h-[248px] bg-[#FFE6DC] px-7 py-6 rounded-4xl mt-9 max-lg:w-full max-lg:min-h-[210px] max-lg:px-6 max-lg:py-5 max-lg:rounded-3xl max-lg:mt-6">
           <img
             src={ImageFaq}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute right-0 bottom-0 w-[255px] max-w-none opacity-45 object-contain"
+            className="pointer-events-none select-none absolute right-0 bottom-0 w-[255px] max-w-none opacity-45 object-contain max-lg:w-[205px]"
           />
           <div className="relative z-10 flex flex-col items-start">
-            <h3 className="font-jakarta font-bold text-[28px] leading-tight text-black mb-2">
+            <h3 className="font-jakarta font-bold text-[28px] leading-tight text-black mb-2 max-lg:text-2xl">
               Still have questions?
             </h3>
-            <p className="font-jakarta font-normal text-lg text-dark-description max-w-[360px] leading-snug mb-6">
+            <p className="font-jakarta font-normal text-lg text-dark-description max-w-[360px] leading-snug mb-6 max-lg:text-sm max-lg:max-w-[310px] max-lg:mb-5">
               Can’t find your answer here? Send us a message about your budget
               or itinerary, and we’ll help you sort out your trip.
             </p>
-            <button className="bg-white font-jakarta font-semibold text-base text-[#5D5454] px-7 py-3.5 rounded-full text-center">
+            <button className="bg-white font-jakarta font-semibold text-base text-[#5D5454] px-7 py-3.5 rounded-full text-center max-lg:text-sm max-lg:px-5 max-lg:py-2.5">
               Email us
             </button>
           </div>
@@ -72,19 +75,19 @@ function FaqSection() {
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }} className="flex-1 max-w-3xl flex flex-col gap-4">
+        transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }} className="flex-1 min-w-0 max-w-3xl flex flex-col gap-4 max-lg:gap-3">
         {faqs.map((item, index) => {
           const isOpen = openIndex === index;
 
           return (
-            <div key={item.question} className="bg-white rounded-2xl px-7 py-6">
+            <div key={item.question} className="bg-white rounded-2xl px-7 py-6 max-lg:px-6 max-lg:py-5">
               <button
                 type="button"
                 onClick={() => handleToggle(index)}
                 aria-expanded={isOpen}
                 className="w-full flex items-center justify-between text-left gap-4"
               >
-                <span className="font-jakarta font-bold text-base text-blue-dark">
+                <span className="font-jakarta font-bold text-base text-blue-dark max-lg:text-[15px]">
                   {item.question}
                 </span>
                 <i
@@ -98,7 +101,7 @@ function FaqSection() {
               >
                 <div className="overflow-hidden">
                   <p
-                    className={`font-jakarta text-base font-normal text-[#969696] pt-4 leading-relaxed transition-opacity duration-300 ease-out ${isOpen ? "opacity-100" : "opacity-0"}`}
+                    className={`font-jakarta text-base font-normal text-[#969696] pt-4 leading-relaxed transition-opacity duration-300 ease-out max-lg:text-sm max-lg:pt-3 ${isOpen ? "opacity-100" : "opacity-0"}`}
                   >
                     {item.answer}
                   </p>

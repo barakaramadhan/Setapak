@@ -15,8 +15,10 @@ function useScrollAnimations(mainRef, footerRef) {
       if (compare) {
         ScrollTrigger.create({
           trigger: compare,
-          start: "bottom bottom",
-          end: () => `+=${window.innerHeight}`,
+          // section lebih pendek dari layar: tahan di atas, kalau lebih tinggi: di bawah
+          start: () =>
+            compare.offsetHeight < window.innerHeight ? "top top" : "bottom bottom",
+          end: () => `+=${Math.min(compare.offsetHeight, window.innerHeight)}`,
           pin: compare.firstElementChild,
           pinSpacing: false,
           invalidateOnRefresh: true,

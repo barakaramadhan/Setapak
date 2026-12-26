@@ -5,9 +5,9 @@ import ImageLombok from "../../../assets/images/lombok.png";
 
 function CompareSection() {
   return (
-    <section className="bg-[#FFE6DC] px-16 py-28">
-      <div className="flex items-center gap-9">
-        <div>
+    <section className="bg-[#FFE6DC] px-16 py-28 max-lg:px-8 max-lg:py-16">
+      <div className="flex items-center gap-9 max-lg:gap-6">
+        <div className="min-w-0 flex-1">
           <h3 className="text-red-muted font-jakarta font-bold text-sm pb-2.5">
             COMPARE
           </h3>
@@ -15,27 +15,27 @@ function CompareSection() {
             initial={{ opacity: 0, y: 35 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.8, ease: "easeOut" }} className="font-clash font-bold text-5xl text-dark-blue max-w-[789px]">
+            transition={{ duration: 0.8, ease: "easeOut" }} className="font-clash font-bold text-5xl text-dark-blue max-w-[789px] max-lg:text-[42px] max-lg:leading-[1.06] max-lg:max-w-[460px]">
             Bali or Lombok? Let the data decide.
           </motion.h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }} className="font-jakarta font-normal text-base text-dark-description max-w-[617px] pt-6">
+            transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }} className="font-jakarta font-normal text-base text-dark-description max-w-[617px] pt-6 max-lg:text-sm max-lg:pt-4 max-lg:max-w-[420px]">
             Pick two destinations and enter your budget. Setapak compares costs
             and atmosphere, then tells you which one fits.
           </motion.p>
         </div>
 
-        <div className="relative w-[489px] h-[230px] mt-4">
+        <div className="relative w-[489px] h-[230px] mt-4 shrink-0 max-lg:w-[410px] max-lg:h-[195px] max-lg:mt-0">
           <svg
             width="489"
             height="230"
             viewBox="0 0 489 230"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="relative"
+            className="relative w-full h-full"
           >
             <path
               d="M1.5 146.6C25 173 52 190 80 195C100 199 120 197 138 193C165 186 182 163 182 135C182 115 171 104 158 104C143 104 134 116 134 132C134 160 155 180 188 180C235 180 292 148 292 98C292 45 325 18 374 18C392 18 409 22 425 27.5"
@@ -74,19 +74,19 @@ function CompareSection() {
               stroke="white"
             />
           </svg>
-          <div className="bg-[#FFF8F4] w-[250px] h-[130px] py-6 px-7 rounded-3xl absolute left-[150px] top-[38px] -rotate-4">
-            <p className="font-jakarta font-normal text-sm text-blue-dark pb-2">
+          <div className="bg-[#FFF8F4] w-[250px] h-[130px] py-6 px-7 rounded-3xl absolute left-[150px] top-[38px] -rotate-4 max-lg:w-[215px] max-lg:h-[112px] max-lg:py-4 max-lg:px-5 max-lg:left-[124px] max-lg:top-[32px]">
+            <p className="font-jakarta font-normal text-sm text-blue-dark pb-2 max-lg:text-xs max-lg:pb-1">
               Your budget
             </p>
-            <h2 className="font-clash font-bold text-3xl text-blue-dark pb-3">
+            <h2 className="font-clash font-bold text-3xl text-blue-dark pb-3 max-lg:text-2xl max-lg:pb-2">
               IDR 3.0M
             </h2>
-            <div className="bg-red-muted w-[148px] h-[10px] rounded-full"></div>
+            <div className="bg-red-muted w-[148px] h-[10px] rounded-full max-lg:w-[122px] max-lg:h-[8px]"></div>
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-16">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-16 max-lg:gap-6 max-lg:pt-12">
         {/* compare bali to lombok */}
         <motion.div
           initial={{ opacity: 0, y: 35 }}
@@ -99,8 +99,8 @@ function CompareSection() {
             alt="Bali"
             className="w-full h-36 object-cover object-center transition-transform duration-500 hover:scale-105"
           />
-          <div className="px-6 py-8">
-            <h2 className="font-clash font-bold text-3xl text-white mb-2">
+          <div className="px-6 py-8 max-lg:px-5 max-lg:py-6">
+            <h2 className="font-clash font-bold text-3xl text-white mb-2 max-lg:text-2xl">
               Bali
             </h2>
             <div className="flex items-center justify-between">
@@ -137,8 +137,8 @@ function CompareSection() {
           viewport={{ once: true }}
           transition={{ duration: 0.7, delay: 0.45, ease: "easeOut" }}
           whileHover={{ y: -6, transition: { duration: 0.3 } }} className="relative bg-brown-muted rounded-2xl shadow-md">
-          <div className="bg-red-muted px-6 py-2 rounded-full absolute -top-4 right-8 z-10">
-            <p className="font-jakarta font-bold text-base text-white text-center">
+          <div className="bg-red-muted px-6 py-2 rounded-full absolute -top-4 right-8 z-10 max-lg:px-4 max-lg:py-1.5 max-lg:right-5">
+            <p className="font-jakarta font-bold text-base text-white text-center max-lg:text-sm">
               Fits your budget
             </p>
           </div>
@@ -149,8 +149,8 @@ function CompareSection() {
             className="w-full h-36 object-cover object-center transition-transform duration-500 hover:scale-105"
           />
           </div>
-          <div className="px-6 py-8">
-            <h2 className="font-clash font-bold text-3xl text-blue-dark mb-2">
+          <div className="px-6 py-8 max-lg:px-5 max-lg:py-6">
+            <h2 className="font-clash font-bold text-3xl text-blue-dark mb-2 max-lg:text-2xl">
               Lombok
             </h2>
             <div className="flex items-center justify-between">

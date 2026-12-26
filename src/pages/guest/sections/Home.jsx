@@ -17,7 +17,7 @@ function Home() {
       />
 
       {/* text full color */}
-      <h1 className="absolute inset-0 z-10 flex items-center justify-center font-clash-static font-bold text-[180px] text-white/79">
+      <h1 className="absolute inset-0 z-10 flex items-center justify-center font-clash-static font-bold text-[180px] text-white/79 max-md:text-[118px] max-sm:text-[74px]">
         <span className="block overflow-hidden">
           <motion.span
             className="block"
@@ -42,7 +42,7 @@ function Home() {
       {/* text border doang */}
       <h1
         aria-hidden="true"
-        className="absolute inset-0 z-30 flex items-center justify-center font-clash-static font-bold text-[180px] text-transparent [-webkit-text-stroke:1.5px_white]"
+        className="absolute inset-0 z-30 flex items-center justify-center font-clash-static font-bold text-[180px] text-transparent [-webkit-text-stroke:1.5px_white] max-md:text-[118px] max-sm:text-[74px]"
       >
         <span className="block overflow-hidden">
           <motion.span
@@ -57,11 +57,13 @@ function Home() {
       </h1>
 
       {/* desc and button */}
-      <div className="absolute bottom-12 left-0 right-0 z-40 flex items-center justify-between px-14">
+      <div className="absolute bottom-12 left-0 right-0 z-40 flex items-center justify-between px-14 max-md:bottom-8 max-md:px-6 max-md:gap-5 max-sm:flex-col max-sm:items-start max-sm:gap-4">
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.9, ease: "easeOut" }} className="max-w-[500px] text-base font-jakarta font-semibold text-white">
+          transition={{ duration: 0.7, delay: 0.9, ease: "easeOut" }}
+          className="max-w-[500px] text-base font-jakarta font-semibold text-white max-md:max-w-[400px] max-md:text-sm"
+        >
           Every journey starts with a plan. Let SETAPAK turn your travel ideas
           into personalized itineraries, tailored to your budget and
           preferences.
@@ -72,10 +74,22 @@ function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 1.1, ease: "easeOut" }}
           whileHover={{ scale: 1.03, transition: { duration: 0.2 } }}
+          className="shrink-0"
         >
-        <SwapButton>
-          Let's Go
-        </SwapButton>
+          <div className="max-md:hidden">
+            <SwapButton>Let's Go</SwapButton>
+          </div>
+
+          <button
+            type="button"
+            className="hidden max-md:inline-flex items-center gap-4 rounded-full bg-[#cfa766] px-6 py-3 font-jakarta text-base font-bold text-[#1f1b16] shadow-lg transition-transform active:scale-95"
+          >
+            <span>Let's Go</span>
+            <i
+              aria-hidden="true"
+              className="fi fi-br-angle-right text-sm leading-none pt-1"
+            />
+          </button>
         </motion.div>
       </div>
     </section>
