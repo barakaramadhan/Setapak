@@ -4,19 +4,11 @@ import FillButton from "../../../components/ui/FillButton";
 import CalendarCard from "./CalendarCard";
 import ScheduleCard from "./ScheduleCard";
 import TripModal from "./TripModal";
-import InputAll from "../../../components/ui/InputAll";
+import Compare from "./Compare";
 import ImageHeaderUser from "../../../assets/images/imageuserhome.png";
 import ImageTravelUser1 from "../../../assets/images/imagetraveluser1.png";
 import ImageTravelUser2 from "../../../assets/images/imagetraveluser2.png";
 import ImageTravelUser3 from "../../../assets/images/imagetraveluser3.png";
-import ImageFallbackFood from "../../../assets/images/recomendations/imagerecomendation2.webp";
-import ImageFallbackOutdoor from "../../../assets/images/recomendations/imagerecomendation.webp";
-import {
-  searchCityKey,
-  cityLabels,
-  mapsLinkFor,
-} from "../../../api/plannerEngine";
-import { askRecommendations } from "../../../api/chat";
 import { useAuth, displayName } from "../../../store/useAuth";
 import { useSettings } from "../../../store/useSettings";
 import { useTrips } from "../../../store/useTrips";
@@ -61,104 +53,6 @@ function HomeUser() {
     if (!editTrip) return { error: "Perjalanan tidak ditemukan." };
     return updateTrip(editTrip.id, data);
   };
-  const [mode, setMode] = useState("near"); // "in" | "near"
-  const [city, setCity] = useState(() => homeCity || "bogor");
-  const [minRating, setMinRating] = useState(0); // 0 = tidak difilter, urut dari rating tertinggi
-  const [editingCity, setEditingCity] = useState(false); // form input kota
-  const [cityInput, setCityInput] = useState("");
-  const [loadingCity, setLoadingCity] = useState(false);
-  const [aiGroups, setAiGroups] = useState(null); // hasil rekomendasi AI
-  const [aiSource, setAiSource] = useState(""); // sumber AI
-  const [aiError, setAiError] = useState(false);
-
-  const saringRating = (groups, batas) =>
-    Object.fromEntries(
-      Object.entries(groups || {}).map(([kategori, items]) => [
-        kategori,
-        (items || []).filter((item) => item.rating >= batas),
-      ])
-    );
-
-  const gambarCadangan = (kategori) =>
-    kategori === "Coffe And Snacks" ? ImageFallbackFood : ImageFallbackOutdoor;
-  const perbaikiGambar = (event, kategori) => {
-    const img = event.currentTarget;
-    if (img.dataset.fallback) return; // jangan loop kalau cadangan pun gagal
-    img.dataset.fallback = "1";
-    img.src = gambarCadangan(kategori);
-  };
-
-  const kunciKota = searchCityKey(city);
-  const places = saringRating(aiGroups || {}, minRating);
-  const adaTempat = Object.values(places).some((items) => items.length > 0);
-
-  const mintaRekomendasi = async (
-    nextCity,
-    nextMode,
-    nextRating = minRating,
-    refresh = false,
-    excludeNames = []
-  ) => {
-    setLoadingCity(true);
-    try {
-      const hasil = await askRecommendations(nextCity, nextMode, nextRating, {
-        refresh,
-        excludeNames,
-      });
-      const ada = Object.values(hasil.groups || {}).some((items) => items?.length);
-      if (hasil.source === "error" || !ada) {
-        setAiError(true); // hasil lama (kalau ada) tetap ditampilkan
-      } else {
-        setAiError(false);
-        setAiGroups(hasil.groups);
-        setAiSource(hasil.source);
-      }
-    } finally {
-      setLoadingCity(false);
-    }
-  };
-
-  const muatUlang = () => {
-    if (loadingCity) return;
-    const namaTampil = Object.values(aiGroups || places || {})
-      .flat()
-      .map((item) => item?.name)
-      .filter(Boolean);
-    mintaRekomendasi(city, mode, minRating, true, namaTampil);
-  };
-
-  useEffect(() => {
-    mintaRekomendasi(city, mode, minRating);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  const bukaInputKota = () => {
-    setCityInput("");
-    setEditingCity(true);
-  };
-
-  const pilihKota = async (event) => {
-    event.preventDefault();
-    const tulisan = cityInput.trim();
-    if (!tulisan || loadingCity) return;
-
-    setCity(tulisan);
-    setEditingCity(false);
-    await mintaRekomendasi(tulisan, mode, minRating);
-  };
-
-  const pilihMode = (nextMode) => {
-    if (nextMode === mode) return;
-    setMode(nextMode);
-    mintaRekomendasi(city, nextMode, minRating);
-  };
-
-  const pilihRating = (nextRating) => {
-    const nilai = minRating === nextRating ? 0 : nextRating;
-    setMinRating(nilai);
-    mintaRekomendasi(city, mode, nilai);
-  };
-
   const travel = [
     {
       id: 1,
@@ -187,7 +81,7 @@ function HomeUser() {
     <section className="font-jakarta max-w-7xl mx-auto w-full bg-bright-white">
       <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-6 sm:px-10 sm:pt-9">
         <div>
-          <h1 className="text-2xl font-bold font-jakarta text-grey-light sm:text-4xl">
+          <h1 className="font-clash text-3xl font-semibold text-grey-light sm:text-4xl">
             Hello, {displayName(user)}!
           </h1>
           <p className="text-base font-jakarta font-normal text-grey-light">
@@ -256,7 +150,7 @@ function HomeUser() {
               Travel Interests
             </h2>
 
-            <div className="mt-2 grid w-full grid-cols-3 gap-4 max-md:grid-cols-2 max-sm:grid-cols-1">
+            <div className="mt-2 grid w-full grid-cols-3 gap-4 max-sm:flex max-sm:overflow-x-auto">
               {travel.map((item) => (
                 <button
                   type="button"
@@ -265,7 +159,7 @@ function HomeUser() {
                     navigate("/chats", { state: { prompt: item.prompt } })
                   }
                   title={`Tanya AI: ${item.prompt}`}
-                  className="relative h-[320px] w-full cursor-pointer overflow-hidden rounded-2xl bg-[#29241F] text-left shadow-lg"
+                  className="relative h-[320px] w-full cursor-pointer max-sm:h-[280px] max-sm:w-52 max-sm:shrink-0 overflow-hidden rounded-2xl bg-[#29241F] text-left shadow-lg"
                 >
                   <img loading="lazy" decoding="async"
                     src={item.image}
@@ -310,218 +204,8 @@ function HomeUser() {
         </div>
       </div>
 
-      <div className="px-5 pb-10 mt-12 sm:px-10 sm:mt-20">
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-3xl font-jakarta font-bold text-grey-light">
-            For you
-          </h2>
+      <Compare homeCity={homeCity} />
 
-          <div className="flex rounded-full bg-grey-label/50 p-0.5">
-            {["in", "near"].map((m) => (
-              <button
-                key={m}
-                type="button"
-                onClick={() => pilihMode(m)}
-                className={`rounded-full px-3 py-1 text-sm font-jakarta font-medium capitalize ${
-                  mode === m ? "bg-arctic-blue text-white" : "text-grey-light/80"
-                }`}
-              >
-                {m}
-              </button>
-            ))}
-          </div>
-
-          {editingCity ? (
-            <form
-              onSubmit={pilihKota}
-              onKeyDown={(e) => { if (e.key === "Escape") setEditingCity(false); }}
-              className="flex w-full flex-wrap items-center gap-2 sm:w-auto"
-            >
-              <InputAll
-                autoFocus
-                value={cityInput}
-                onChange={(event) => setCityInput(event.target.value)}
-                placeholder="Mau kota apa?"
-                maxLength={40}
-                aria-label="Nama kota"
-                className="w-40 rounded-full sm:w-52 border border-grey-label/60 bg-grey-label/30 py-2 text-base placeholder:text-grey-light/50 focus:border-[#83ADD0] focus:ring-[#83ADD0]"
-              />
-              <FillButton
-                type="submit"
-                disabled={loadingCity}
-                title="Cari rekomendasi"
-                className="flex h-10 w-10 items-center justify-center !rounded-full !px-0 !py-0 !text-base disabled:opacity-60"
-                baseClassName="ring-1 ring-inset ring-[#83ADD0] bg-[#83ADD0] text-white"
-                fillClassName="rounded-full bg-[#6f9abf] text-white"
-              >
-                <i
-                  className={`fi ${
-                    loadingCity
-                      ? "fi-rr-loading animate-spin"
-                      : "fi-rr-angle-small-right"
-                  } text-xl leading-none`}
-                ></i>
-              </FillButton>
-              <FillButton
-                type="button"
-                onClick={() => setEditingCity(false)}
-                title="Batal"
-                className="flex h-10 w-10 items-center justify-center !rounded-full !px-0 !py-0 !text-base"
-                baseClassName="ring-1 ring-inset ring-grey-label/60 bg-grey-label/50 text-grey-light"
-                fillClassName="rounded-full bg-bright-white/70 text-grey-light"
-              >
-                <i className="fi fi-rr-cross-small text-xl leading-none"></i>
-              </FillButton>
-
-              <div className="flex w-full flex-wrap items-center gap-2">
-              <span className="ml-1 text-xs font-jakarta font-medium text-grey-light/60">
-                Rating (opsional)
-              </span>
-              {[3, 3.5, 4, 4.5].map((value) => (
-                <FillButton
-                  key={value}
-                  type="button"
-                  onClick={() => pilihRating(value)}
-                  title={`Minimal bintang ${value}`}
-                  className="!rounded-full !px-3 !py-1 !text-xs !font-medium"
-                  baseClassName={
-                    minRating === value
-                      ? "ring-1 ring-inset ring-[#83ADD0] bg-[#83ADD0] text-white"
-                      : "ring-1 ring-inset ring-grey-label/60 text-grey-light/80"
-                  }
-                  fillClassName="rounded-full bg-[#6f9abf] text-white"
-                >
-                  {value}+
-                </FillButton>
-              ))}
-              </div>
-            </form>
-          ) : (
-            <button
-              type="button"
-              onClick={bukaInputKota}
-              title="Klik untuk cari kota lain"
-              className="flex cursor-pointer items-center gap-3"
-            >
-              <h2 className="text-3xl font-jakarta font-bold text-grey-light">
-                {cityLabels[kunciKota] || city}
-              </h2>
-              <i className="fi fi-rr-angle-small-right text-2xl leading-none pt-1"></i>
-            </button>
-          )}
-
-          <FillButton
-            type="button"
-            onClick={muatUlang}
-            disabled={loadingCity}
-            title="Muat rekomendasi lain"
-            className="flex h-10 w-10 items-center justify-center !rounded-full !px-0 !py-0 !text-base disabled:opacity-60"
-            baseClassName="ring-1 ring-inset ring-grey-label/60 bg-grey-label/50 text-grey-light"
-            fillClassName="rounded-full bg-bright-white/70 text-grey-light"
-          >
-            <i
-              className={`fi fi-rr-refresh text-lg leading-none ${
-                loadingCity ? "animate-spin" : ""
-              }`}
-            ></i>
-          </FillButton>
-        </div>
-
-        {adaTempat && (
-          <p className="mt-2 text-sm font-jakarta font-normal text-grey-light/60">
-            Rekomendasi dari AI
-            {loadingCity ? " · memperbarui..." : ""}
-          </p>
-        )}
-
-        {!adaTempat && loadingCity && (
-          <p className="mt-6 text-base font-jakarta text-grey-light/60">
-            AI sedang mencari tempat makan dan wisata terbaik...
-          </p>
-        )}
-
-        {!adaTempat && !loadingCity && (
-          <p className="mt-6 text-base font-jakarta text-grey-light/60">
-            AI belum bisa memberi rekomendasi untuk {cityLabels[kunciKota] || city}.
-            Coba tekan tombol muat ulang atau pilih kota lain.
-          </p>
-        )}
-
-        {adaTempat && aiError && (
-          <p className="mt-2 text-xs font-jakarta text-grey-light/60">
-            Pembaruan terakhir gagal, menampilkan hasil sebelumnya.
-          </p>
-        )}
-
-        {Object.entries(places)
-          .filter(([, items]) => items.length > 0)
-          .map(([category, items]) => (
-          <div key={category} className="mt-8 [contain-intrinsic-size:auto_360px] [content-visibility:auto]">
-            <h3 className="text-xl font-jakarta font-bold text-grey-light">
-              {category}
-            </h3>
-
-            <div className="mt-3 grid w-full grid-cols-4 gap-4 max-md:grid-cols-2 max-sm:grid-cols-1">
-              {items.map((place) => (
-                <div key={place.id} className="flex flex-col">
-                  <img loading="lazy" decoding="async"
-                    src={place.image || gambarCadangan(category)}
-                    alt={place.name}
-                    onError={(event) => perbaikiGambar(event, category)}
-                    className="aspect-[4/3] w-full rounded-2xl bg-grey-label/50 object-cover"
-                  />
-
-                  <div className="mt-2 flex items-center justify-between gap-2">
-                    <h4 className="truncate text-base font-jakarta font-semibold text-grey-light">
-                      {place.name}
-                    </h4>
-                    {Number(place.rating) > 0 && (
-                      <span className="shrink-0 text-sm font-jakarta font-medium text-grey-light">
-                        <i className="fi fi-sr-star text-xs"></i> {place.rating}
-                      </span>
-                    )}
-                  </div>
-
-                  {place.address && (
-                    <p className="line-clamp-2 text-sm font-jakarta font-normal text-grey-light/80">
-                      {place.address}
-                    </p>
-                  )}
-                  {place.fact && (
-                    <p className="mt-1 line-clamp-3 text-xs font-jakarta font-normal italic text-grey-light/70">
-                      <i className="fi fi-rr-bulb mr-1 text-[10px] leading-none"></i>
-                      {place.fact}
-                    </p>
-                  )}
-
-                  <div className="mt-1 flex flex-wrap gap-x-3">
-                    <a
-                      href={place.mapsUrl || mapsLinkFor(place.name, place.address)}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-xs font-jakarta font-medium text-[#83ADD0] hover:underline"
-                    >
-                      <i className="fi fi-rr-marker text-[10px] leading-none"></i>
-                      Lihat di Google Maps
-                    </a>
-                    {place.infoUrl && (
-                      <a
-                        href={place.infoUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-jakarta font-medium text-[#83ADD0] hover:underline"
-                      >
-                        <i className="fi fi-rr-link text-[10px] leading-none"></i>
-                        Info tempat
-                      </a>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
       <TripModal
         key={editTrip?.id || "edit"}
         trip={editTrip}

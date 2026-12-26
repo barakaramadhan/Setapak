@@ -12,6 +12,7 @@ const AiChat = lazy(() => import("./pages/user/sections/AiChat"));
 const YourPlan = lazy(() => import("./pages/user/sections/YourPlan"));
 const SignIn = lazy(() => import("./pages/auth/SignIn"));
 const SignUp = lazy(() => import("./pages/auth/SignUp"));
+const ResetPassword = lazy(() => import("./pages/auth/ResetPassword"));
 const TripPage = lazy(() => import("./pages/user/TripPage"));
 const Settings = lazy(() => import("./pages/user/sections/Settings"));
 
@@ -38,6 +39,9 @@ function App() {
             <Route path="/login" element={<SignIn />} />
             <Route path="/signup" element={<SignUp />} />
           </Route>
+
+          {/* Di luar AuthLayout: link email sudah membuat sesi login */}
+          <Route path="/reset-password" element={<ResetPassword />} />
 
           <Route
             element={

@@ -1,3 +1,4 @@
+import { supabase } from "../lib/supabase";
 
 import { parseTripDate, parseTripDateRange } from "../utils/tripDate";
 import {
@@ -161,6 +162,15 @@ export function getLastPlan() {
   return readStorage(PLAN_KEY, null);
 }
 
+async function headerApi() {
+  const { data } = supabase ? await supabase.auth.getSession() : { data: {} };
+  const token = data?.session?.access_token;
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+}
+
 export async function askSetapak(
   message,
   history = [],
@@ -170,7 +180,7 @@ export async function askSetapak(
     const facts = extractTripFacts([...history, { role: "user", text: message }]);
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await headerApi(),
       body: JSON.stringify({ message, history, mode, showMap, facts }),
     });
 
@@ -206,7 +216,7 @@ export async function askPlanFields(history = []) {
     const facts = extractTripFacts(history);
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await headerApi(),
       body: JSON.stringify({
         mode: "planFields",
         message: "Data apa saja yang masih dibutuhkan untuk melengkapi rencana ini?",
@@ -223,13 +233,14 @@ export async function askPlanFields(history = []) {
   }
 }
 
-export async function askCreatePlan(ringkasan, facts = null) {
+export async function askCreatePlan(ringkasan, facts = null, { revisi = false } = {}) {
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await headerApi(),
       body: JSON.stringify({
         mode: "createPlan",
+        revisi,
         message: ringkasan,
         history: [],
         facts,
@@ -252,6 +263,21 @@ export async function askCreatePlan(ringkasan, facts = null) {
   }
 }
 
+export async function askCompare(compare) {
+  try {
+    const response = await fetch("/api/chat", {
+      method: "POST",
+      headers: await headerApi(),
+      body: JSON.stringify({ mode: "compare", message: `Bandingkan ${compare.a} dan ${compare.b}`, compare }),
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || data.error) return { error: data.error || "Server belum merespons. Coba lagi." };
+    return data;
+  } catch {
+    return { error: "Tidak bisa terhubung. Cek koneksi internet lalu coba lagi." };
+  }
+}
+
 export async function askRecommendations(
   city,
   mode = "near",
@@ -267,7 +293,7 @@ export async function askRecommendations(
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: await headerApi(),
       body: JSON.stringify({
         mode: "recommend",
         message: `Rekomendasi tempat ${mode === "in" ? "di dalam" : "di sekitar"} kota ${cleanCity}, rating minimal ${batas}`,

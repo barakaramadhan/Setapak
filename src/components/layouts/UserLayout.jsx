@@ -16,7 +16,7 @@ function UserLayout() {
   }, [resolvedTheme])
 
   return (
-    <div className="flex min-h-screen w-full">
+    <div className="area-user flex min-h-screen w-full">
       <Sidebar />
       <main className="flex-1 min-w-0 max-lg:pt-14">
         {!online && (

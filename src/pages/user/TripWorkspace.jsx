@@ -103,7 +103,8 @@ export default function TripWorkspace({ trip }) {
       const hasil = await askCreatePlan(prompt);
       if (!hasil?.plan) {
         setAiPesan(
-          "AI belum mengembalikan rencana terstruktur. Isi modul manual atau coba lagi di halaman Chat."
+          hasil?.error ||
+            "AI belum mengembalikan rencana terstruktur. Isi modul manual atau coba lagi di halaman Chat."
         );
         return;
       }

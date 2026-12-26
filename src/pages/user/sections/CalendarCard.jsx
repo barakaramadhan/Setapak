@@ -151,9 +151,9 @@ export default function CalendarCard({
                       ? "Hari ini"
                       : formatDateId(key)
                 }
-                className={`relative flex h-9 w-9 items-center justify-center rounded-xl text-base font-jakarta font-medium transition-colors ${
+                className={`relative flex h-9 w-9 items-center justify-center rounded-full text-base font-jakarta font-medium transition-colors ${
                   isSelected
-                    ? "bg-[#83ADD0] text-white"
+                    ? "bg-[#F4A289] text-white"
                     : "text-grey-light/80 hover:bg-grey-label/30"
                 } ${
                   isToday && !isSelected

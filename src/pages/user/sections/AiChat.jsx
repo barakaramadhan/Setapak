@@ -504,7 +504,7 @@ function AiChatInner() {
             `PLAN SAAT INI (JSON): ${JSON.stringify({ city: linkedTrip.city, days: (currentPlan.itinerary?.days||[]).map((d,i)=>({title:d.title||`Hari ${i+1}`, places:String(d.activities||"").split(",").map(s=>s.trim()).filter(Boolean).map(name=>({name}))})), totalCost: currentPlan.budget?.planned || 0, modules: { transportation: currentPlan.transportation, accommodation: currentPlan.accommodation, food: currentPlan.food, budget: currentPlan.budget, safety: currentPlan.safety } }).slice(0, 3500)}`,
             `Instruksi: kembalikan JSON plan LENGKAP dengan jumlah hari yang sama, terapkan perubahan yang diminta, pertahankan item relevan, jangan hapus data penting lain tanpa alasan.`,
           ].join("\n");
-          const hasilUpdate = await askCreatePlan(ringkasanUpdate, { ...extractTripFacts([...history, { role: "user", text: clean }]), days: daysCount });
+          const hasilUpdate = await askCreatePlan(ringkasanUpdate, { ...extractTripFacts([...history, { role: "user", text: clean }]), days: daysCount }, { revisi: true });
           if (hasilUpdate?.plan) {
             let planBaru = normalizePlan(hasilUpdate.plan, linkedTrip);
             planBaru = normalizePlan({
@@ -558,6 +558,7 @@ function AiChatInner() {
     if (!prompt || prefillRef.current) return;
     prefillRef.current = true;
     setInput(prompt);
+    if (location.state.mode === "plan") setMode("plan");
     navigate(location.pathname, { replace: true, state: null });
   }, [location.state, location.pathname, navigate]);
 
@@ -799,7 +800,7 @@ function AiChatInner() {
   return (
     <section className="font-jakarta flex min-h-screen w-full max-lg:flex-col">
       {/* ================= kolom chat (halaman yang discroll) ================= */}
-      <div className="flex min-h-screen min-w-0 flex-1 flex-col px-4 pt-4 sm:px-8">
+      <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-4xl flex-1 flex-col px-4 pt-4 sm:px-10">
         {/* header: judul, tanda trip, pin */}
         <div className="flex items-center justify-between gap-2 border-b border-grey-label/40 pb-3">
           <div className="min-w-0">

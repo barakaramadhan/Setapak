@@ -5,9 +5,10 @@ import { useChats } from "../../store/useChats";
 import { useTrips } from "../../store/useTrips";
 import InputAll from "../ui/InputAll";
 import FillButton from "../ui/FillButton";
+import LogoSetapak from "../../assets/images/footer/logosetapakfooter.png";
 
 const navigasiMenu = [
-  { label: "Home", to: "/dashboard", icon: "fi fi-rr-house-blank" },
+  { label: "Dashboard", to: "/dashboard", icon: "fi fi-rr-house-blank" },
   { label: "Chats", to: "/chats", icon: "fi fi-rr-beacon" },
   { label: "Trip", to: "/trip", icon: "fi fi-rr-briefcase-blank" },
   { label: "Settings", to: "/settings", icon: "fi fi-rr-settings" },
@@ -60,7 +61,7 @@ function Sidebar() {
       <button type="button" aria-label="Buka menu" onClick={() => setMobileOpen(true)}>
         <i className="fi fi-rr-bars-staggered text-grey-light text-xl leading-none" />
       </button>
-      <span className="text-xl font-clash font-bold text-dark-brown-new">SETAPAK</span>
+      <img src={LogoSetapak} alt="SETAPAK" className="logo-setapak h-7 w-auto" />
     </div>
     {mobileOpen && (
       <div className="fixed inset-0 z-40 bg-black/40 lg:hidden" onClick={() => setMobileOpen(false)} />
@@ -76,7 +77,7 @@ function Sidebar() {
             isOpen ? "max-w-[200px] opacity-100" : "max-w-0 opacity-0"
           }`}
         >
-          SETAPAK
+          <img src={LogoSetapak} alt="SETAPAK" className="logo-setapak h-11 w-auto object-contain" />
         </span>
 
         <button
@@ -94,7 +95,7 @@ function Sidebar() {
         <button
           type="button"
           onClick={mulaiChatBaru}
-          className="flex w-full items-center justify-center overflow-hidden rounded-xl bg-grey-light py-3 text-base font-jakarta font-medium text-white hover:opacity-90"
+          className="flex w-full items-center justify-center overflow-hidden rounded-full bg-dark-blue py-3 text-base font-jakarta font-medium text-white hover:bg-dark-blue/90"
         >
           <span
             className={`overflow-hidden whitespace-nowrap transition-all duration-300 ${
@@ -112,7 +113,7 @@ function Sidebar() {
           <NavLink
             key={m.to}
             to={m.to}
-            className="flex items-center gap-3 overflow-hidden rounded-xl px-3.5 py-2.5 text-base font-jakarta font-medium text-grey-light hover:bg-grey-label/15"
+            className={({ isActive }) => `flex items-center gap-3 overflow-hidden rounded-xl px-3.5 py-2.5 text-base font-jakarta font-medium ${isActive ? "bg-dark-blue text-white" : "text-grey-light hover:bg-grey-label/15"}`}
           >
             {({ isActive }) => (
               <>

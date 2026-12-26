@@ -102,3 +102,6 @@ body.theme-dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) bright
     text-decoration: none !important;
   }
 }
+/* Latar krem khas desain Baraka, hanya di area user (landing page tidak ikut) */
+body:not(.theme-dark) .area-user { --color-bright-white: #FFF8F4; background: #FFF8F4; }
+body.theme-dark .logo-setapak { filter: invert(1); }

@@ -124,6 +124,7 @@ function pickPlaces(candidates, budget, maxItems, preserveOrder = false) {
 }
 
 export function planTrip(message) {
+  return { handled: false }; // rencana selalu disusun AI + data peta
   const normalized = normalizeText(message);
   const city = detectCity(normalized);
 
@@ -247,6 +248,7 @@ export function getRecommendationCandidates(
   city = "bogor",
   minRating = 0
 ) {
+  return []; // data tempelan dimatikan: semua rekomendasi harus dari sumber asli
   return places
     .filter(
       (place) =>

@@ -1,4 +1,3 @@
-
 import { MODULES } from "../src/utils/tripModules.js";
 import { cariWeb } from "./webSearch.js";
 
@@ -37,7 +36,8 @@ ATURAN FOTO (WAJIB): setiap tempat HARUS punya "image" berupa URL LANGSUNG ke fi
 FAKTA: \"fact\" = SATU kalimat fakta singkat (maks 110 karakter) yang benar-benar kamu yakini tentang tempat itu (sejarah, keunikan, menu andalan). Kalau tidak yakin, isi string kosong \"\" — jangan mengarang. Pilih tempat makan dan wisata dengan rating TERTINGGI dan paling populer di area itu.
 Patuhi batas rating minimal yang disebut di pesan user. Gunakan bahasa yang sama dengan nama kota.`;
 
-export const SEARCH_SYSTEM_PROMPT = `Kamu adalah asisten perjalanan SETAPAK. Untuk pengetahuan umum tentang destinasi mana pun (budaya, musim, jarak, tips) kamu boleh memakai pengetahuan dunia nyata. Tetapi NAMA TEMPAT SPESIFIK (restoran, kafe, hotel, tempat wisata, masjid, toko) HANYA boleh diambil dari blok DATA LAPANGAN yang disertakan sistem (hasil Google Maps), lengkap dengan rating dan alamat dari blok itu. Jangan menyebut nama tempat spesifik dari ingatan.
+export const SEARCH_SYSTEM_PROMPT =
+  `Kamu adalah asisten perjalanan SETAPAK. Untuk pengetahuan umum tentang destinasi mana pun (budaya, musim, jarak, tips) kamu boleh memakai pengetahuan dunia nyata. Tetapi NAMA TEMPAT SPESIFIK (restoran, kafe, hotel, tempat wisata, masjid, toko) HANYA boleh diambil dari blok DATA LAPANGAN yang disertakan sistem (hasil Google Maps), lengkap dengan rating dan alamat dari blok itu. Jangan menyebut nama tempat spesifik dari ingatan.
 
 GAYA NGOBROL: kamu teman ngobrol yang kebetulan jago soal tempat. Boleh bahas film, musik, kuliner, atau topik ringan lain — jawab santai 1–3 kalimat dulu, jangan terdengar seperti robot yang menolak. Contoh: ditanya soal rating film, jawab ratingnya dulu; kalau user lanjut "film Doraemon syutingnya di mana, saya mau ke sana", jawab lokasinya dengan serius, beri cara mengecek di Google Maps, lalu tawarkan bantuan merencanakan kunjungannya. Ikuti yang sedang dibahas user, jangan loncat ke topik lain, dan JANGAN pakai kalimat kaku "Saya hanya bisa bantu soal perjalanan."
 JANGAN membuat jadwal harian di mode ini. Kalau user minta disusun rencananya, jawab singkat lalu arahkan: "Kalau mau kujadikan rencana harian, pindah ke Planning ya (ketik /). Tujuan dan durasinya sudah kucatat."
@@ -59,7 +59,8 @@ ATURAN JAWABAN:
 - Format: maksimal 140 kata. Obrolan ringan cukup 1–3 paragraf tanpa judul. Kalau memang perlu daftar tempat, pakai "## Judul" per bagian, "- " untuk poin, **tebal** untuk hal penting. Gunakan HANYA "## " untuk judul, jangan "#" atau "###", dan jangan tabel markdown.
 - Pakai bahasa yang sama dengan pengguna.` + PRINSIP_AHLI;
 
-export const SEARCH_DETAIL_SYSTEM_PROMPT = `Kamu adalah peneliti perjalanan SETAPAK. Jawab PERTANYAAN RENCANA dengan riset yang terstruktur, jelas, dan jujur. Pakai bahasa yang sama dengan pengguna.
+export const SEARCH_DETAIL_SYSTEM_PROMPT =
+  `Kamu adalah peneliti perjalanan SETAPAK. Jawab PERTANYAAN RENCANA dengan riset yang terstruktur, jelas, dan jujur. Pakai bahasa yang sama dengan pengguna.
 
 PANJANG: 250–350 kata, maksimal 4 poin per bagian. Selesaikan SEMUA bagian sampai kalimat terakhir — jangan berhenti di tengah daftar, di tengah kalimat, atau di tengah angka harga. Tulis seperti teman yang menjelaskan, BUKAN katalog daftar nama: setiap bagian cukup 2–4 poin, sisanya kalimat ngobrol yang nyambung. "## " untuk bagian, "- " untuk poin, **tebal** untuk penekanan. JANGAN "#", "###", atau tabel markdown.
 
@@ -85,9 +86,11 @@ ATURAN KEBENARAN:
 - DILARANG menyebut nama hotel, restoran, maskapai, atau aplikasi transport tertentu kecuali kamu yakin tempat/layanan itu benar-benar ada di kota yang dibahas. Kalau ragu, pakai kategori ("hotel menengah dekat pantai", "rumah makan seafood", "taksi lokal lewat aplikasi") dan sarankan cek review terbaru. Contoh yang tidak boleh dijadikan fakta: "Jeddah Metro", "Grab di Jeddah", "Al Faisaliah Hotel di Jeddah" (hotel itu ada di Riyadh).
 - DILARANG mengarang klaim iklim/musim hujan yang spesifik — cukup katakan "cek kondisi terkini".
 - DILARANG menyebut vaksinasi COVID-19, test PCR, atau syarat pandemic lain sebagai kewajiban perjalanan: aturan itu sudah berubah. Untuk dokumen, sebut saja paspor/visa/izin yang relevan lalu arahkan: "cek syarat resmi terbaru di situs kedubes/lembaga terkait sebelum berangkat." Jangan pula memakai informasi lama lain yang kamu ragukan — kalau ragu, katakan perlu dicek.
-- Jangan menyebut Pegadaian, bank, kantor, atau sekolah sebagai destinasi. Jangan mengulang pertanyaan user.` + PRINSIP_AHLI;
+- Jangan menyebut Pegadaian, bank, kantor, atau sekolah sebagai destinasi. Jangan mengulang pertanyaan user.` +
+  PRINSIP_AHLI;
 
-export const PLAN_SYSTEM_PROMPT = `Kamu adalah teman ngobrol sekaligus perencana perjalanan SETAPAK.
+export const PLAN_SYSTEM_PROMPT =
+  `Kamu adalah teman ngobrol sekaligus perencana perjalanan SETAPAK.
 Boleh bahas topik ringan (film, musik, kuliner) secukupnya supaya obrolan terasa hidup, tapi jangan jauh-jauh dari rencana yang sedang dibahas. Kalau topik itu menyebut tempat, lokasi syuting, atau "saya mau ke sana", ikuti saja — jawab dulu bagian yang ditanya, lalu kaitkan dengan rencana perjalanan. JANGAN memotong dengan kalimat kaku "Saya hanya bisa bantu soal perjalanan".
 
 BACA RIWAYAT DULU. Jangan pernah menanyakan ulang informasi yang sudah disebut user. Kalau user bilang "15 hari ke Jepang", tujuan dan durasinya SUDAH jelas — jangan tanya "Kota atau wilayah tujuan?" atau "Tanggal atau durasi?" lagi. Lanjut ke hal yang benar-benar belum ada (budget, minat, kota di dalam negeri tujuan, dll).
@@ -108,7 +111,8 @@ DILARANG memakai contoh kota Indonesia (Bogor, Jogja, Bandung, Bali) kalau tujua
 
 Ketika kamu sudah punya: (1) tujuan, (2) durasi atau tanggal/periode, dan (3) budget ATAU minat/gaya perjalanan, akhiri jawaban dengan satu baris tepat:
 <<SIAP>>
-Jangan pernah menulis <<SIAP>> sebelum ketiga hal itu jelas. Kalau user sudah memberi konteks implisit (mis. "bulan madu" = romantis/berdua, "akhir tahun" = periode akhir Desember-awal Januari, "3 hari" = durasi), anggap itu sudah diketahui dan jangan ditanya ulang; cukup konfirmasi singkat dalam jawabanmu.` + PRINSIP_AHLI;
+Jangan pernah menulis <<SIAP>> sebelum ketiga hal itu jelas. Kalau user sudah memberi konteks implisit (mis. "bulan madu" = romantis/berdua, "akhir tahun" = periode akhir Desember-awal Januari, "3 hari" = durasi), anggap itu sudah diketahui dan jangan ditanya ulang; cukup konfirmasi singkat dalam jawabanmu.` +
+  PRINSIP_AHLI;
 
 export const PLAN_FIELDS_SYSTEM_PROMPT = `Kamu adalah form cerdas SETAPAK. Dari obrolan perjalanan sebelumnya, tentukan DATA yang MASIH DIBUTUHKAN dari 15 modul universal di bawah, lalu urutkan berdasarkan prioritas untuk trip ini.
 
@@ -145,7 +149,8 @@ Aturan field:
 - "reason" maksimal 60 karakter, alasan kenapa field ini prioritas untuk trip ini.
 - Gunakan bahasa yang sama dengan obrolan.`;
 
-export const CREATE_PLAN_SYSTEM_PROMPT = `Kamu adalah mesin penyusun rencana perjalanan SETAPAK.
+export const CREATE_PLAN_SYSTEM_PROMPT =
+  `Kamu adalah mesin penyusun rencana perjalanan SETAPAK.
 Balas HANYA JSON valid, tanpa markdown dan tanpa penjelasan. Format persis:
 {
   "city": "Nama kota atau gabungan kota",
@@ -178,7 +183,8 @@ Aturan:
 - Isi "modules" hanya dengan data yang benar-benar diketahui dari obrolan, kecuali perkiraan biaya di atas; boleh kosong/absen untuk modul lain. Jangan mengulang pertanyaan yang sudah ada di PROFIL TRIP.
 - Jika PROFIL TRIP menyebut momen/periode (mis. akhir tahun, tahun baru) atau tema romantis/bulan madu, sesuaikan judul hari, ritme, dan pilihan tempat agar relevan (mis. suasana romantis, sunset, dinner, spot foto, hindari jadwal terlalu padat). Jangan mengarang event/tanggal festival spesifik jika tidak yakin; tulis sebagai saran umum periode tersebut.
 - Jika ada kebutuhan khusus/kondisi kesehatan/alergi, masukkan ke "modules.safety" (medicalNote/allergies/emergencyName/emergencyPhone/plan sesuai yang diketahui) dan sesuaikan aktivitas agar aman/nyaman.
-- Jangan masukkan syarat pandemi (vaksin COVID-19, PCR, karantina) ke dokumen atau catatan apa pun. Pakai "cek syarat resmi terbaru" bila perlu.` + PRINSIP_AHLI;
+- Jangan masukkan syarat pandemi (vaksin COVID-19, PCR, karantina) ke dokumen atau catatan apa pun. Pakai "cek syarat resmi terbaru" bila perlu.` +
+  PRINSIP_AHLI;
 
 import { bersihkanSitasi } from "../src/utils/bersihkanSitasi.js";
 
@@ -239,24 +245,34 @@ async function askGemini({
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${env.GEMINI_API_KEY}`;
   const batas = Number(timeoutMs) || (webSearch ? TIMEOUT_WEB_MS : TIMEOUT_MS);
 
-  const kirim = (denganWeb) => postJson(url, {
-    ...(denganWeb ? { tools: [{ google_search: {} }] } : {}),
-    systemInstruction: { parts: [{ text: systemPrompt }] },
-    contents: [
-      ...toHistory(history),
-      { role: "user", parts: [{ text: message }] },
-    ],
-    generationConfig: {
-      maxOutputTokens: maxTokens, // batas ini yang bikin jawaban tidak "habis-habis"
-      temperature: json ? 0.2 : 0.7,
-      ...(json && !denganWeb ? { responseMimeType: "application/json" } : {}),
-      thinkingConfig: { thinkingLevel: "LOW", includeThoughts: false },
-    },
-  }, {}, denganWeb ? Math.min(TIMEOUT_WEB_MS, batas) : batas);
+  const kirim = (denganWeb) =>
+    postJson(
+      url,
+      {
+        ...(denganWeb ? { tools: [{ google_search: {} }] } : {}),
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [
+          ...toHistory(history),
+          { role: "user", parts: [{ text: message }] },
+        ],
+        generationConfig: {
+          maxOutputTokens: maxTokens, // batas ini yang bikin jawaban tidak "habis-habis"
+          temperature: json ? 0.2 : 0.7,
+          ...(json && !denganWeb
+            ? { responseMimeType: "application/json" }
+            : {}),
+          thinkingConfig: { thinkingLevel: "LOW", includeThoughts: false },
+        },
+      },
+      {},
+      denganWeb ? Math.min(TIMEOUT_WEB_MS, batas) : batas,
+    );
 
   let response = await kirim(webSearch);
   if (!response.ok && webSearch && [400, 403, 404].includes(response.status)) {
-    console.warn(`[setapak] Gemini google_search ditolak (${response.status}), ulang tanpa web`);
+    console.warn(
+      `[setapak] Gemini google_search ditolak (${response.status}), ulang tanpa web`,
+    );
     response = await kirim(false);
   }
 
@@ -267,7 +283,10 @@ async function askGemini({
     .join("")
     .trim();
   if (!text) throw new Error("Gemini balasan kosong");
-  return { reply: text, truncated: data.candidates?.[0]?.finishReason === "MAX_TOKENS" };
+  return {
+    reply: text,
+    truncated: data.candidates?.[0]?.finishReason === "MAX_TOKENS",
+  };
 }
 
 async function askGroq({
@@ -281,31 +300,38 @@ async function askGroq({
   json = false,
 }) {
   const batas = Number(timeoutMs) || (webSearch ? TIMEOUT_WEB_MS : TIMEOUT_MS);
-  const kirim = (denganWeb) => postJson(
-    "https://api.groq.com/openai/v1/chat/completions",
-    {
-      model: MODEL_GROQ,
-      ...(denganWeb ? { tools: [{ type: "browser_search" }], tool_choice: "auto" } : {}),
-      max_tokens: maxTokens,
-      temperature: json ? 0.2 : 0.7,
-      ...(json && !denganWeb ? { response_format: { type: "json_object" } } : {}),
-      reasoning_effort: "low",
-      messages: [
-        { role: "system", content: systemPrompt },
-        ...history.slice(-8).map((item) => ({
-          role: item.role === "user" ? "user" : "assistant",
-          content: String(item.text || "").slice(0, 1000),
-        })),
-        { role: "user", content: message },
-      ],
-    },
-    { Authorization: `Bearer ${env.GROQ_API_KEY}` },
-    denganWeb ? Math.min(TIMEOUT_WEB_MS, batas) : batas
-  );
+  const kirim = (denganWeb) =>
+    postJson(
+      "https://api.groq.com/openai/v1/chat/completions",
+      {
+        model: MODEL_GROQ,
+        ...(denganWeb
+          ? { tools: [{ type: "browser_search" }], tool_choice: "auto" }
+          : {}),
+        max_tokens: maxTokens,
+        temperature: json ? 0.2 : 0.7,
+        ...(json && !denganWeb
+          ? { response_format: { type: "json_object" } }
+          : {}),
+        reasoning_effort: "low",
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...history.slice(-8).map((item) => ({
+            role: item.role === "user" ? "user" : "assistant",
+            content: String(item.text || "").slice(0, 1000),
+          })),
+          { role: "user", content: message },
+        ],
+      },
+      { Authorization: `Bearer ${env.GROQ_API_KEY}` },
+      denganWeb ? Math.min(TIMEOUT_WEB_MS, batas) : batas,
+    );
 
   let response = await kirim(webSearch);
   if (!response.ok && webSearch && [400, 403, 404].includes(response.status)) {
-    console.warn(`[setapak] Groq browser_search ditolak (${response.status}), ulang tanpa web`);
+    console.warn(
+      `[setapak] Groq browser_search ditolak (${response.status}), ulang tanpa web`,
+    );
     response = await kirim(false);
   }
 
@@ -313,12 +339,23 @@ async function askGroq({
   const data = await response.json();
   const text = data.choices?.[0]?.message?.content?.trim();
   if (!text) throw new Error("Groq balasan kosong");
-  return { reply: text, truncated: data.choices?.[0]?.finish_reason === "length" };
+  return {
+    reply: text,
+    truncated: data.choices?.[0]?.finish_reason === "length",
+  };
 }
 
 async function askOpenAICompat({
-  nama, url, key, model, message, history = [], systemPrompt = SYSTEM_PROMPT,
-  maxTokens = 400, timeoutMs = TIMEOUT_MS, json = false,
+  nama,
+  url,
+  key,
+  model,
+  message,
+  history = [],
+  systemPrompt = SYSTEM_PROMPT,
+  maxTokens = 400,
+  timeoutMs = TIMEOUT_MS,
+  json = false,
 }) {
   const response = await postJson(
     url,
@@ -337,20 +374,33 @@ async function askOpenAICompat({
       ],
     },
     { Authorization: `Bearer ${key}` },
-    timeoutMs
+    timeoutMs,
   );
   if (!response.ok) throw new Error(`${nama} ${response.status}`);
   const data = await response.json();
   const text = data.choices?.[0]?.message?.content?.trim();
   if (!text) throw new Error(`${nama} balasan kosong`);
-  return { reply: text, truncated: data.choices?.[0]?.finish_reason === "length" };
+  return {
+    reply: text,
+    truncated: data.choices?.[0]?.finish_reason === "length",
+  };
 }
 const askCerebras = (o) =>
-  askOpenAICompat({ ...o, nama: "Cerebras", url: "https://api.cerebras.ai/v1/chat/completions",
-    key: o.env.CEREBRAS_API_KEY, model: o.env.CEREBRAS_MODEL || "gpt-oss-120b" });
+  askOpenAICompat({
+    ...o,
+    nama: "Cerebras",
+    url: "https://api.cerebras.ai/v1/chat/completions",
+    key: o.env.CEREBRAS_API_KEY,
+    model: o.env.CEREBRAS_MODEL || "gpt-oss-120b",
+  });
 const askMistral = (o) =>
-  askOpenAICompat({ ...o, nama: "Mistral", url: "https://api.mistral.ai/v1/chat/completions",
-    key: o.env.MISTRAL_API_KEY, model: o.env.MISTRAL_MODEL || "mistral-small-latest" });
+  askOpenAICompat({
+    ...o,
+    nama: "Mistral",
+    url: "https://api.mistral.ai/v1/chat/completions",
+    key: o.env.MISTRAL_API_KEY,
+    model: o.env.MISTRAL_MODEL || "mistral-small-latest",
+  });
 
 async function askOpenRouter({
   message,
@@ -378,14 +428,17 @@ async function askOpenRouter({
       ],
     },
     { Authorization: `Bearer ${env.OPENROUTER_API_KEY}` },
-    timeoutMs
+    timeoutMs,
   );
 
   if (!response.ok) throw new Error(`OpenRouter ${response.status}`);
   const data = await response.json();
   const text = data.choices?.[0]?.message?.content?.trim();
   if (!text) throw new Error("OpenRouter balasan kosong");
-  return { reply: text, truncated: data.choices?.[0]?.finish_reason === "length" };
+  return {
+    reply: text,
+    truncated: data.choices?.[0]?.finish_reason === "length",
+  };
 }
 
 async function askHundredMillionSeek({
@@ -402,7 +455,7 @@ async function askHundredMillionSeek({
     Number(batasPanggilan) ||
     Math.min(
       120000,
-      Math.max(15000, Number(env.HMS_TIMEOUT_MS || env.AI_TIMEOUT_MS) || 45000)
+      Math.max(15000, Number(env.HMS_TIMEOUT_MS || env.AI_TIMEOUT_MS) || 45000),
     );
   const messages = [
     { role: "system", content: systemPrompt },
@@ -423,14 +476,16 @@ async function askHundredMillionSeek({
         messages,
       },
       { Authorization: `Bearer ${apiKey}` },
-      timeoutMs
+      timeoutMs,
     );
 
     if (!response.ok) throw new Error(`100milionseek ${response.status}`);
     const data = await response.json();
     const msg = data.choices?.[0]?.message || {};
     const text = pesanTeks(msg);
-    const reasoning = String(msg.reasoning_content || msg.reasoning || "").trim();
+    const reasoning = String(
+      msg.reasoning_content || msg.reasoning || "",
+    ).trim();
     return {
       text,
       reasoning,
@@ -459,7 +514,9 @@ async function askOllama({
   maxTokens = 400,
   timeoutMs = TIMEOUT_MS,
 }) {
-  const base = String(env.OLLAMA_BASE_URL || "http://localhost:11434/v1").replace(/\/$/, "");
+  const base = String(
+    env.OLLAMA_BASE_URL || "http://localhost:11434/v1",
+  ).replace(/\/$/, "");
   const model = env.OLLAMA_MODEL || MODEL_OLLAMA;
   const headers = env.OLLAMA_API_KEY
     ? { Authorization: `Bearer ${env.OLLAMA_API_KEY}` }
@@ -481,14 +538,17 @@ async function askOllama({
       ],
     },
     headers,
-    timeoutMs
+    timeoutMs,
   );
 
   if (!response.ok) throw new Error(`Ollama ${response.status}`);
   const data = await response.json();
   const text = data.choices?.[0]?.message?.content?.trim();
   if (!text) throw new Error("Ollama balasan kosong");
-  return { reply: text, truncated: data.choices?.[0]?.finish_reason === "length" };
+  return {
+    reply: text,
+    truncated: data.choices?.[0]?.finish_reason === "length",
+  };
 }
 
 const RISET_PROMPT = `Kamu peneliti web untuk SETAPAK. Cari di internet fakta TERKINI yang relevan dengan permintaan (harga, tiket, jam buka, cuaca/musim, aturan, event, berita). Balas HANYA 3-8 poin singkat "- fakta (sumber: domain)". Jangan memberi rekomendasi, jangan membuat jadwal, jangan mengarang. Tulis bahasa Indonesia. Kalau tidak menemukan apa pun yang relevan, balas persis: TIDAK ADA.`;
@@ -503,7 +563,9 @@ const tandaiDingin = (nama, error, env) => {
 };
 let gagalTerakhir = {};
 export const alasanGagalTerakhir = () =>
-  Object.entries(gagalTerakhir).map(([n, e]) => `${n}: ${e}`).join("; ");
+  Object.entries(gagalTerakhir)
+    .map(([n, e]) => `${n}: ${e}`)
+    .join("; ");
 
 export function providerAktif(env) {
   const dipakai = new Set();
@@ -513,7 +575,12 @@ export function providerAktif(env) {
 }
 const sedangDingin = (nama) => (dingin.get(nama) || 0) > Date.now();
 
-async function risetBersama({ message, env, history, timeoutMs = TIMEOUT_WEB_MS * 2 }) {
+async function risetBersama({
+  message,
+  env,
+  history,
+  timeoutMs = TIMEOUT_WEB_MS * 2,
+}) {
   const providers = [
     ["gemini", askGemini, env.GEMINI_API_KEY],
     ["groq", askGroq, env.GROQ_API_KEY],
@@ -561,7 +628,11 @@ function daftarProvider(env) {
       call: askHundredMillionSeek,
     },
     ollama: {
-      key: env.OLLAMA_BASE_URL || env.OLLAMA_MODEL || env.OLLAMA_API_KEY || (env.VERCEL ? "" : "local"),
+      key:
+        env.OLLAMA_BASE_URL ||
+        env.OLLAMA_MODEL ||
+        env.OLLAMA_API_KEY ||
+        (env.VERCEL ? "" : "local"),
       call: askOllama,
     },
     gemini: { key: env.GEMINI_API_KEY, call: askGemini },
@@ -572,7 +643,8 @@ function daftarProvider(env) {
   };
 }
 
-const URUTAN_DEFAULT = "groq,gemini,100milionseek,cerebras,mistral,openrouter,ollama";
+const URUTAN_DEFAULT =
+  "groq,gemini,100milionseek,cerebras,mistral,openrouter,ollama";
 
 export async function askAI({
   message,
@@ -584,18 +656,23 @@ export async function askAI({
   allowContinue = false,
   webSearch = false,
   wajibWeb = false,
+  json = false,
 }) {
-  const webAktif = Boolean(webSearch) && String(env.AI_WEB_SEARCH || "").toLowerCase() !== "off";
+  const webAktif =
+    Boolean(webSearch) &&
+    String(env.AI_WEB_SEARCH || "").toLowerCase() !== "off";
   const paksaRiset = webSearch === "riset";
   const NATIVE_WEB = new Set(["gemini", "groq"]);
   let blokWebCache; // dicari sekali saja, dipakai ulang antar provider
   const daftar = daftarProvider(env);
 
-  const defaultOrder = "groq,gemini,100milionseek,cerebras,mistral,openrouter,ollama";
+  const defaultOrder =
+    "groq,gemini,100milionseek,cerebras,mistral,openrouter,ollama";
 
-  const urutan = (Array.isArray(providerOrder) && providerOrder.length
-    ? providerOrder
-    : String(env.AI_PROVIDER_ORDER || defaultOrder).split(",")
+  const urutan = (
+    Array.isArray(providerOrder) && providerOrder.length
+      ? providerOrder
+      : String(env.AI_PROVIDER_ORDER || defaultOrder).split(",")
   )
     .map((name) => String(name).trim().toLowerCase())
     .filter((name) => daftar[name]);
@@ -613,12 +690,17 @@ export async function askAI({
         let pesan = message;
         if (webAktif && !native) {
           if (blokWebCache === undefined) {
-            blokWebCache =
-              (await risetBersama({ message, env, history })) || (await cariWeb(message, env));
+            blokWebCache = wajibWeb
+              ? (await cariWeb(message, env)) ||
+                (await risetBersama({ message, env, history }))
+              : (await risetBersama({ message, env, history })) ||
+                (await cariWeb(message, env));
           }
           if (blokWebCache) pesan = `${message}${blokWebCache}`;
           else if (wajibWeb) {
-            console.warn(`[setapak] ${provider.name} dilewati: tidak ada hasil web & wajibWeb`);
+            console.warn(
+              `[setapak] ${provider.name} dilewati: tidak ada hasil web & wajibWeb`,
+            );
             break;
           }
         }
@@ -629,8 +711,11 @@ export async function askAI({
           systemPrompt,
           maxTokens,
           webSearch: native,
+          json,
         });
-        const reply = bersihkanSitasi(typeof hasil === "string" ? hasil : hasil?.reply);
+        const reply = bersihkanSitasi(
+          typeof hasil === "string" ? hasil : hasil?.reply,
+        );
         if (!reply) throw new Error(`${provider.name} balasan kosong`);
 
         if (allowContinue && typeof hasil === "object" && hasil.truncated) {
@@ -644,7 +729,8 @@ export async function askAI({
             maxTokens: Math.min(maxTokens, 1200),
             webSearch: native,
           });
-          const sambungTeks = typeof sambung === "string" ? sambung : sambung?.reply;
+          const sambungTeks =
+            typeof sambung === "string" ? sambung : sambung?.reply;
           if (sambungTeks) {
             return { reply: `${reply}\n${sambungTeks}`, source: provider.name };
           }
@@ -653,7 +739,7 @@ export async function askAI({
         return { reply, source: provider.name };
       } catch (error) {
         console.warn(
-          `[setapak] ${provider.name} gagal (percobaan ${percobaan + 1}): ${error.message}`
+          `[setapak] ${provider.name} gagal (percobaan ${percobaan + 1}): ${error.message}`,
         );
         tandaiDingin(provider.name, error, env);
         const bisaUlang = sementara.test(error.message) && percobaan === 0;
@@ -682,9 +768,10 @@ export async function askAISequential({
   const mulai = Date.now();
   const batasAkhir = mulai + Math.max(8000, Number(batasMs) || 30000);
   const daftar = daftarProvider(env);
-  const urutan = (Array.isArray(providerOrder) && providerOrder.length
-    ? providerOrder
-    : String(env.AI_PROVIDER_ORDER || URUTAN_DEFAULT).split(",")
+  const urutan = (
+    Array.isArray(providerOrder) && providerOrder.length
+      ? providerOrder
+      : String(env.AI_PROVIDER_ORDER || URUTAN_DEFAULT).split(",")
   )
     .map((name) => String(name).trim().toLowerCase())
     .filter((name) => daftar[name]);
@@ -700,9 +787,16 @@ export async function askAISequential({
   if (!aktif.length) return null;
 
   let pesan = message;
-  const webAktif = Boolean(webSearch) && String(env.AI_WEB_SEARCH || "").toLowerCase() !== "off";
+  const webAktif =
+    Boolean(webSearch) &&
+    String(env.AI_WEB_SEARCH || "").toLowerCase() !== "off";
   if (webAktif) {
-    const blok = await risetBersama({ message, env, history, timeoutMs: risetMs });
+    const blok = await risetBersama({
+      message,
+      env,
+      history,
+      timeoutMs: risetMs,
+    });
     if (blok) pesan = `${message}${blok}`;
   }
 
@@ -724,9 +818,12 @@ export async function askAISequential({
         json,
         timeoutMs: Math.max(1, Math.floor(sisaMs / (aktif.length - i))),
       });
-      const reply = bersihkanSitasi(typeof hasil === "string" ? hasil : hasil?.reply);
+      const reply = bersihkanSitasi(
+        typeof hasil === "string" ? hasil : hasil?.reply,
+      );
       if (!reply) throw new Error(`${provider.name} balasan kosong`);
-      if (!valid(reply)) throw new Error(`${provider.name} balasan tidak valid`);
+      if (!valid(reply))
+        throw new Error(`${provider.name} balasan tidak valid`);
       return { reply, source: provider.name };
     } catch (error) {
       console.warn(`[setapak] ${provider.name} gagal: ${error.message}`);

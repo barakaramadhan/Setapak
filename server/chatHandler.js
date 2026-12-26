@@ -1159,6 +1159,72 @@ async function logToSupabase(env, row) {
   }
 }
 
+const PROMPT_BANDING = `Kamu analis perjalanan SETAPAK. Bandingkan dua tujuan wisata secara jujur dengan harga terkini dalam Rupiah.
+Balas HANYA JSON: {"options":[{"city":"","total":0,"has":["","",""],"notHave":["",""]},{"city":"","total":0,"has":["","",""],"notHave":["",""]}],"pick":"","reason":""}
+Aturan: options[0] = Destinasi A, options[1] = Destinasi B. total = perkiraan biaya SELURUH rombongan untuk seluruh durasi, angka bulat Rupiah tanpa titik. Jika kota asal disebut, total sudah termasuk transport pulang-pergi; jika tidak, tanpa transport antarkota. Setiap poin has/notHave maksimal 6 kata, bahasa Indonesia. pick = salah satu nama kota. reason = satu kalimat. Jika salah satu input bukan tempat wisata nyata, balas {"error":"alasan singkat"}.`;
+
+// AI kadang menulis "Rp 3.800.000" atau "3,8 juta", bukan angka polos.
+function bacaRupiah(v) {
+  if (typeof v === "number") return Math.round(v) || 0;
+  const t = String(v || "").toLowerCase();
+  const juta = t.match(/([\d.,]+)\s*(juta|jt)/);
+  if (juta) return Math.round(Number(juta[1].replace(",", ".")) * 1e6) || 0;
+  return Number((t.match(/\d[\d.,]*/)?.[0] || "").replace(/[.,]/g, "")) || 0;
+}
+
+export function parseBanding(teks) {
+  try {
+    const s = String(teks || "");
+    const data = JSON.parse(s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1));
+    if (data.error) return { error: String(data.error).slice(0, 160) };
+    const daftar = (v) => (Array.isArray(v) ? v.slice(0, 4).map((x) => String(x).slice(0, 80)) : []);
+    const options = (data.options || []).slice(0, 2).map((o) => ({
+      city: String(o?.city || "").trim().slice(0, 60),
+      total: bacaRupiah(o?.total),
+      has: daftar(o?.has),
+      notHave: daftar(o?.notHave),
+    }));
+    if (options.length !== 2 || options.some((o) => !o.city || o.total <= 0)) return null;
+    return { options, pick: String(data.pick || "").slice(0, 60), reason: String(data.reason || "").slice(0, 240) };
+  } catch {
+    return null;
+  }
+}
+
+async function bandingkanKota(input, env) {
+  const bersih = (v) => String(v || "").trim().slice(0, 60);
+  const a = bersih(input?.a);
+  const b = bersih(input?.b);
+  if (!a || !b) return { error: "Isi dua tujuan dulu." };
+  const orang = Math.min(50, Math.max(1, Number(input?.travelers) || 1));
+  const hari = Math.min(30, Math.max(1, Number(input?.days) || 3));
+  const budget = Math.max(0, Number(input?.budget) || 0);
+  const asal = bersih(input?.origin);
+  const message = `Harga hotel, transport, tiket wisata ${a} dan ${b} terbaru. Destinasi A: ${a}. Destinasi B: ${b}. ${orang} orang, ${hari} hari. Budget: ${budget ? `Rp${budget}` : "tidak disebut"}. Kota asal: ${asal || "tidak disebut"}. Tanggal hari ini: ${new Date().toISOString().slice(0, 10)}.`;
+  let result = null;
+  let hasil = null;
+  for (let coba = 0; coba < 2 && !hasil; coba += 1) {
+    result = await askAI({ message, history: [], env, systemPrompt: PROMPT_BANDING, maxTokens: 3000, json: true, webSearch: "riset", wajibWeb: true });
+    if (!result) break;
+    hasil = parseBanding(result.reply);
+    if (!hasil) console.warn(`[setapak] compare: jawaban ${result.source} tidak terbaca:`, result.reply.slice(0, 500));
+  }
+  if (!hasil) {
+    const sebab = result
+      ? `jawaban ${result.source} tidak terbaca`
+      : alasanGagalTerakhir() || (providerAktif(env).length ? "data web tidak didapat atau AI sedang sibuk" : "API key AI belum diisi di .env");
+    return { error: `AI belum bisa membandingkan. Coba tekan Compare lagi. [Detail: ${sebab}]` };
+  }
+  if (hasil.error) return hasil;
+  const foto = await Promise.all(hasil.options.map((o) => fotoTempat(o.city).catch(() => null)));
+  hasil.options.forEach((o, i) => {
+    o.image = foto[i]?.image || "";
+  });
+  return { ...hasil, withTransport: Boolean(asal), source: result.source };
+}
+
+import { cekKuota, HANYA_TRAVEL } from "./kuota.js";
+
 export async function handleChatRequest(req, res, env = process.env) {
   if (req.method !== "POST") {
     send(res, 405, { error: "Gunakan POST" });
@@ -1167,7 +1233,7 @@ export async function handleChatRequest(req, res, env = process.env) {
 
   try {
     const body = await readJson(req);
-    const modeValid = ["recommend", "search", "plan", "planFields", "createPlan"];
+    const modeValid = ["recommend", "search", "plan", "planFields", "createPlan", "compare"];
     const mode = modeValid.includes(body.mode) ? body.mode : "chat";
     const message = String(body.message || "").trim().slice(0, 2000);
     const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
@@ -1203,6 +1269,13 @@ export async function handleChatRequest(req, res, env = process.env) {
       });
       return;
     }
+
+    const kuota = await cekKuota(req, env, { mode, message, revisi: body.revisi === true });
+    if (kuota.blokir) {
+      send(res, 200, kuota.blokir);
+      return;
+    }
+    res.once?.("close", () => kuota.selesai?.());
 
     const cityKey = searchCityKey(city);
     const fakta = bersihkanFakta(body.facts);
@@ -1388,6 +1461,8 @@ export async function handleChatRequest(req, res, env = process.env) {
           : { groups: {}, source: "error", error: "AI belum memberi rekomendasi" };
 
       }
+    } else if (mode === "compare") {
+      payload = await bandingkanKota(body.compare, env);
     } else if (mode === "planFields") {
       const result = await askAI({
         message,
@@ -1540,10 +1615,7 @@ export async function handleChatRequest(req, res, env = process.env) {
         : { daftar: [], area: null };
       const kandidat = terverifikasi.daftar;
       const jawabanLokal = mode === "search" && kotaKey && kandidat.length >= 2;
-      const jawabanDunia =
-        mode === "search" && !jawabanLokal
-          ? jawabanDuniaDariPesan(normalized)
-          : null;
+      const jawabanDunia = null; // tanpa data tempelan
 
       const googleOn = googleAktif(env);
       const geoOn = geoapifyAktif(env);
@@ -1636,7 +1708,7 @@ export async function handleChatRequest(req, res, env = process.env) {
       const opsiAI = {
         history,
         env,
-        systemPrompt,
+        systemPrompt: systemPrompt + HANYA_TRAVEL,
         maxTokens: butuhRisetDetail ? 2000 : mode === "search" ? 500 : 400,
         allowContinue: true,
         webSearch: mode === "search",
@@ -1662,7 +1734,7 @@ export async function handleChatRequest(req, res, env = process.env) {
             message: `${message}${tujuan ? `\n\n(Konteks tujuan: ${tujuan})` : ""}`,
             history,
             env,
-            systemPrompt: WEB_TEMPAT_PROMPT,
+            systemPrompt: WEB_TEMPAT_PROMPT + HANYA_TRAVEL,
             maxTokens: 1200,
             allowContinue: true,
             providerOrder: ["groq", "gemini", "100milionseek", "cerebras", "mistral", "openrouter", "ollama"],
@@ -1881,7 +1953,7 @@ export async function handleChatRequest(req, res, env = process.env) {
 
       payload = { reply, ...detail };
     } else {
-      const result = await askAI({ message, history, env, maxTokens: 400 });
+      const result = await askAI({ message, history, env, maxTokens: 400, systemPrompt: "Kamu asisten perjalanan SETAPAK." + HANYA_TRAVEL });
       payload = result || { reply: fallbackReply(), source: "template" };
     }
 
@@ -1894,6 +1966,8 @@ export async function handleChatRequest(req, res, env = process.env) {
       ipHash,
     });
 
+    await kuota.catat(payload);
+    kuota.selesai?.();
     send(res, 200, payload);
   } catch (error) {
     console.error("[setapak] chat handler error:", error);

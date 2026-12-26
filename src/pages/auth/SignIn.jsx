@@ -63,6 +63,9 @@ export default function SignIn() {
             <div>
               <div className="mb-2 flex items-center justify-between">
                 <p className="font-jakarta text-base text-grey-light">Password</p>
+                <Link to="/reset-password" className="text-sm text-arctic-blue">
+                  Lupa password?
+                </Link>
               </div>
               <InputAll
                 type="password"

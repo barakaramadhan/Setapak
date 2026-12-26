@@ -29,6 +29,11 @@ function simpanUser(u) {
   }
 }
 
+const pesanAuth = (pesan) =>
+  /failed to fetch/i.test(pesan)
+    ? "Tidak bisa terhubung ke server. Cek internet, atau project Supabase sedang nonaktif."
+    : pesan;
+
 function bacaNamaDemo() {
   try {
     return localStorage.getItem(DEMO_NAME_KEY) || "Fulann";
@@ -97,8 +102,8 @@ export default function AuthProvider({ children }) {
       password,
     });
     if (error) {
-      setAuthError(error.message);
-      return { error: error.message };
+      setAuthError(pesanAuth(error.message));
+      return { error: pesanAuth(error.message) };
     }
     setUser(data.user ?? null);
     return { error: null };
@@ -116,8 +121,8 @@ export default function AuthProvider({ children }) {
       options: fullName.trim() ? { data: { full_name: fullName.trim() } } : undefined,
     });
     if (error) {
-      setAuthError(error.message);
-      return { error: error.message };
+      setAuthError(pesanAuth(error.message));
+      return { error: pesanAuth(error.message) };
     }
     setUser(data.session?.user ?? null);
     return { error: null, needsConfirmation: !data.session };
@@ -163,7 +168,16 @@ export default function AuthProvider({ children }) {
     return { error: error ? error.message : null };
   };
 
+  const resetPassword = async (email) => {
+    if (!supabase) return { error: "Reset password hanya tersedia saat Supabase aktif." };
+    const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+      redirectTo: `${window.location.origin}/reset-password`,
+    });
+    return { error: error ? pesanAuth(error.message) : null };
+  };
+
   const value = {
+    resetPassword,
     user,
     updateProfile,
     updateEmail,
