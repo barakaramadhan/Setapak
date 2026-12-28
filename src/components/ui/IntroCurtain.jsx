@@ -38,8 +38,19 @@ export default function IntroCurtain() {
           setTampil(false);
         },
       });
-      tl.from(huruf, { opacity: 0, y: 18, filter: "blur(14px)", duration: 1.1, ease: "power3.out", stagger: 0.09 })
-        .from(".ic-garis", { scaleX: 0, duration: 1.1, ease: "power2.inOut", transformOrigin: "50% 50%" }, 0.5)
+      tl.from(huruf, {
+        opacity: 0,
+        y: 18,
+        filter: "blur(14px)",
+        duration: 1.1,
+        ease: "power3.out",
+        stagger: 0.09,
+      })
+        .from(
+          ".ic-garis",
+          { scaleX: 0, duration: 1.1, ease: "power2.inOut", transformOrigin: "50% 50%" },
+          0.5,
+        )
         .from(".ic-tag", { opacity: 0, duration: 0.9, ease: "power1.out" }, 1)
         .add("buka", "+=0.55")
         .add(tandaiIntroSelesai, "buka+=0.2")
@@ -55,20 +66,20 @@ export default function IntroCurtain() {
   if (!tampil) return null;
 
   return (
-    <div ref={root} aria-hidden="true" className="pointer-events-auto fixed inset-0 z-[200]">
-      <div className="ic-krem absolute inset-0 flex flex-col items-center justify-center bg-[#F3EBDD]">
+    <div ref={root} aria-hidden="true" className="pointer-events-auto fixed inset-0 z-200">
+      <div className="ic-krem absolute inset-0 flex flex-col items-center justify-center bg-white-new">
         <div className="ic-isi flex flex-col items-center">
-        <div className="flex overflow-hidden px-2 pb-2 font-clash text-6xl font-bold text-[#29241F] max-sm:text-4xl">
-          {"SETAPAK".split("").map((h, i) => (
-            <span key={i} className="ic-huruf inline-block">
-              {h}
-            </span>
-          ))}
-        </div>
-        <div className="ic-garis mt-3 h-[3px] w-56 rounded-full bg-[#C8AA78] max-sm:w-36" />
-        <p className="ic-tag mt-4 font-jakarta text-sm font-medium text-[#75604A]">
-          Plan your next trip across multiple destinations
-        </p>
+          <div className="flex overflow-hidden px-2 pb-2 font-clash text-6xl font-bold text-[#29241F] max-sm:text-4xl">
+            {"SETAPAK".split("").map((h, i) => (
+              <span key={i} className="ic-huruf inline-block">
+                {h}
+              </span>
+            ))}
+          </div>
+          <div className="ic-garis mt-3 h-0.75 w-56 rounded-full bg-light-brown-new max-sm:w-36" />
+          <p className="ic-tag mt-4 font-jakarta text-sm font-medium text-[#75604A]">
+            Plan your next trip across multiple destinations
+          </p>
         </div>
       </div>
     </div>

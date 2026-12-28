@@ -18,11 +18,29 @@ export const authIntro = (root) => {
 
     const tl = gsap.timeline({ defaults: { ease: "expo.out" } });
     if (kanan && foto) {
-      tl.fromTo(foto, { scale: 1.2, opacity: 0 }, { scale: 1, opacity: 1, duration: 2.2, ease: "power2.out" }, 0);
+      tl.fromTo(
+        foto,
+        { scale: 1.2, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 2.2, ease: "power2.out" },
+        0,
+      );
       tl.to(foto, { scale: 1.07, duration: 18, ease: "sine.inOut", yoyo: true, repeat: -1 }, 2.4);
     }
     if (logo) tl.from(logo, { opacity: 0, duration: 1.2, ease: "power1.out" }, 0.2);
-    if (isi.length) tl.from(isi, { y: 14, opacity: 0, filter: "blur(6px)", duration: 1.1, stagger: 0.08, ease: "power2.out", clearProps: "transform,opacity,filter" }, 0.3);
+    if (isi.length)
+      tl.from(
+        isi,
+        {
+          y: 14,
+          opacity: 0,
+          filter: "blur(6px)",
+          duration: 1.1,
+          stagger: 0.08,
+          ease: "power2.out",
+          clearProps: "transform,opacity,filter",
+        },
+        0.3,
+      );
     if (footer && footer !== logo) tl.from(footer, { opacity: 0, duration: 1 }, 1);
   }, root);
   return () => ctx.revert();

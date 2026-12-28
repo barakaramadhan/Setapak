@@ -38,7 +38,7 @@ function budgetInfo(trip) {
   const actual = Number(trip.plan?.budget?.actual || 0);
   const fromItems = (trip.plan?.budget?.items || []).reduce(
     (sum, it) => sum + Number(it.amount || 0),
-    0
+    0,
   );
   const fromPlaces = (trip.plan?.days || [])
     .flatMap((d) => d.places || [])
@@ -75,7 +75,8 @@ export default function YourPlan() {
         planned,
         used,
         percent: planned > 0 ? Math.min((used / planned) * 100, 100) : 0,
-        location: trip.city || trip.plan?.city || trip.plan?.destination?.city || "Belum ditentukan",
+        location:
+          trip.city || trip.plan?.city || trip.plan?.destination?.city || "Belum ditentukan",
         dateLabel: trip.date ? formatRangeId(trip.date, trip.endDate) : "Date not set",
         travelers: travelersLabel(trip),
         image: FALLBACK_IMAGES[hashIndex(trip.id || trip.title, FALLBACK_IMAGES.length)],
@@ -126,7 +127,9 @@ export default function YourPlan() {
               className="flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-grey-label/60 font-jakarta transition-shadow duration-200 hover:shadow-md"
             >
               <div className="relative h-40 w-full">
-                <img loading="lazy" decoding="async"
+                <img
+                  loading="lazy"
+                  decoding="async"
                   src={trip.image}
                   alt={trip.title}
                   className={`h-full w-full object-cover ${trip.status === "Past" ? "grayscale" : ""}`}
@@ -143,7 +146,9 @@ export default function YourPlan() {
                 </p>
 
                 <div className="mb-8 flex flex-wrap gap-2">
-                  {trip.days > 0 && <OutlineButton title={`${trip.days} days`} className={pillBase} />}
+                  {trip.days > 0 && (
+                    <OutlineButton title={`${trip.days} days`} className={pillBase} />
+                  )}
                   {trip.travelers && <OutlineButton title={trip.travelers} className={pillBase} />}
                 </div>
 
@@ -175,7 +180,7 @@ export default function YourPlan() {
         <button
           type="button"
           onClick={() => navigate("/chats")}
-          className="flex min-h-[350px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-grey-label/70 p-6 text-center font-jakarta transition-colors hover:bg-grey-label/20"
+          className="flex min-h-87.5 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-grey-label/70 p-6 text-center font-jakarta transition-colors hover:bg-grey-label/20"
         >
           <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-arctic-blue/30">
             <i className="fi fi-rr-plus-small flex items-center justify-center text-2xl"></i>

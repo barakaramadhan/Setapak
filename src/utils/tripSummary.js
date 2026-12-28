@@ -22,13 +22,18 @@ const WARNA = {
 };
 
 export function kategoriInfo(kategori, nama = "") {
-  const kunciKat = String(kategori || "").trim().toLowerCase();
+  const kunciKat = String(kategori || "")
+    .trim()
+    .toLowerCase();
   if (WARNA[kunciKat]) return WARNA[kunciKat];
   return WARNA[tebakKategori(kategori, nama).toLowerCase()] || WARNA.lainnya;
 }
 
 const pad = (n) => String(n).padStart(2, "0");
-const kunci = (teks) => String(teks || "").trim().toLowerCase();
+const kunci = (teks) =>
+  String(teks || "")
+    .trim()
+    .toLowerCase();
 
 export function ambilHari(trip) {
   if (Array.isArray(trip.plan?.days) && trip.plan.days.length) {
@@ -115,7 +120,8 @@ export function buildTripSummary(trip) {
   const tiket = (plan.transportation?.items || [])
     .filter(tiketPesawat)
     .reduce((s, it) => s + (Number(it.cost) || 0), 0);
-  if (lingkup === BUDGET_DENGAN_TIKET && tiket > 0) semuaBiaya.push({ cat: "Tiket pesawat", cost: tiket });
+  if (lingkup === BUDGET_DENGAN_TIKET && tiket > 0)
+    semuaBiaya.push({ cat: "Tiket pesawat", cost: tiket });
   const used = semuaBiaya.reduce((s, x) => s + x.cost, 0);
   const planned = Number(plan.budget?.planned || trip.plan?.totalCost || 0);
 

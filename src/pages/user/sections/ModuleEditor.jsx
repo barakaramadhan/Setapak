@@ -1,10 +1,6 @@
 import { useState } from "react";
 import ModuleField from "./ModuleField";
-import {
-  barisAwal,
-  durasiHari,
-  formatRupiah,
-} from "../../../utils/tripModules";
+import { barisAwal, durasiHari, formatRupiah } from "../../../utils/tripModules";
 
 const salin = (nilai) => JSON.parse(JSON.stringify(nilai ?? {}));
 
@@ -13,7 +9,7 @@ function Ringkasan({ modul, draft }) {
     const hari = durasiHari(draft.startDate, draft.endDate);
     if (!hari) return null;
     return (
-      <p className="rounded-xl bg-[#83ADD0]/10 px-3 py-2 text-xs font-semibold text-[#6f9abf]">
+      <p className="rounded-xl bg-arctic-blue/10 px-3 py-2 text-xs font-semibold text-steel-blue">
         {hari} hari · {Math.max(0, hari - 1)} malam
       </p>
     );
@@ -21,19 +17,17 @@ function Ringkasan({ modul, draft }) {
   if (modul.id === "budget") {
     const total = (draft.items || []).reduce(
       (jumlah, item) => jumlah + (Number(item.amount) || 0),
-      0
+      0,
     );
     const sisa = (Number(draft.planned) || 0) - total;
     return (
       <div className="flex flex-wrap gap-2 text-xs">
-        <span className="rounded-xl bg-[#83ADD0]/10 px-3 py-2 font-semibold text-[#6f9abf]">
+        <span className="rounded-xl bg-arctic-blue/10 px-3 py-2 font-semibold text-steel-blue">
           Terpakai {formatRupiah(total)}
         </span>
         <span
           className={`rounded-xl px-3 py-2 font-semibold ${
-            sisa < 0
-              ? "bg-red-50 text-red-600"
-              : "bg-grey-label/20 text-grey-light/70"
+            sisa < 0 ? "bg-red-50 text-red-600" : "bg-grey-label/20 text-grey-light/70"
           }`}
         >
           {sisa < 0 ? "Lebih" : "Sisa"} {formatRupiah(Math.abs(sisa))}
@@ -46,7 +40,7 @@ function Ringkasan({ modul, draft }) {
     if (!barang.length) return null;
     const siap = barang.filter((item) => item.packed).length;
     return (
-      <p className="rounded-xl bg-[#83ADD0]/10 px-3 py-2 text-xs font-semibold text-[#6f9abf]">
+      <p className="rounded-xl bg-arctic-blue/10 px-3 py-2 text-xs font-semibold text-steel-blue">
         {siap} dari {barang.length} barang sudah disiapkan
       </p>
     );
@@ -72,7 +66,7 @@ export default function ModuleEditor({ modul, bagian, onSave }) {
     setDraft((prev) => ({
       ...prev,
       [collectionKey]: (prev[collectionKey] || []).map((baris, i) =>
-        i === index ? { ...baris, [fieldKey]: nilai } : baris
+        i === index ? { ...baris, [fieldKey]: nilai } : baris,
       ),
     }));
     setPesan("");
@@ -117,22 +111,20 @@ export default function ModuleEditor({ modul, bagian, onSave }) {
     <div className="rounded-3xl border-2 border-grey-label/50 bg-white p-5 md:p-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-wide text-[#6f9abf]">
+          <p className="text-xs font-semibold uppercase tracking-wide text-steel-blue">
             Modul {modul.no} dari 15
           </p>
           <h2 className="mt-1 font-clash text-2xl font-bold text-grey-light md:text-3xl">
             {modul.name}
           </h2>
-          <p className="mt-1 text-xs font-semibold text-grey-light/50">
-            {modul.label}
-          </p>
+          <p className="mt-1 text-xs font-semibold text-grey-light/50">{modul.label}</p>
           <p className="mt-2 max-w-2xl text-sm text-grey-light/70">{modul.desc}</p>
         </div>
         <button
           type="button"
           onClick={simpan}
           disabled={busy || !berubah}
-          className="inline-flex items-center gap-2 rounded-full bg-[#83ADD0] px-5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-2 rounded-full bg-arctic-blue px-5 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           <i className="fi fi-rr-disk text-sm leading-none"></i>
           {busy ? "Menyimpan..." : berubah ? "Simpan modul" : "Tersimpan"}
@@ -171,7 +163,7 @@ export default function ModuleEditor({ modul, bagian, onSave }) {
               <button
                 type="button"
                 onClick={() => tambahBaris(collection)}
-                className="inline-flex items-center gap-1 rounded-full border border-[#83ADD0] px-3 py-1.5 text-xs font-semibold text-[#6f9abf] hover:bg-[#83ADD0]/10"
+                className="inline-flex items-center gap-1 rounded-full border border-arctic-blue px-3 py-1.5 text-xs font-semibold text-steel-blue hover:bg-arctic-blue/10"
               >
                 <i className="fi fi-br-plus text-sm leading-none"></i>
                 Tambah
@@ -190,9 +182,7 @@ export default function ModuleEditor({ modul, bagian, onSave }) {
                     className="rounded-2xl border border-grey-label/50 bg-grey-label/10 p-3"
                   >
                     <div className="mb-3 flex items-center justify-between">
-                      <span className="text-xs font-semibold text-grey-light/60">
-                        #{index + 1}
-                      </span>
+                      <span className="text-xs font-semibold text-grey-light/60">#{index + 1}</span>
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
@@ -229,9 +219,7 @@ export default function ModuleEditor({ modul, bagian, onSave }) {
                           id={`${modul.id}-${collection.key}-${index}-${field.key}-${fieldIndex}`}
                           field={field}
                           value={item[field.key]}
-                          onChange={(nilai) =>
-                            ubahBaris(collection.key, index, field.key, nilai)
-                          }
+                          onChange={(nilai) => ubahBaris(collection.key, index, field.key, nilai)}
                         />
                       ))}
                     </div>
@@ -257,7 +245,7 @@ export default function ModuleEditor({ modul, bagian, onSave }) {
           type="button"
           onClick={simpan}
           disabled={busy || !berubah}
-          className="rounded-full bg-[#83ADD0] px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-full bg-arctic-blue px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {busy ? "Menyimpan..." : "Simpan modul"}
         </button>

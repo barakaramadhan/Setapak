@@ -42,9 +42,7 @@ function MapPane({ places = [], center = null, className = "" }) {
     const layer = layerRef.current;
     if (!map || !layer) return;
     layer.clearLayers();
-    const titik = places.filter(
-      (p) => Number.isFinite(p.lat) && Number.isFinite(p.lon)
-    );
+    const titik = places.filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
     titik.forEach((p) => {
       const nama = String(p.name || "Tempat");
       const label = document.createElement("span");
@@ -52,7 +50,10 @@ function MapPane({ places = [], center = null, className = "" }) {
       const tautanMaps = document.createElement("a");
       tautanMaps.textContent = "Buka di Google Maps";
       tautanMaps.href =
-        typeof p.mapsUrl === "string" && /^https:\/\/(?:www\.google\.com\/maps\/|maps\.google\.com\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/)/.test(p.mapsUrl)
+        typeof p.mapsUrl === "string" &&
+        /^https:\/\/(?:www\.google\.com\/maps\/|maps\.google\.com\/|maps\.app\.goo\.gl\/|goo\.gl\/maps\/)/.test(
+          p.mapsUrl,
+        )
           ? p.mapsUrl
           : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(nama)}`;
       tautanMaps.target = "_blank";
@@ -64,7 +65,10 @@ function MapPane({ places = [], center = null, className = "" }) {
         .addTo(layer);
     });
     if (titik.length > 1) {
-      map.fitBounds(titik.map((p) => [p.lat, p.lon]), { padding: [60, 60], maxZoom: 14 });
+      map.fitBounds(
+        titik.map((p) => [p.lat, p.lon]),
+        { padding: [60, 60], maxZoom: 14 },
+      );
     } else if (titik.length === 1) {
       map.setView([titik[0].lat, titik[0].lon], 14);
     } else if (center) {

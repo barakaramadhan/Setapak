@@ -18,12 +18,15 @@ test("tries the next provider only after the higher-priority provider fails", as
     }
 
     urutanPanggilan.push("gemini");
-    return new Response(JSON.stringify({
-      candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }],
-    }), {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-    });
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }],
+      }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      },
+    );
   };
 
   const request = askAISequential({

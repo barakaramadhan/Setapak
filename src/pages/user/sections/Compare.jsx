@@ -6,18 +6,19 @@ import { askCompare } from "../../../api/chat";
 
 // "3 juta", "3jt", "500rb", "3.000.000" -> angka Rupiah
 function bacaBudget(teks) {
-  const t = String(teks).toLowerCase().replace(/rp|idr|\s/g, "");
+  const t = String(teks)
+    .toLowerCase()
+    .replace(/rp|idr|\s/g, "");
   const satuan = /(juta|jt|m)$/.test(t) ? 1e6 : /(ribu|rb|k)$/.test(t) ? 1e3 : 1;
   const angka = t.replace(/[a-z]+$/, "");
-  const nilai =
-    satuan === 1 ? Number(angka.replace(/[.,]/g, "")) : Number(angka.replace(",", "."));
+  const nilai = satuan === 1 ? Number(angka.replace(/[.,]/g, "")) : Number(angka.replace(",", "."));
   return Number.isFinite(nilai) ? Math.round(nilai * satuan) : 0;
 }
 
 const rupiah = (n) => `Rp${Math.round(n).toLocaleString("id-ID")}`;
 
 const kelasInput =
-  "h-[46px] w-full rounded-xl border border-grey-label/70 bg-white px-4 text-sm text-grey-light placeholder:text-grey-label";
+  "h-11.5 w-full rounded-xl border border-grey-label/70 bg-white px-4 text-sm text-grey-light placeholder:text-grey-label";
 
 const kolom = [
   { key: "a", label: "Destination A", placeholder: "Search city or place", lebar: "sm:col-span-3" },
@@ -66,7 +67,7 @@ function Compare({ homeCity }) {
   return (
     <div className="px-5 pt-6 sm:px-10">
       <h2 className="font-clash text-3xl font-semibold text-grey-light">Compare</h2>
-      <p className="max-w-[460px] text-base text-grey-light/80">
+      <p className="max-w-115 text-base text-grey-light/80">
         Torn between two places? Put them head to head and let the data decide.
       </p>
 
@@ -91,7 +92,7 @@ function Compare({ homeCity }) {
         <button
           type="submit"
           disabled={busy}
-          className="h-[46px] rounded-full bg-grey-light px-8 font-medium text-bright-white disabled:opacity-60 sm:col-span-6 sm:justify-self-end"
+          className="h-11.5 rounded-full bg-grey-light px-8 font-medium text-bright-white disabled:opacity-60 sm:col-span-6 sm:justify-self-end"
         >
           {busy ? "Membandingkan..." : "Compare"}
         </button>
@@ -105,9 +106,7 @@ function Compare({ homeCity }) {
 
       {!hasil && !error && (
         <p className="py-10 text-center text-base text-grey-light/70">
-          {busy
-            ? "AI sedang menghitung biaya kedua tujuan..."
-            : "Your comparison will appear here"}
+          {busy ? "AI sedang menghitung biaya kedua tujuan..." : "Your comparison will appear here"}
         </p>
       )}
 
@@ -117,7 +116,10 @@ function Compare({ homeCity }) {
             {hasil.options.map((item) => {
               const selisih = hasil.budget - item.total;
               return (
-                <div key={item.city} className="overflow-hidden rounded-2xl border border-grey-label/50 bg-white">
+                <div
+                  key={item.city}
+                  className="overflow-hidden rounded-2xl border border-grey-label/50 bg-white"
+                >
                   <div className="relative flex h-28 items-center justify-center bg-[#29241F]">
                     {item.image && (
                       <img
@@ -138,7 +140,9 @@ function Compare({ homeCity }) {
                       <div className="text-right">
                         <p className="text-2xl font-bold text-grey-light">{rupiah(item.total)}</p>
                         {hasil.budget > 0 && (
-                          <p className={`text-xs font-bold ${selisih < 0 ? "text-red-600" : "text-green-600"}`}>
+                          <p
+                            className={`text-xs font-bold ${selisih < 0 ? "text-red-600" : "text-green-600"}`}
+                          >
                             {rupiah(Math.abs(selisih))} {selisih < 0 ? "over" : "under"} your budget
                           </p>
                         )}
@@ -152,7 +156,10 @@ function Compare({ homeCity }) {
                         <p className="mb-2 mt-3 text-xs font-bold text-grey-light/60">{judul}</p>
                         <div className="flex flex-wrap gap-2">
                           {daftar.map((teks) => (
-                            <span key={teks} className={`flex items-center gap-2 rounded-full ${judul === "HAS" ? "bg-[#FBF3E3] text-neutral-800" : "bg-[#F1F1F3] text-neutral-600"} px-3 py-2 text-sm font-semibold`}>
+                            <span
+                              key={teks}
+                              className={`flex items-center gap-2 rounded-full ${judul === "HAS" ? "bg-[#FBF3E3] text-neutral-800" : "bg-[#F1F1F3] text-neutral-600"} px-3 py-2 text-sm font-semibold`}
+                            >
                               <i className={`fi ${ikon} text-xs leading-none`} />
                               {teks}
                             </span>
@@ -186,7 +193,9 @@ function Compare({ homeCity }) {
           </div>
           <p className="mt-3 text-xs text-grey-light/60">
             Perkiraan AI,{" "}
-            {hasil.withTransport ? `termasuk transport dari ${homeCity}.` : "belum termasuk transport antarkota."}
+            {hasil.withTransport
+              ? `termasuk transport dari ${homeCity}.`
+              : "belum termasuk transport antarkota."}
           </p>
           <TripDisclaimer />
         </div>

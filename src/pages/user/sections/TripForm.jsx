@@ -24,8 +24,7 @@ export default function TripForm({
   const [form, setForm] = useState(() => isiAwal(initial));
   const [pesan, setPesan] = useState("");
 
-  const ubah = (kunci) => (event) =>
-    setForm((prev) => ({ ...prev, [kunci]: event.target.value }));
+  const ubah = (kunci) => (event) => setForm((prev) => ({ ...prev, [kunci]: event.target.value }));
 
   const kirim = async (event) => {
     event.preventDefault();
@@ -102,8 +101,8 @@ export default function TripForm({
         className="w-full rounded-xl border-grey-label/60 bg-grey-label/15 py-2 text-sm"
       />
       <p className="-mt-1 text-[11px] text-grey-light/50">
-        Pisahkan agenda dengan koma. Kalau rencana berasal dari chat, agenda
-        harian otomatis ikut tersimpan.
+        Pisahkan agenda dengan koma. Kalau rencana berasal dari chat, agenda harian otomatis ikut
+        tersimpan.
       </p>
       <InputAll
         value={form.notes}
@@ -133,7 +132,7 @@ export default function TripForm({
         <button
           type="submit"
           disabled={busy}
-          className="flex-1 rounded-xl bg-[#83ADD0] py-2 text-sm font-semibold text-white disabled:opacity-60"
+          className="flex-1 rounded-xl bg-arctic-blue py-2 text-sm font-semibold text-white disabled:opacity-60"
         >
           {busy ? "Menyimpan..." : submitLabel}
         </button>

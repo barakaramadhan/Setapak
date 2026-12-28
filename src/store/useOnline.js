@@ -13,6 +13,6 @@ export function useOnline() {
   return useSyncExternalStore(
     subscribe,
     () => navigator.onLine,
-    () => true
+    () => true,
   );
 }

@@ -1,4 +1,3 @@
-
 const BULAN = {
   januari: 1,
   jan: 1,
@@ -41,11 +40,7 @@ export function fromDateKey(key) {
     .map(Number);
   if (!year || !month || !day) return null;
   const date = new Date(year, month - 1, day);
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
     return null;
   }
   return date;
@@ -63,11 +58,7 @@ export function formatDateId(key, { year = true } = {}) {
 
 function validKey(year, month, day, punyaTahun) {
   const date = new Date(year, month - 1, day);
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
     return null;
   }
   if (!punyaTahun) {
@@ -87,28 +78,18 @@ export function parseTripDate(text) {
   cocok = tulisan.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
   if (cocok) return validKey(+cocok[1], +cocok[2], +cocok[3], true);
 
-  cocok = tulisan.match(
-    new RegExp(`\\b(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{2,4}))?\\b`)
-  );
+  cocok = tulisan.match(new RegExp(`\\b(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{2,4}))?\\b`));
   if (cocok) {
-    const tahun = cocok[3]
-      ? +cocok[3] < 100
-        ? 2000 + +cocok[3]
-        : +cocok[3]
-      : tahunIni;
+    const tahun = cocok[3] ? (+cocok[3] < 100 ? 2000 + +cocok[3] : +cocok[3]) : tahunIni;
     return validKey(tahun, +cocok[2], +cocok[1], Boolean(cocok[3]));
   }
 
-  cocok = tulisan.match(
-    new RegExp(`\\b(\\d{1,2})\\s+(${polaBulan})\\b(?:[,\\s]+(\\d{4}))?`)
-  );
+  cocok = tulisan.match(new RegExp(`\\b(\\d{1,2})\\s+(${polaBulan})\\b(?:[,\\s]+(\\d{4}))?`));
   if (cocok) {
     const tahun = cocok[3] ? +cocok[3] : tahunIni;
     return validKey(tahun, BULAN[cocok[2]], +cocok[1], Boolean(cocok[3]));
   }
-  cocok = tulisan.match(
-    new RegExp(`\\b(${polaBulan})\\s+(\\d{1,2})\\b(?:[,\\s]+(\\d{4}))?`)
-  );
+  cocok = tulisan.match(new RegExp(`\\b(${polaBulan})\\s+(\\d{1,2})\\b(?:[,\\s]+(\\d{4}))?`));
   if (cocok) {
     const tahun = cocok[3] ? +cocok[3] : tahunIni;
     return validKey(tahun, BULAN[cocok[1]], +cocok[2], Boolean(cocok[3]));
@@ -170,8 +151,8 @@ export function parseTripDateRange(text) {
   const tahunIni = new Date().getFullYear();
   const cocok = tulisan.match(
     new RegExp(
-      `\\b(\\d{1,2})\\s*(?:-|–|—|sampai|s/d|sd|to)\\s*(\\d{1,2})\\s+(${polaBulan})\\b(?:[,\\s]+(\\d{4}))?`
-    )
+      `\\b(\\d{1,2})\\s*(?:-|–|—|sampai|s/d|sd|to)\\s*(\\d{1,2})\\s+(${polaBulan})\\b(?:[,\\s]+(\\d{4}))?`,
+    ),
   );
   if (!cocok) return null;
 
@@ -187,17 +168,11 @@ function judulDariPrompt(prompt) {
   return String(prompt || "")
     .replace(/\b\d{4}-\d{1,2}-\d{1,2}\b/gi, " ")
     .replace(/\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b/g, " ")
-    .replace(
-      new RegExp(`\\b\\d{1,2}\\s+(${polaBulan})\\b(?:[,\\s]+\\d{4})?`, "gi"),
-      " "
-    )
-    .replace(
-      new RegExp(`\\b(${polaBulan})\\s+\\d{1,2}\\b(?:[,\\s]+\\d{4})?`, "gi"),
-      " "
-    )
+    .replace(new RegExp(`\\b\\d{1,2}\\s+(${polaBulan})\\b(?:[,\\s]+\\d{4})?`, "gi"), " ")
+    .replace(new RegExp(`\\b(${polaBulan})\\s+\\d{1,2}\\b(?:[,\\s]+\\d{4})?`, "gi"), " ")
     .replace(
       /\b(tolong|bikinin|bikin|buatin|rencanain|rencana|tanggal|pada|ke|dari|trip|liburan|pergi|budget|rb|ribu|hari)\b/gi,
-      " "
+      " ",
     )
     .replace(/\s+/g, " ")
     .trim();
@@ -223,7 +198,7 @@ export function buildTripPrefill(prompt, plan) {
         ? `Trip ke ${tempatPertama}`
         : potongan
           ? potongan.charAt(0).toUpperCase() + potongan.slice(1)
-          : `Trip ${formatRangeId(date, endDate)}`
+          : `Trip ${formatRangeId(date, endDate)}`,
     ).slice(0, 100),
     date,
     endDate,

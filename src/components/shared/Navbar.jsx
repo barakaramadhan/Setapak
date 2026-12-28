@@ -7,7 +7,7 @@ import { getSectionTop } from "../../utils/scroll";
 import FillButton from "../ui/FillButton";
 
 const navLinks = [
-  { label: "About", href: "#why" },
+  { label: "About", href: "/about" },
   { label: "How It Works", href: "#how-it-works" },
   { label: "Compare", href: "#compare" },
   { label: "FAQ", href: "#faq" },
@@ -33,6 +33,7 @@ function Navbar() {
 
   const handleClick = (e, href) => {
     e.preventDefault();
+    if (href.startsWith("/")) return navigate(href);
 
     const id = href.slice(1);
     const target = document.getElementById(id);
@@ -52,22 +53,14 @@ function Navbar() {
     <motion.header
       initial={{ opacity: 0, y: -15 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.7, delay: 1.4, ease: "easeOut" }} className="fixed top-0 left-0 right-0 z-50 px-4">
+      transition={{ duration: 0.7, delay: 1.4, ease: "easeOut" }}
+      className="fixed top-0 left-0 right-0 z-50 px-4"
+    >
       <div className={barClass}>
-        {/* Kiri: gambar logo */}
-        <a
-          href="#home"
-          onClick={(e) => handleClick(e, "#home")}
-          className="flex items-center"
-        >
-          <img
-            src={Logo}
-            alt="SETAPAK"
-            className="h-8 w-auto object-contain"
-          />
+        <a href="#home" onClick={(e) => handleClick(e, "#home")} className="flex items-center">
+          <img src={Logo} alt="SETAPAK" className="h-8 w-auto object-contain" />
         </a>
 
-        {/* Tengah: tulisan navigasi */}
         <nav className="hidden md:flex items-center gap-8">
           {navLinks.map((link) => (
             <a
@@ -81,7 +74,6 @@ function Navbar() {
           ))}
         </nav>
 
-        {/* tombol sign up */}
         <div className="hidden md:block">
           <FillButton
             onClick={goCta}
@@ -92,7 +84,6 @@ function Navbar() {
           </FillButton>
         </div>
 
-        {/* Tombol menu mobile (disesuaikan agar kontras & glass) */}
         <button
           type="button"
           onClick={() => setMenuOpen(!menuOpen)}
@@ -102,7 +93,6 @@ function Navbar() {
         </button>
       </div>
 
-      {/* Menu mobile ikut menggunakan efek dark glass */}
       {menuOpen && (
         <div className="md:hidden max-w-6xl mx-auto mt-2 rounded-2xl bg-black/75 backdrop-blur-xl border border-white/15 shadow-2xl px-6 py-5 flex flex-col gap-4">
           {navLinks.map((link) => (

@@ -36,7 +36,7 @@ function useScrollAnimations(mainRef, footerRef) {
             end: "bottom bottom",
             scrub: true,
           },
-        }
+        },
       );
     });
 

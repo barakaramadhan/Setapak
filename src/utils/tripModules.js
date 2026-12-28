@@ -1,4 +1,3 @@
-
 import { addDaysToKey, fromDateKey } from "./tripDate.js";
 
 const PILIHAN = {
@@ -9,7 +8,16 @@ const PILIHAN = {
   akomodasi: ["Hotel", "Villa", "Hostel", "Guesthouse", "Camping", "Lainnya"],
   kategoriBiaya: ["Transport", "Akomodasi", "Makan", "Aktivitas", "Tiket", "Lainnya"],
   waktuMakan: ["Sarapan", "Makan siang", "Makan malam", "Camilan"],
-  kategoriAktivitas: ["Wisata", "Kuliner", "Penginapan", "Hiburan", "Petualangan", "Budaya", "Belanja", "Lainnya"],
+  kategoriAktivitas: [
+    "Wisata",
+    "Kuliner",
+    "Penginapan",
+    "Hiburan",
+    "Petualangan",
+    "Budaya",
+    "Belanja",
+    "Lainnya",
+  ],
   jenisDokumen: ["KTP", "Paspor", "Visa", "Tiket", "Asuransi", "Lainnya"],
   kategoriBarang: ["Pakaian", "Toiletries", "Elektronik", "Dokumen", "Obat", "Lainnya"],
   statusBooking: ["Belum dipesan", "Terkonfirmasi", "Lunas", "Dibatalkan"],
@@ -21,16 +29,23 @@ export const BUDGET_TANPA_TIKET = "Tanpa tiket pesawat";
 export const BUDGET_DENGAN_TIKET = "Sudah termasuk tiket pesawat";
 
 export function tiketPesawat(item) {
-  return /pesawat|flight|plane|penerbangan|udara/i.test(
-    `${item?.mode || ""} ${item?.type || ""}`
-  ) && !/lokal/i.test(String(item?.type || ""));
+  return (
+    /pesawat|flight|plane|penerbangan|udara/i.test(`${item?.mode || ""} ${item?.type || ""}`) &&
+    !/lokal/i.test(String(item?.type || ""))
+  );
 }
 
 const teks = (key, label, extra = {}) => ({ key, label, type: "text", ...extra });
 const area = (key, label, extra = {}) => ({ key, label, type: "textarea", ...extra });
 const angka = (key, label, extra = {}) => ({ key, label, type: "number", ...extra });
 const tanggal = (key, label, extra = {}) => ({ key, label, type: "date", ...extra });
-const pilih = (key, label, options, extra = {}) => ({ key, label, type: "select", options, ...extra });
+const pilih = (key, label, options, extra = {}) => ({
+  key,
+  label,
+  type: "select",
+  options,
+  ...extra,
+});
 const cek = (key, label, extra = {}) => ({ key, label, type: "checkbox", ...extra });
 const daftar = (key, label, fields, extra = {}) => ({ key, label, fields, ...extra });
 
@@ -296,10 +311,7 @@ export const MODULES = [
     label: "Dokumentasi",
     icon: "fi-rr-camera",
     desc: "Foto, tautan album, jurnal, dan kenangan perjalanan.",
-    fields: [
-      teks("albumLink", "Tautan album foto"),
-      area("journal", "Jurnal perjalanan"),
-    ],
+    fields: [teks("albumLink", "Tautan album foto"), area("journal", "Jurnal perjalanan")],
     collections: [
       daftar("memories", "Kenangan", [
         teks("title", "Judul"),
@@ -384,13 +396,8 @@ function adaIsi(bagian) {
       return value.some((baris) =>
         Object.entries(baris || {}).some(
           ([k, v]) =>
-            k !== "packed" &&
-            k !== "paid" &&
-            v !== "" &&
-            v !== false &&
-            v !== 0 &&
-            v != null
-        )
+            k !== "packed" && k !== "paid" && v !== "" && v !== false && v !== 0 && v != null,
+        ),
       );
     }
     return value !== "" && value != null;
@@ -416,7 +423,7 @@ export function ringkasanBagian(modul, bagian) {
   if (modul.id === "budget") {
     const total = (bagian.items || []).reduce(
       (jumlah, item) => jumlah + (Number(item.amount) || 0),
-      0
+      0,
     );
     return total > 0 ? formatRupiah(total) : "";
   }
@@ -427,7 +434,7 @@ export function ringkasanBagian(modul, bagian) {
   }
   const jumlah = (modul.collections || []).reduce(
     (total, collection) => total + (bagian[collection.key] || []).length,
-    0
+    0,
   );
   return jumlah ? `${jumlah} item` : "";
 }
@@ -451,22 +458,40 @@ export function ensureUniversalPlan(trip) {
     const val = String(a?.value || "").trim();
     if (!val) return;
     if (moduleId === "budget" && !plan.budget.planned) {
-      const raw = val.toLowerCase().replace(/\./g,"").replace(/,/g,".");
+      const raw = val.toLowerCase().replace(/\./g, "").replace(/,/g, ".");
       const jt = raw.match(/([\d.]+)\s*(jt|juta)/);
       const rb = raw.match(/([\d.]+)\s*(rb|ribu|k)\b/);
-      const n = jt ? Math.round(parseFloat(jt[1]) * 1000000) : rb ? Math.round(parseFloat(rb[1]) * 1000) : Number(val.replace(/[^0-9]/g, ""));
+      const n = jt
+        ? Math.round(parseFloat(jt[1]) * 1000000)
+        : rb
+          ? Math.round(parseFloat(rb[1]) * 1000)
+          : Number(val.replace(/[^0-9]/g, ""));
       if (n > 0) plan.budget.planned = n;
     }
     if (moduleId === "transportation" && !(plan.transportation.items || []).length) {
-      plan.transportation.items = [{ type: "Pergi", mode: val, from: trip.city || "", to: trip.city || "", cost: "" }];
+      plan.transportation.items = [
+        { type: "Pergi", mode: val, from: trip.city || "", to: trip.city || "", cost: "" },
+      ];
     }
     if (moduleId === "accommodation" && !(plan.accommodation.items || []).length) {
-      plan.accommodation.items = [{ name: val, type: /hotel|villa|guest|hostel|homestay/i.test(val) ? val : "Hotel", area: trip.city || plan.destination.city || "", checkIn: trip.date || plan.dates.startDate || "", checkOut: trip.endDate || plan.dates.endDate || trip.date || "", cost: "", note: "Preferensi dari user" }];
+      plan.accommodation.items = [
+        {
+          name: val,
+          type: /hotel|villa|guest|hostel|homestay/i.test(val) ? val : "Hotel",
+          area: trip.city || plan.destination.city || "",
+          checkIn: trip.date || plan.dates.startDate || "",
+          checkOut: trip.endDate || plan.dates.endDate || trip.date || "",
+          cost: "",
+          note: "Preferensi dari user",
+        },
+      ];
     }
     if (moduleId === "safety") {
       if (/alergi/.test(key) && !plan.safety.allergies) plan.safety.allergies = val;
-      else if (/darurat|kontak|phone|telepon/.test(key) && !plan.safety.emergencyPhone) plan.safety.emergencyPhone = val;
-      else if (!plan.safety.medicalNote && val.toLowerCase() !== "tidak ada") plan.safety.medicalNote = val;
+      else if (/darurat|kontak|phone|telepon/.test(key) && !plan.safety.emergencyPhone)
+        plan.safety.emergencyPhone = val;
+      else if (!plan.safety.medicalNote && val.toLowerCase() !== "tidak ada")
+        plan.safety.medicalNote = val;
     }
   });
 
@@ -485,42 +510,60 @@ export function ensureUniversalPlan(trip) {
 
   if (!plan.destination.city && trip.city) plan.destination.city = trip.city;
   if (!plan.overview.name && trip.title) plan.overview.name = trip.title;
-  if (!plan.overview.destination && (trip.city || plan.destination.city)) plan.overview.destination = trip.city || plan.destination.city;
+  if (!plan.overview.destination && (trip.city || plan.destination.city))
+    plan.overview.destination = trip.city || plan.destination.city;
   if (trip.date) plan.dates.startDate = trip.date;
   if (trip.endDate || trip.date) plan.dates.endDate = trip.endDate || trip.date;
   const dur = durasiHari(plan.dates.startDate, plan.dates.endDate);
   if (dur > 0 && !plan.dates.nights) plan.dates.nights = Math.max(0, dur - 1);
 
   if (!plan.budget.currency) plan.budget.currency = "IDR";
-  if (!plan.budget.planned && Number(asli.totalCost) > 0) plan.budget.planned = Number(asli.totalCost);
+  if (!plan.budget.planned && Number(asli.totalCost) > 0)
+    plan.budget.planned = Number(asli.totalCost);
 
   const hasItin = (plan.itinerary.days || []).some((d) => String(d.activities || "").trim());
   if (hasItin && !(plan.food.items || []).length) {
     plan.food.items = [
-      { name: "Kuliner lokal rekomendasi", place: trip.city || plan.destination.city || "", meal: "Makan siang", cost: "", note: "Sesuaikan dengan preferensi/alergi" },
-      { name: "Makan malam santai", place: trip.city || plan.destination.city || "", meal: "Makan malam", cost: "", note: "" },
+      {
+        name: "Kuliner lokal rekomendasi",
+        place: trip.city || plan.destination.city || "",
+        meal: "Makan siang",
+        cost: "",
+        note: "Sesuaikan dengan preferensi/alergi",
+      },
+      {
+        name: "Makan malam santai",
+        place: trip.city || plan.destination.city || "",
+        meal: "Makan malam",
+        cost: "",
+        note: "",
+      },
     ];
   }
   if (hasItin && !(plan.accommodation.items || []).length) {
-    plan.accommodation.items = [{
-      name: "Akomodasi (pilih sesuai preferensi)",
-      type: "Hotel",
-      area: trip.city || plan.destination.city || "",
-      checkIn: plan.dates.startDate || trip.date || "",
-      checkOut: plan.dates.endDate || trip.endDate || trip.date || "",
-      cost: "",
-      note: "Lengkapi nama hotel/penginapan pilihanmu",
-    }];
+    plan.accommodation.items = [
+      {
+        name: "Akomodasi (pilih sesuai preferensi)",
+        type: "Hotel",
+        area: trip.city || plan.destination.city || "",
+        checkIn: plan.dates.startDate || trip.date || "",
+        checkOut: plan.dates.endDate || trip.endDate || trip.date || "",
+        cost: "",
+        note: "Lengkapi nama hotel/penginapan pilihanmu",
+      },
+    ];
   }
   if ((plan.transportation.items || []).length === 0 && (trip.city || plan.destination.city)) {
-    plan.transportation.items = [{
-      type: "Pergi",
-      mode: "Transportasi",
-      from: "Kota asal",
-      to: trip.city || plan.destination.city,
-      cost: "",
-      note: "Lengkapi detail transportasi",
-    }];
+    plan.transportation.items = [
+      {
+        type: "Pergi",
+        mode: "Transportasi",
+        from: "Kota asal",
+        to: trip.city || plan.destination.city,
+        cost: "",
+        note: "Lengkapi detail transportasi",
+      },
+    ];
   }
 
   if (!plan.budget.planned && (plan.budget.items || []).length) {
@@ -536,14 +579,22 @@ function selarasBudget(plan, hari, totalAi = 0) {
   const turunan = [];
   const tambah = (label, category, amount) => {
     const jumlah = angkaPositif(amount);
-    if (jumlah > 0) turunan.push({ label: String(label || category).slice(0, 80), category, amount: jumlah, paid: false });
+    if (jumlah > 0)
+      turunan.push({
+        label: String(label || category).slice(0, 80),
+        category,
+        amount: jumlah,
+        paid: false,
+      });
   };
 
   const biayaTempat = new Map();
   hari.forEach((item) => {
     (Array.isArray(item?.places) ? item.places : []).forEach((tempat) => {
       if (!tempat || typeof tempat !== "object") return;
-      const kategori = /food|kuliner|makan/i.test(String(tempat.category || "")) ? "Makan" : "Aktivitas";
+      const kategori = /food|kuliner|makan/i.test(String(tempat.category || ""))
+        ? "Makan"
+        : "Aktivitas";
       biayaTempat.set(String(tempat.name || "").toLowerCase(), angkaPositif(tempat.cost));
       tambah(tempat.name, kategori, tempat.cost);
     });
@@ -558,7 +609,11 @@ function selarasBudget(plan, hari, totalAi = 0) {
   (plan.transportation?.items || []).forEach((item) => {
     if (tanpaTiket && tiketPesawat(item)) return; // budget user belum memuat tiket pesawat
     const rute = [item.from, item.to].filter(Boolean).join(" → ");
-    tambah(`${item.mode || "Transport"}${item.type ? ` (${item.type})` : ""}${rute ? `: ${rute}` : ""}`, "Transport", item.cost);
+    tambah(
+      `${item.mode || "Transport"}${item.type ? ` (${item.type})` : ""}${rute ? `: ${rute}` : ""}`,
+      "Transport",
+      item.cost,
+    );
   });
   (plan.accommodation?.items || []).forEach((item) => {
     tambah(item.name ? `Menginap: ${item.name}` : "Akomodasi", "Akomodasi", item.cost);
@@ -566,18 +621,24 @@ function selarasBudget(plan, hari, totalAi = 0) {
 
   const adaMakanDariTempat = turunan.some((item) => item.category === "Makan");
   if (!adaMakanDariTempat) {
-    (plan.food?.items || []).forEach((item) => tambah(item.name || item.place || "Makan", "Makan", item.cost));
+    (plan.food?.items || []).forEach((item) =>
+      tambah(item.name || item.place || "Makan", "Makan", item.cost),
+    );
   }
 
   if (!turunan.length) return;
   const kategoriTerisi = new Set(turunan.map((item) => item.category));
   const sisaLama = (plan.budget.items || []).filter(
-    (item) => !kategoriTerisi.has(item.category) && Number(item.amount) > 0
+    (item) => !kategoriTerisi.has(item.category) && Number(item.amount) > 0,
   );
   plan.budget.items = [...turunan, ...sisaLama].slice(0, 60);
 
   const total = plan.budget.items.reduce((jumlah, item) => jumlah + (Number(item.amount) || 0), 0);
-  if (total > 0 && (!Number(plan.budget.planned) || (totalAi > 0 && Number(plan.budget.planned) === totalAi && total > totalAi))) {
+  if (
+    total > 0 &&
+    (!Number(plan.budget.planned) ||
+      (totalAi > 0 && Number(plan.budget.planned) === totalAi && total > totalAi))
+  ) {
     plan.budget.planned = total;
   }
 }
@@ -606,12 +667,21 @@ export function normalizePlan(aiPlan, trip) {
     plan.days = hari;
   }
 
-  if (Number(aiPlan.totalCost) > 0 && !Number(plan.budget.planned)) plan.budget.planned = Number(aiPlan.totalCost);
-  if (!plan.budget.scope && [BUDGET_TANPA_TIKET, BUDGET_DENGAN_TIKET].includes(aiPlan.budget?.scope)) plan.budget.scope = aiPlan.budget.scope;
+  if (Number(aiPlan.totalCost) > 0 && !Number(plan.budget.planned))
+    plan.budget.planned = Number(aiPlan.totalCost);
+  if (
+    !plan.budget.scope &&
+    [BUDGET_TANPA_TIKET, BUDGET_DENGAN_TIKET].includes(aiPlan.budget?.scope)
+  )
+    plan.budget.scope = aiPlan.budget.scope;
 
-  const semuaTempat = [...new Set(hari.flatMap((item) => listDariTeks(item.places || item.activities)))];
+  const semuaTempat = [
+    ...new Set(hari.flatMap((item) => listDariTeks(item.places || item.activities))),
+  ];
   if (semuaTempat.length) {
-    plan.destination.places = semuaTempat.slice(0, 20).map((name) => ({ name, type: "", note: "" }));
+    plan.destination.places = semuaTempat
+      .slice(0, 20)
+      .map((name) => ({ name, type: "", note: "" }));
     plan.activities.items = semuaTempat.slice(0, 20).map((name, idx) => ({
       name,
       category: "Wisata",
@@ -692,7 +762,10 @@ export function getItinerary(trip) {
   ];
 }
 
-const norm = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+const norm = (t) =>
+  String(t || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "");
 
 export function terapkanJawabanForm(plan, fields = [], values = {}) {
   const hasil = { ...plan, answers: [] };
@@ -704,30 +777,79 @@ export function terapkanJawabanForm(plan, fields = [], values = {}) {
     const modul = MODULES.find((m) => m.id === f.module?.id);
     if (!modul) return;
     let kolom = (modul?.fields || []).find(
-      (k) => norm(k.key) === norm(f.key) || norm(k.label) === norm(f.key) || norm(k.label) === norm(f.label)
+      (k) =>
+        norm(k.key) === norm(f.key) ||
+        norm(k.label) === norm(f.key) ||
+        norm(k.label) === norm(f.label),
     );
     if (!kolom && modul.id === "safety") {
       const nkey = norm(f.key + " " + f.label);
       if (/alergi/.test(nkey)) kolom = modul.fields.find((k) => k.key === "allergies");
-      else if (/darurat|kontak/.test(nkey)) kolom = modul.fields.find((k) => k.key === "emergencyPhone");
+      else if (/darurat|kontak/.test(nkey))
+        kolom = modul.fields.find((k) => k.key === "emergencyPhone");
       else kolom = modul.fields.find((k) => k.key === "medicalNote" || k.key === "plan");
     }
     if (!kolom && modul.id === "budget") {
       const raw = String(nilai).toLowerCase().replace(/\./g, "").replace(/,/g, ".");
       const jt = raw.match(/([\d.]+)\s*(jt|juta)/);
       const rb = raw.match(/([\d.]+)\s*(rb|ribu|k)\b/);
-      let n = jt ? Math.round(parseFloat(jt[1]) * 1000000) : rb ? Math.round(parseFloat(rb[1]) * 1000) : Number(String(nilai).replace(/[^0-9]/g, ""));
-      if (n > 0) { hasil.budget = { ...(hasil.budget || {}), planned: n, currency: "IDR" }; return; }
+      let n = jt
+        ? Math.round(parseFloat(jt[1]) * 1000000)
+        : rb
+          ? Math.round(parseFloat(rb[1]) * 1000)
+          : Number(String(nilai).replace(/[^0-9]/g, ""));
+      if (n > 0) {
+        hasil.budget = { ...(hasil.budget || {}), planned: n, currency: "IDR" };
+        return;
+      }
     }
-    if (!kolom && ["transportation","accommodation","food"].includes(modul.id)) {
+    if (!kolom && ["transportation", "accommodation", "food"].includes(modul.id)) {
       const planRef = hasil[modul.id] || {};
       if (modul.id === "transportation" && !(planRef.items || []).length) {
-        hasil.transportation = { ...planRef, items: [{ type: "Pergi", mode: nilai, from: "Kota asal", to: hasil.destination?.city || hasil.overview?.destination || "", depart: "", arrive: "", cost: "", note: "" }] };
+        hasil.transportation = {
+          ...planRef,
+          items: [
+            {
+              type: "Pergi",
+              mode: nilai,
+              from: "Kota asal",
+              to: hasil.destination?.city || hasil.overview?.destination || "",
+              depart: "",
+              arrive: "",
+              cost: "",
+              note: "",
+            },
+          ],
+        };
       } else if (modul.id === "accommodation" && !(planRef.items || []).length) {
-        hasil.accommodation = { ...planRef, items: [{ name: nilai, type: /hotel|villa|guest|hostel|homestay/i.test(nilai) ? nilai : "Hotel", area: hasil.destination?.city || "", checkIn: hasil.dates?.startDate || "", checkOut: hasil.dates?.endDate || "", cost: "", note: "Preferensi dari user" }] };
+        hasil.accommodation = {
+          ...planRef,
+          items: [
+            {
+              name: nilai,
+              type: /hotel|villa|guest|hostel|homestay/i.test(nilai) ? nilai : "Hotel",
+              area: hasil.destination?.city || "",
+              checkIn: hasil.dates?.startDate || "",
+              checkOut: hasil.dates?.endDate || "",
+              cost: "",
+              note: "Preferensi dari user",
+            },
+          ],
+        };
       } else if (modul.id === "food" && !(planRef.items || []).length) {
         const noPref = /tidak ada|tidak|no/i.test(nilai);
-        hasil.food = { ...planRef, items: [{ name: noPref ? "Kuliner lokal rekomendasi" : nilai, place: hasil.destination?.city || "", meal: "Makan siang", cost: "", note: noPref ? "Tidak ada alergi/preferensi khusus" : "Preferensi dari user" }] };
+        hasil.food = {
+          ...planRef,
+          items: [
+            {
+              name: noPref ? "Kuliner lokal rekomendasi" : nilai,
+              place: hasil.destination?.city || "",
+              meal: "Makan siang",
+              cost: "",
+              note: noPref ? "Tidak ada alergi/preferensi khusus" : "Preferensi dari user",
+            },
+          ],
+        };
       }
       return;
     }
@@ -740,7 +862,11 @@ export function terapkanJawabanForm(plan, fields = [], values = {}) {
       const raw = String(nilai).toLowerCase().replace(/\./g, "").replace(/,/g, ".");
       const jt = raw.match(/([\d.]+)\s*(jt|juta)/);
       const rb = raw.match(/([\d.]+)\s*(rb|ribu|k)\b/);
-      const n = jt ? Math.round(parseFloat(jt[1]) * 1000000) : rb ? Math.round(parseFloat(rb[1]) * 1000) : Number(String(nilai).replace(/[^0-9]/g, ""));
+      const n = jt
+        ? Math.round(parseFloat(jt[1]) * 1000000)
+        : rb
+          ? Math.round(parseFloat(rb[1]) * 1000)
+          : Number(String(nilai).replace(/[^0-9]/g, ""));
       if (!n) return;
       isi = n;
     } else if (kolom.type === "date") {
@@ -754,7 +880,8 @@ export function terapkanJawabanForm(plan, fields = [], values = {}) {
 export function tebakKategori(kategori = "", nama = "") {
   const t = `${kategori} ${nama}`;
   if (/stay|hotel|penginapan|akomodasi|check-?in|hostel|villa/i.test(t)) return "Penginapan";
-  if (/makan|kuliner|restoran|cafe|kafe|dinner|lunch|warung|food|sarapan|resto/i.test(t)) return "Kuliner";
+  if (/makan|kuliner|restoran|cafe|kafe|dinner|lunch|warung|food|sarapan|resto/i.test(t))
+    return "Kuliner";
   if (/museum|sejarah|budaya|culture|candi|keraton/i.test(t)) return "Budaya";
   if (/hiburan|fun|wahana|bioskop/i.test(t)) return "Hiburan";
   if (/petualangan|adventure|hiking|rafting|diving/i.test(t)) return "Petualangan";
@@ -763,7 +890,10 @@ export function tebakKategori(kategori = "", nama = "") {
 }
 
 export function sinkronAktivitas(plan) {
-  const kunci = (teks) => String(teks || "").trim().toLowerCase();
+  const kunci = (teks) =>
+    String(teks || "")
+      .trim()
+      .toLowerCase();
   const hari = Array.isArray(plan?.itinerary?.days) ? plan.itinerary.days : [];
   const lama = Array.isArray(plan?.activities?.items) ? plan.activities.items : [];
 
@@ -771,14 +901,15 @@ export function sinkronAktivitas(plan) {
   (plan?.days || []).forEach((h) =>
     (h.places || []).forEach((p) => {
       if (p?.name) infoAi.set(kunci(p.name), p);
-    })
+    }),
   );
 
   const dariItinerary = new Map();
   hari.forEach((h, i) =>
     listDariTeks(h.activities).forEach((nama) => {
-      if (!dariItinerary.has(kunci(nama))) dariItinerary.set(kunci(nama), { name: nama, day: `Hari ${i + 1}` });
-    })
+      if (!dariItinerary.has(kunci(nama)))
+        dariItinerary.set(kunci(nama), { name: nama, day: `Hari ${i + 1}` });
+    }),
   );
 
   const dipertahankan = lama
@@ -787,7 +918,10 @@ export function sinkronAktivitas(plan) {
       const cocok = dariItinerary.get(kunci(it.name));
       let baris = cocok && !it.day ? { ...it, day: cocok.day } : it;
       if (baris.auto && kunci(baris.category) === "wisata") {
-        baris = { ...baris, category: tebakKategori(infoAi.get(kunci(baris.name))?.category, baris.name) };
+        baris = {
+          ...baris,
+          category: tebakKategori(infoAi.get(kunci(baris.name))?.category, baris.name),
+        };
       }
       return baris;
     });

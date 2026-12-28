@@ -19,7 +19,15 @@ const DEFAULTS = {
 
 const TABLE = "user_settings";
 const BUCKET = "avatars";
-const CLOUD_FIELDS = ["theme", "homeCity", "homeLat", "homeLng", "locationAccess", "photo", "photoPath"];
+const CLOUD_FIELDS = [
+  "theme",
+  "homeCity",
+  "homeLat",
+  "homeLng",
+  "locationAccess",
+  "photo",
+  "photoPath",
+];
 
 const bacaKunci = (key) => {
   try {
@@ -80,7 +88,7 @@ export default function SettingsProvider({ children }) {
   const systemDark = useSyncExternalStore(
     subscribeSystem,
     () => window.matchMedia(MQ).matches,
-    () => false
+    () => false,
   );
 
   const latest = useRef(store);
@@ -210,8 +218,7 @@ export default function SettingsProvider({ children }) {
     setAsalDefault(data.homeCity);
   }, [data.homeCity]);
 
-  const resolvedTheme =
-    data.theme === "system" ? (systemDark ? "dark" : "light") : data.theme;
+  const resolvedTheme = data.theme === "system" ? (systemDark ? "dark" : "light") : data.theme;
 
   return (
     <SettingsContext.Provider

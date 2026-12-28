@@ -1,4 +1,3 @@
-
 const ENDPOINT = "https://places.googleapis.com/v1";
 const JAM = 60 * 60 * 1000;
 
@@ -45,17 +44,36 @@ export function googleAktif(env = process.env) {
 export function jenisDariGoogle(types = [], primaryType = "") {
   const semua = [primaryType, ...(Array.isArray(types) ? types : [])].filter(Boolean);
   const ada = (...pola) => semua.some((t) => pola.some((p) => p.test(t)));
-  if (ada(/^(mosque|church|hindu_temple|buddhist_temple|synagogue|place_of_worship)$/)) return "ibadah";
-  if (ada(/(restaurant|cafe|coffee_shop|bakery|food|meal_takeaway|meal_delivery|bar|ice_cream|dessert|diner|steak_house|seafood)/))
+  if (ada(/^(mosque|church|hindu_temple|buddhist_temple|synagogue|place_of_worship)$/))
+    return "ibadah";
+  if (
+    ada(
+      /(restaurant|cafe|coffee_shop|bakery|food|meal_takeaway|meal_delivery|bar|ice_cream|dessert|diner|steak_house|seafood)/,
+    )
+  )
     return "kuliner";
-  if (ada(/^(amusement_park|theme_park|water_park|zoo|aquarium|amusement_center)$/)) return "hiburan";
-  if (ada(/^(museum|art_gallery|historical_landmark|historical_place|monument|cultural_landmark|cultural_center|castle|palace)$/))
+  if (ada(/^(amusement_park|theme_park|water_park|zoo|aquarium|amusement_center)$/))
+    return "hiburan";
+  if (
+    ada(
+      /^(museum|art_gallery|historical_landmark|historical_place|monument|cultural_landmark|cultural_center|castle|palace)$/,
+    )
+  )
     return "budaya";
-  if (ada(/^(park|national_park|nature_reserve|beach|hiking_area|botanical_garden|garden|natural_feature|campground|state_park|scenic_spot|waterfall|mountain_peak|lake|river)$/))
+  if (
+    ada(
+      /^(park|national_park|nature_reserve|beach|hiking_area|botanical_garden|garden|natural_feature|campground|state_park|scenic_spot|waterfall|mountain_peak|lake|river)$/,
+    )
+  )
     return "alam";
-  if (ada(/^(lodging|hotel|resort_hotel|guest_house|hostel|motel|bed_and_breakfast|inn|extended_stay_hotel)$/))
+  if (
+    ada(
+      /^(lodging|hotel|resort_hotel|guest_house|hostel|motel|bed_and_breakfast|inn|extended_stay_hotel)$/,
+    )
+  )
     return "penginapan";
-  if (ada(/^(shopping_mall|market|supermarket|store|department_store|gift_shop)$/)) return "belanja";
+  if (ada(/^(shopping_mall|market|supermarket|store|department_store|gift_shop)$/))
+    return "belanja";
   return "wisata";
 }
 
@@ -64,8 +82,7 @@ function jarakKm(a, b) {
   const dLat = rad(b.lat - a.lat);
   const dLon = rad(b.lon - a.lon);
   const x =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+    Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
   return 6371 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
 }
 
@@ -80,7 +97,10 @@ export function normalisasiGoogle(g, pusat = null) {
   const ulasan = Number.isFinite(Number(g.userRatingCount)) ? Number(g.userRatingCount) : 0;
   const jenis = jenisDariGoogle(g.types, g.primaryType);
   const mapsUri =
-    typeof g.googleMapsUri === "string" && /^https:\/\/(www\.)?(maps\.google\.com|google\.com\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(g.googleMapsUri)
+    typeof g.googleMapsUri === "string" &&
+    /^https:\/\/(www\.)?(maps\.google\.com|google\.com\/maps|maps\.app\.goo\.gl|goo\.gl\/maps)/i.test(
+      g.googleMapsUri,
+    )
       ? g.googleMapsUri
       : `https://www.google.com/maps/place/?q=place_id:${encodeURIComponent(g.id)}`;
 
@@ -122,7 +142,9 @@ export async function cariGoogle({
   fetchFn = globalThis.fetch,
   ms = 6000,
 } = {}) {
-  const q = String(query || "").trim().slice(0, 200);
+  const q = String(query || "")
+    .trim()
+    .slice(0, 200);
   const key = kunciGoogle(env);
   if (q.length < 2 || !key) return [];
 
@@ -159,9 +181,10 @@ export async function cariGoogle({
       let detail = "";
       try {
         detail = (await res.json())?.error?.message || "";
-      } catch {
-      }
-      throw new Error(`Google Places HTTP ${res.status}${detail ? `: ${detail.slice(0, 160)}` : ""}`);
+      } catch {}
+      throw new Error(
+        `Google Places HTTP ${res.status}${detail ? `: ${detail.slice(0, 160)}` : ""}`,
+      );
     }
     const data = await res.json();
     return Array.isArray(data?.places) ? data.places : [];
@@ -170,7 +193,11 @@ export async function cariGoogle({
   return mentah.map((g) => normalisasiGoogle(g, pusat)).filter(Boolean);
 }
 
-export async function fotoGoogle(photoName, env = process.env, { fetchFn = globalThis.fetch, lebar = 800, ms = 4000 } = {}) {
+export async function fotoGoogle(
+  photoName,
+  env = process.env,
+  { fetchFn = globalThis.fetch, lebar = 800, ms = 4000 } = {},
+) {
   const key = kunciGoogle(env);
   const nama = String(photoName || "");
   if (!key || !/^places\/[^/]+\/photos\/[^/]+$/.test(nama)) return null;
@@ -178,7 +205,7 @@ export async function fotoGoogle(photoName, env = process.env, { fetchFn = globa
     return await ingat(`gp:${nama}:${lebar}`, 3 * JAM, async () => {
       const res = await fetchFn(
         `${ENDPOINT}/${nama}/media?maxWidthPx=${lebar}&skipHttpRedirect=true`,
-        { headers: { "X-Goog-Api-Key": key }, signal: AbortSignal.timeout(ms) }
+        { headers: { "X-Goog-Api-Key": key }, signal: AbortSignal.timeout(ms) },
       );
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const uri = (await res.json())?.photoUri;
@@ -205,7 +232,9 @@ export function teksUlasan(n) {
 }
 
 export function barisGoogle(p) {
-  const rating = p.rating ? `Rating **${p.rating.toFixed(1)}/5** (${teksUlasan(p.ulasan)})` : "Belum ada rating";
+  const rating = p.rating
+    ? `Rating **${p.rating.toFixed(1)}/5** (${teksUlasan(p.ulasan)})`
+    : "Belum ada rating";
   const buka = p.jam ? `, ${p.jam}` : "";
   return `- **${p.name}** — ${p.alamat || "alamat ada di Google Maps"}. ${rating}${buka}.`;
 }

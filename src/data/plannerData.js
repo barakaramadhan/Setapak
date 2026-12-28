@@ -1,4 +1,3 @@
-
 import { placeImages } from "./placeImages.js";
 
 export const cityAliases = {
@@ -108,7 +107,7 @@ export const placeAreas = {
 };
 
 const daftarPlaces = [
-  // ---------------- BOGOR ----------------
+  // BOGOR
   {
     id: "bogor-kebun-raya",
     name: "Kebun Raya Bogor",
@@ -118,8 +117,7 @@ const daftarPlaces = [
     cost: 25000,
     durationHours: 2,
     address: "Jl. Ir. H. Juanda No. 13, Bogor",
-    image:
-      "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600",
+    image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600",
     tags: ["outdoor", "park", "family"],
   },
   {
@@ -131,8 +129,7 @@ const daftarPlaces = [
     cost: 180000,
     durationHours: 4,
     address: "Jl. Raya Puncak, Cisarua",
-    image:
-      "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600",
+    image: "https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=600",
     tags: ["safari", "family", "hewan"],
   },
   {
@@ -144,8 +141,7 @@ const daftarPlaces = [
     cost: 20000,
     durationHours: 2,
     address: "Cisarua, Bogor",
-    image:
-      "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=600",
+    image: "https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?w=600",
     tags: ["air terjun", "hidden gems", "outdoor"],
   },
   {
@@ -157,8 +153,7 @@ const daftarPlaces = [
     cost: 25000,
     durationHours: 3,
     address: "Babakan Madang, Bogor",
-    image:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600",
+    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600",
     tags: ["hiking", "pinus", "outdoor"],
   },
   {
@@ -170,8 +165,7 @@ const daftarPlaces = [
     cost: 20000,
     durationHours: 1,
     address: "Jl. Raya Puncak, Cisarua, Bogor",
-    image:
-      "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600",
+    image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600",
     tags: ["kuliner", "kopi", "puncak", "sekitar bogor"],
   },
   {
@@ -183,8 +177,7 @@ const daftarPlaces = [
     cost: 35000,
     durationHours: 1,
     address: "Jl. Pajajaran No. 12, Bogor",
-    image:
-      "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600",
+    image: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=600",
     tags: ["kopi", "cafe", "snack"],
   },
   {
@@ -196,8 +189,7 @@ const daftarPlaces = [
     cost: 30000,
     durationHours: 1,
     address: "Jl. Suryakencana No. 5, Bogor",
-    image:
-      "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600",
+    image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600",
     tags: ["kopi", "cafe", "pemandangan"],
   },
   {
@@ -209,8 +201,7 @@ const daftarPlaces = [
     cost: 25000,
     durationHours: 1,
     address: "Jl. Pangrango No. 3, Bogor",
-    image:
-      "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600",
+    image: "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=600",
     tags: ["roti", "snack", "oleh-oleh"],
   },
   {
@@ -222,12 +213,11 @@ const daftarPlaces = [
     cost: 25000,
     durationHours: 1,
     address: "Jl. Ahmad Yani No. 20, Bogor",
-    image:
-      "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=600",
+    image: "https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=600",
     tags: ["kopi", "traditional", "murah"],
   },
 
-  // ---------------- YOGYAKARTA ----------------
+  // YOGYAKARTA
   {
     id: "jogja-borobudur",
     name: "Candi Borobudur",
@@ -237,8 +227,7 @@ const daftarPlaces = [
     cost: 75000,
     durationHours: 3,
     address: "Magelang, Jawa Tengah",
-    image:
-      "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=600",
+    image: "https://images.unsplash.com/photo-1596422846543-75c6fc197f07?w=600",
     tags: ["candi", "sejarah", "sunrise"],
   },
   {
@@ -250,8 +239,7 @@ const daftarPlaces = [
     cost: 75000,
     durationHours: 2,
     address: "Jl. Raya Solo, Yogyakarta",
-    image:
-      "https://images.unsplash.com/photo-1606293926075-69a8053e1b5f?w=600",
+    image: "https://images.unsplash.com/photo-1606293926075-69a8053e1b5f?w=600",
     tags: ["candi", "sejarah"],
   },
   {
@@ -263,8 +251,7 @@ const daftarPlaces = [
     cost: 15000,
     durationHours: 2,
     address: "Jl. Rotowijayan No. 1, Yogyakarta",
-    image:
-      "https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=600",
+    image: "https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=600",
     tags: ["sejarah", "budaya", "murah"],
   },
   {
@@ -276,8 +263,7 @@ const daftarPlaces = [
     cost: 50000,
     durationHours: 2,
     address: "Jl. Janturan No. 36, Yogyakarta",
-    image:
-      "https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=600",
+    image: "https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=600",
     tags: ["gudeg", "kuliner", "malam"],
   },
   {
@@ -289,8 +275,7 @@ const daftarPlaces = [
     cost: 15000,
     durationHours: 2,
     address: "Sleman, Yogyakarta",
-    image:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600",
+    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600",
     tags: ["tebing", "sunset", "hidden gems", "murah"],
   },
   {
@@ -302,8 +287,7 @@ const daftarPlaces = [
     cost: 10000,
     durationHours: 2,
     address: "Dlingo, Bantul",
-    image:
-      "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600",
+    image: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=600",
     tags: ["pinus", "outdoor", "hidden gems", "murah"],
   },
   {
@@ -315,8 +299,7 @@ const daftarPlaces = [
     cost: 25000,
     durationHours: 1,
     address: "Jl. Wijilan No. 167, Yogyakarta",
-    image:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600",
+    image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600",
     tags: ["gudeg", "kuliner", "murah"],
   },
   {
@@ -328,8 +311,7 @@ const daftarPlaces = [
     cost: 350000,
     durationHours: 4,
     address: "Pacarekan, Gunung Kidul",
-    image:
-      "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=600",
+    image: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=600",
     tags: ["gua", "caving", "adventure"],
   },
   {
@@ -341,8 +323,7 @@ const daftarPlaces = [
     cost: 10000,
     durationHours: 2,
     address: "Kretek, Bantul",
-    image:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",
+    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",
     tags: ["pantai", "sunset", "murah"],
   },
   {
@@ -354,12 +335,11 @@ const daftarPlaces = [
     cost: 25000,
     durationHours: 1,
     address: "Jl. Raya Jogja–Solokan Jeruk, Sleman",
-    image:
-      "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600",
+    image: "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=600",
     tags: ["kuliner", "kopi", "sleman", "sekitar jogja"],
   },
 
-  // ---------------- BALI ----------------
+  // BALI
   {
     id: "bali-tanah-lot",
     name: "Tanah Lot",
@@ -369,8 +349,7 @@ const daftarPlaces = [
     cost: 60000,
     durationHours: 2,
     address: "Beraban, Tabanan, Bali",
-    image:
-      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600",
+    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600",
     tags: ["candi", "pantai", "sunset"],
   },
   {
@@ -382,8 +361,7 @@ const daftarPlaces = [
     cost: 50000,
     durationHours: 2,
     address: "Jl. Raya Padangtegal, Ubud",
-    image:
-      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600",
+    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600",
     tags: ["hutan", "monyet", "ubud"],
   },
   {
@@ -395,8 +373,7 @@ const daftarPlaces = [
     cost: 20000,
     durationHours: 2,
     address: "Tegallalang, Gianyar, Bali",
-    image:
-      "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600",
+    image: "https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=600",
     tags: ["sawah", "alam", "hidden gems", "murah"],
   },
   {
@@ -408,8 +385,7 @@ const daftarPlaces = [
     cost: 40000,
     durationHours: 2,
     address: "Besakih, Karangasem, Bali",
-    image:
-      "https://images.unsplash.com/photo-1604999333679-b86d54738315?w=600",
+    image: "https://images.unsplash.com/photo-1604999333679-b86d54738315?w=600",
     tags: ["pura", "sejarah", "gunung"],
   },
   {
@@ -421,8 +397,7 @@ const daftarPlaces = [
     cost: 150000,
     durationHours: 6,
     address: "Nusa Penida, Klungkung, Bali",
-    image:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",
+    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",
     tags: ["snorkeling", "pantai", "petualangan"],
   },
   {
@@ -434,8 +409,7 @@ const daftarPlaces = [
     cost: 0,
     durationHours: 2,
     address: "Seminyak, Badung, Bali",
-    image:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",
+    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",
     tags: ["pantai", "sunset", "gratis"],
   },
   {
@@ -447,8 +421,7 @@ const daftarPlaces = [
     cost: 0,
     durationHours: 2,
     address: "Jl. Pantai Kuta, Badung, Bali",
-    image:
-      "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",
+    image: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=600",
     tags: ["pantai", "sunset", "gratis", "kuta"],
   },
   {
@@ -460,8 +433,7 @@ const daftarPlaces = [
     cost: 10000,
     durationHours: 2,
     address: "Jl. Gajah Mada, Denpasar, Bali",
-    image:
-      "https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=600",
+    image: "https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=600",
     tags: ["pasar", "budaya", "murah", "denpasar"],
   },
   {
@@ -473,8 +445,7 @@ const daftarPlaces = [
     cost: 45000,
     durationHours: 1,
     address: "Jl. Hang Tuah No. 45, Sanur, Bali",
-    image:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600",
+    image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600",
     tags: ["kuliner", "ikan", "murah", "sanur"],
   },
   {
@@ -486,8 +457,7 @@ const daftarPlaces = [
     cost: 65000,
     durationHours: 1,
     address: "Jl. Raya Teges, Ubud, Bali",
-    image:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600",
+    image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600",
     tags: ["kuliner", "babi guling", "ubud"],
   },
   {
@@ -499,8 +469,7 @@ const daftarPlaces = [
     cost: 40000,
     durationHours: 1,
     address: "Jl. Raya Kedewatan, Ubud, Bali",
-    image:
-      "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600",
+    image: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600",
     tags: ["kuliner", "nasi ayam", "murah", "ubud"],
   },
   {
@@ -512,8 +481,7 @@ const daftarPlaces = [
     cost: 30000,
     durationHours: 2,
     address: "Tampaksiring, Gianyar, Bali",
-    image:
-      "https://images.unsplash.com/photo-1604999333679-b86d54738315?w=600",
+    image: "https://images.unsplash.com/photo-1604999333679-b86d54738315?w=600",
     tags: ["pura", "air suci", "budaya"],
   },
   {
@@ -525,12 +493,11 @@ const daftarPlaces = [
     cost: 250000,
     durationHours: 4,
     address: "Kintamani, Bangli, Bali",
-    image:
-      "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600",
+    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600",
     tags: ["gunung", "sunrise", "trekking"],
   },
 
-  // ---------------- TAMBAHAN BOGOR ----------------
+  // TAMBAHAN BOGOR
   {
     id: "bogor-museum-zoologicum",
     name: "Museum Zoologicum Bogoriense",
@@ -616,7 +583,7 @@ const daftarPlaces = [
     tags: ["gunung", "hiking", "alam"],
   },
 
-  // ---------------- TAMBAHAN YOGYAKARTA ----------------
+  // TAMBAHAN YOGYAKARTA
   {
     id: "jogja-sate-klatak",
     name: "Sate Klatak Pak Pong",
@@ -714,7 +681,7 @@ const daftarPlaces = [
     tags: ["kopi", "murah", "sleman"],
   },
 
-  // ---------------- TAMBAHAN BALI ----------------
+  // TAMBAHAN BALI
   {
     id: "bali-babi-guling-malen",
     name: "Warung Babi Guling Pak Malen",
@@ -788,7 +755,7 @@ const daftarPlaces = [
     tags: ["kuliner", "ubud", "murah"],
   },
 
-  // ---------------- BANDUNG ----------------
+  // BANDUNG
   {
     id: "bandung-braga-permai",
     name: "Braga Permai",

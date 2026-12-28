@@ -21,9 +21,7 @@ export default function TripPage() {
 
   if (loading) {
     return (
-      <section className="px-5 sm:px-10 pt-10 font-jakarta text-grey-light">
-        Memuat trip...
-      </section>
+      <section className="px-5 sm:px-10 pt-10 font-jakarta text-grey-light">Memuat trip...</section>
     );
   }
 
@@ -32,15 +30,13 @@ export default function TripPage() {
     if (!trip) {
       return (
         <section className="px-5 sm:px-10 pt-10 font-jakarta">
-          <h1 className="text-3xl font-bold text-grey-light">
-            Trip tidak ditemukan
-          </h1>
+          <h1 className="text-3xl font-bold text-grey-light">Trip tidak ditemukan</h1>
           <p className="mt-2 text-grey-light/70">
             Trip mungkin sudah dihapus atau milik akun lain.
           </p>
           <Link
             to="/trip"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#83ADD0] px-4 py-2 text-sm font-semibold text-white"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-arctic-blue px-4 py-2 text-sm font-semibold text-white"
           >
             <i className="fi fi-rr-angle-small-left text-lg leading-none"></i>
             Kembali ke daftar trip
@@ -76,21 +72,21 @@ export default function TripPage() {
     <section className="mx-auto w-full max-w-4xl px-5 sm:px-10 pb-16 pt-10 font-jakarta">
       <h1 className="font-clash text-3xl font-bold text-grey-light sm:text-4xl">My Trips</h1>
       <p className="mt-2 text-grey-light/70">
-        Semua perjalanan dan plan-mu dalam satu tempat. Satu kartu = satu perjalanan, lengkap dengan itinerary & peta.
+        Semua perjalanan dan plan-mu dalam satu tempat. Satu kartu = satu perjalanan, lengkap dengan
+        itinerary & peta.
       </p>
       {error && <p className="mt-4 text-sm text-red-600">{error}</p>}
 
       {tanggal.length === 0 ? (
         <p className="mt-8 rounded-3xl border-2 border-dashed border-grey-label/60 p-8 text-center text-grey-light/60">
-          Belum ada perjalanan. Tambahkan lewat Schedule di dashboard, atau buat plan lewat mode Planning di Chats — hasilnya langsung muncul di sini.
+          Belum ada perjalanan. Tambahkan lewat Schedule di dashboard, atau buat plan lewat mode
+          Planning di Chats — hasilnya langsung muncul di sini.
         </p>
       ) : (
         <div className="mt-8 flex flex-col gap-8">
           {tanggal.map((key) => (
             <div key={key}>
-              <h2 className="text-lg font-bold text-grey-light">
-                {formatDateId(key)}
-              </h2>
+              <h2 className="text-lg font-bold text-grey-light">{formatDateId(key)}</h2>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 {grupPerjalanan[key].map((trip) => {
                   const agenda = getItinerary(trip)
@@ -104,7 +100,7 @@ export default function TripPage() {
                       <div className="flex items-start justify-between gap-2">
                         <Link
                           to={`/trip/${trip.id}`}
-                          className="min-w-0 truncate font-semibold text-grey-light hover:text-[#6f9abf]"
+                          className="min-w-0 truncate font-semibold text-grey-light hover:text-steel-blue"
                         >
                           {trip.title}
                         </Link>
@@ -112,7 +108,7 @@ export default function TripPage() {
                           type="button"
                           onClick={() => setEditTrip(trip)}
                           title={`Edit ${trip.title}`}
-                          className="shrink-0 rounded-lg p-1 text-grey-light/60 hover:bg-[#83ADD0]/15 hover:text-[#6f9abf]"
+                          className="shrink-0 rounded-lg p-1 text-grey-light/60 hover:bg-arctic-blue/15 hover:text-steel-blue"
                         >
                           <i className="fi fi-rr-pencil text-sm leading-none"></i>
                         </button>

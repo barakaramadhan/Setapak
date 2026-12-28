@@ -18,8 +18,7 @@ const card =
   "flex flex-col gap-6 w-full rounded-2xl border-2 border-grey-label bg-white p-6 max-sm:p-4 scroll-mt-20";
 const rowCls = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2";
 const labelCls = "font-jakarta font-bold text-base text-grey-light";
-const valueCls =
-  "font-jakarta font-semibold text-base text-grey-light break-all";
+const valueCls = "font-jakarta font-semibold text-base text-grey-light break-all";
 const smallBtn = "px-4 py-1 rounded-lg font-semibold text-sm";
 const smallBase = "ring-grey-light ring-1 ring-inset text-grey-light";
 const smallFill = "bg-grey-light rounded-lg text-white font-semibold";
@@ -29,9 +28,8 @@ function Notice({ note }) {
   return (
     <p
       role="status"
-      className={`font-jakarta text-sm ${
-        note.error ? "text-red-500" : "text-arctic-blue"
-      }`}>
+      className={`font-jakarta text-sm ${note.error ? "text-red-500" : "text-arctic-blue"}`}
+    >
       {note.text}
     </p>
   );
@@ -40,10 +38,8 @@ function Notice({ note }) {
 // Perkecil foto jadi 256px (kotak) supaya ringan disimpan di browser.
 function bacaFoto(file) {
   return new Promise((resolve, reject) => {
-    if (!file.type.startsWith("image/"))
-      return reject(new Error("File harus berupa gambar."));
-    if (file.size > 8 * 1024 * 1024)
-      return reject(new Error("Ukuran foto maksimal 8 MB."));
+    if (!file.type.startsWith("image/")) return reject(new Error("File harus berupa gambar."));
+    if (file.size > 8 * 1024 * 1024) return reject(new Error("Ukuran foto maksimal 8 MB."));
     const reader = new FileReader();
     reader.onerror = () => reject(new Error("Gagal membaca foto."));
     reader.onload = () => {
@@ -83,19 +79,9 @@ function topengEmail(email = "") {
 }
 
 function Settings() {
-  const { user, isSupabaseReady, updateProfile, updateEmail, updatePassword } =
-    useAuth();
-  const {
-    theme,
-    homeCity,
-    locationAccess,
-    photo,
-    update,
-    savePhoto,
-    removePhoto,
-    cloud,
-    sync,
-  } = useSettings();
+  const { user, isSupabaseReady, updateProfile, updateEmail, updatePassword } = useAuth();
+  const { theme, homeCity, locationAccess, photo, update, savePhoto, removePhoto, cloud, sync } =
+    useSettings();
 
   const fileRef = useRef(null);
   const [photoNote, setPhotoNote] = useState(null);
@@ -126,14 +112,11 @@ function Settings() {
     let hasil;
     if (editing === "name") hasil = await updateProfile({ name: draft });
     else if (editing === "email") {
-      if (!/^\S+@\S+\.\S+$/.test(draft.trim()))
-        hasil = { error: "Format email tidak valid." };
+      if (!/^\S+@\S+\.\S+$/.test(draft.trim())) hasil = { error: "Format email tidak valid." };
       else hasil = await updateEmail(draft);
     } else {
       hasil =
-        draft.length < 6
-          ? { error: "Password minimal 6 karakter." }
-          : await updatePassword(draft);
+        draft.length < 6 ? { error: "Password minimal 6 karakter." } : await updatePassword(draft);
     }
     setSaving(false);
     if (hasil.error) return setProfileNote({ error: true, text: hasil.error });
@@ -159,9 +142,7 @@ function Settings() {
         hasil.error
           ? { error: true, text: hasil.error }
           : {
-              text: cloud
-                ? "Foto profil disimpan ke akunmu."
-                : "Foto profil diperbarui.",
+              text: cloud ? "Foto profil disimpan ke akunmu." : "Foto profil diperbarui.",
             },
       );
     } catch (err) {
@@ -215,13 +196,7 @@ function Settings() {
       );
       if (!res.ok) throw new Error("Nama kota tidak bisa dicari.");
       const a = (await res.json()).address || {};
-      const kota =
-        a.city ||
-        a.town ||
-        a.municipality ||
-        a.county ||
-        a.state_district ||
-        a.state;
+      const kota = a.city || a.town || a.municipality || a.county || a.state_district || a.state;
       if (!kota) throw new Error("Nama kota tidak ditemukan untuk lokasi ini.");
       const bersih = kota.replace(/^(Kota|Kabupaten)\s+/i, "");
       setCityDraft(bersih);
@@ -249,9 +224,7 @@ function Settings() {
   };
 
   const ke = (id) =>
-    document
-      .getElementById(id)
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   const editor = (jenis, tipe, placeholder, nilaiAwal) =>
     editing === jenis ? (
@@ -276,7 +249,8 @@ function Settings() {
           disabled={saving}
           className={smallBtn}
           baseClassName="bg-grey-light text-white"
-          fillClassName="bg-transparent text-white">
+          fillClassName="bg-transparent text-white"
+        >
           {saving ? "Saving…" : "Save"}
         </FillButton>
         <FillButton
@@ -284,7 +258,8 @@ function Settings() {
           onClick={() => setEditing(null)}
           className={smallBtn}
           baseClassName={smallBase}
-          fillClassName={smallFill}>
+          fillClassName={smallFill}
+        >
           Cancel
         </FillButton>
       </div>
@@ -294,7 +269,8 @@ function Settings() {
         onClick={() => mulaiEdit(jenis, nilaiAwal)}
         className={smallBtn}
         baseClassName={smallBase}
-        fillClassName={smallFill}>
+        fillClassName={smallFill}
+      >
         Edit
       </FillButton>
     );
@@ -311,11 +287,11 @@ function Settings() {
         {cloud && (
           <p
             role="status"
-            className={`mt-1 font-jakarta text-xs ${sync.state === "error" ? "text-red-500" : "text-grey-label"}`}>
+            className={`mt-1 font-jakarta text-xs ${sync.state === "error" ? "text-red-500" : "text-grey-label"}`}
+          >
             {sync.state === "syncing" && "Menyimpan ke akun…"}
             {sync.state === "saved" && "Tersimpan di akunmu."}
-            {sync.state === "error" &&
-              `Gagal sinkron: ${sync.error}. Tersimpan di perangkat ini.`}
+            {sync.state === "error" && `Gagal sinkron: ${sync.error}. Tersimpan di perangkat ini.`}
           </p>
         )}
       </div>
@@ -331,7 +307,8 @@ function Settings() {
               <button
                 type="button"
                 onClick={() => ke(id)}
-                className="max-lg:px-4 max-lg:py-1.5 max-lg:border max-lg:border-grey-label max-lg:rounded-full font-jakarta font-normal text-grey-light max-lg:text-sm text-base hover:underline">
+                className="max-lg:px-4 max-lg:py-1.5 max-lg:border max-lg:border-grey-label max-lg:rounded-full font-jakarta font-normal text-grey-light max-lg:text-sm text-base hover:underline"
+              >
                 {label}
               </button>
             </li>
@@ -339,11 +316,8 @@ function Settings() {
         </ul>
 
         <div className="flex flex-col flex-1 gap-8 min-w-0">
-          {/* Profile */}
           <div id="profile" className={card}>
-            <h2 className="font-jakarta font-bold text-grey-light text-2xl">
-              Profile
-            </h2>
+            <h2 className="font-jakarta font-bold text-grey-light text-2xl">Profile</h2>
 
             <div className="flex flex-wrap items-center gap-3.5">
               {photo ? (
@@ -357,19 +331,14 @@ function Settings() {
                   {(nama || "U").slice(0, 1).toUpperCase()}
                 </div>
               )}
-              <input
-                ref={fileRef}
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={pilihFoto}
-              />
+              <input ref={fileRef} type="file" accept="image/*" hidden onChange={pilihFoto} />
               <FillButton
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 baseClassName="bg-grey-light text-white"
                 fillClassName="bg-transparent text-white"
-                className="px-3 py-2 rounded-lg text-sm">
+                className="px-3 py-2 rounded-lg text-sm"
+              >
                 Change Photo
               </FillButton>
               {photo && (
@@ -379,7 +348,8 @@ function Settings() {
                     removePhoto();
                     setPhotoNote({ text: "Foto profil dihapus." });
                   }}
-                  className="font-jakarta font-semibold text-grey-label text-sm hover:underline">
+                  className="font-jakarta font-semibold text-grey-label text-sm hover:underline"
+                >
                   Remove
                 </button>
               )}
@@ -399,20 +369,17 @@ function Settings() {
               <div className="flex flex-wrap items-center gap-4">
                 {editing !== "email" && (
                   <>
-                    <p className={valueCls}>
-                      {showEmail ? user?.email : topengEmail(user?.email)}
-                    </p>
+                    <p className={valueCls}>{showEmail ? user?.email : topengEmail(user?.email)}</p>
                     <button
                       type="button"
                       onClick={() => setShowEmail((v) => !v)}
-                      className="font-jakarta font-semibold text-arctic-blue text-base">
+                      className="font-jakarta font-semibold text-arctic-blue text-base"
+                    >
                       {showEmail ? "Hide" : "Reveal"}
                     </button>
                   </>
                 )}
-                {isSupabaseReady
-                  ? editor("email", "email", "Email baru", "")
-                  : null}
+                {isSupabaseReady ? editor("email", "email", "Email baru", "") : null}
               </div>
             </div>
 
@@ -428,18 +395,14 @@ function Settings() {
 
             {!isSupabaseReady && (
               <p className="font-jakarta text-grey-label text-sm">
-                Mode demo: email dan password hanya bisa diganti saat Supabase
-                aktif.
+                Mode demo: email dan password hanya bisa diganti saat Supabase aktif.
               </p>
             )}
             <Notice note={profileNote} />
           </div>
 
-          {/* Appearance */}
-          <div id="appearance" className={`${card} !gap-0`}>
-            <h2 className="font-jakarta font-bold text-grey-light text-2xl">
-              Appearance
-            </h2>
+          <div id="appearance" className={`${card} gap-0!`}>
+            <h2 className="font-jakarta font-bold text-grey-light text-2xl">Appearance</h2>
             <div className="mt-6">
               <h3 className={labelCls}>Theme</h3>
               <p className="font-jakarta font-normal text-grey-light text-base">
@@ -449,7 +412,8 @@ function Settings() {
             <div
               className="gap-4 grid grid-cols-3 max-sm:grid-cols-1 mt-3"
               role="radiogroup"
-              aria-label="Theme">
+              aria-label="Theme"
+            >
               {THEMES.map((t) => {
                 const aktif = theme === t.id;
                 return (
@@ -463,7 +427,8 @@ function Settings() {
                       aktif
                         ? "border-arctic-blue ring-2 ring-arctic-blue/40"
                         : "border-grey-label hover:border-grey-light"
-                    }`}>
+                    }`}
+                  >
                     <img
                       src={t.img}
                       alt={`${t.label} mode`}
@@ -472,9 +437,7 @@ function Settings() {
                     />
                     <p className="font-jakarta font-medium text-grey-light text-sm">
                       {t.label}
-                      {aktif && (
-                        <i className="ml-2 text-arctic-blue text-xs fi fi-br-check" />
-                      )}
+                      {aktif && <i className="ml-2 text-arctic-blue text-xs fi fi-br-check" />}
                     </p>
                   </button>
                 );
@@ -482,18 +445,15 @@ function Settings() {
             </div>
           </div>
 
-          {/* Location */}
-          <div id="location" className={`${card} !gap-6`}>
-            <h2 className="font-jakarta font-bold text-grey-light text-2xl">
-              Location
-            </h2>
+          <div id="location" className={`${card} gap-6!`}>
+            <h2 className="font-jakarta font-bold text-grey-light text-2xl">Location</h2>
 
             <div className={rowCls}>
               <div className="min-w-0 max-w-md">
                 <h3 className={labelCls}>Home city</h3>
                 <p className="font-jakarta font-normal text-grey-light text-sm">
-                  Dianggap rumahmu: jadi kota awal “For you” dan titik berangkat
-                  plan AI kalau kamu tidak menyebut asal. Kosongkan untuk reset.
+                  Dianggap rumahmu: jadi kota awal “For you” dan titik berangkat plan AI kalau kamu
+                  tidak menyebut asal. Kosongkan untuk reset.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
@@ -513,7 +473,8 @@ function Settings() {
                   disabled={cityDraft.trim() === homeCity}
                   className={`${smallBtn} disabled:opacity-50`}
                   baseClassName={smallBase}
-                  fillClassName={smallFill}>
+                  fillClassName={smallFill}
+                >
                   Save
                 </FillButton>
               </div>
@@ -523,8 +484,7 @@ function Settings() {
               <div className="min-w-0 max-w-md">
                 <h3 className={labelCls}>Location access</h3>
                 <p className="font-jakarta font-normal text-grey-light text-sm">
-                  Izinkan Setapak membaca lokasi perangkat untuk mengisi Home
-                  city otomatis.
+                  Izinkan Setapak membaca lokasi perangkat untuk mengisi Home city otomatis.
                 </p>
               </div>
               <div className="flex items-center gap-3">
@@ -533,7 +493,8 @@ function Settings() {
                     type="button"
                     onClick={pakaiLokasiSaya}
                     disabled={locBusy}
-                    className="disabled:opacity-50 font-jakarta font-semibold text-arctic-blue text-sm">
+                    className="disabled:opacity-50 font-jakarta font-semibold text-arctic-blue text-sm"
+                  >
                     {locBusy ? "Mencari…" : "Gunakan lokasi saya"}
                   </button>
                 )}

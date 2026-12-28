@@ -12,8 +12,7 @@ function useActiveSection(ids, lineRatio = 0.4) {
 
       const line = window.scrollY + window.innerHeight * lineRatio;
       const atBottom =
-        window.scrollY + window.innerHeight >=
-        document.documentElement.scrollHeight - 2;
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
 
       let current = ids[0];
       let best = -Infinity;

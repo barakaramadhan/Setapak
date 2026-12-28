@@ -1,4 +1,3 @@
-
 import { createClient } from "@supabase/supabase-js";
 
 const url = String(import.meta.env.VITE_SUPABASE_URL || "").trim();

@@ -31,8 +31,7 @@ function FillButton({
     };
   };
 
-  const maxRadius = (x, y, w, h) =>
-    Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+  const maxRadius = (x, y, w, h) => Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
 
   const handleEnter = (e) => {
     if (isMobile() || props.disabled) return; // Hentikan eksekusi jika di mobile / tombol nonaktif
@@ -79,7 +78,7 @@ function FillButton({
       className={twMerge(
         "relative cursor-pointer overflow-hidden rounded-2xl px-8 py-3 font-jakarta font-extrabold",
         baseClassName,
-        className
+        className,
       )}
       {...props}
     >
@@ -95,7 +94,7 @@ function FillButton({
           className={twMerge(
             "pointer-events-none absolute inset-0 z-10 flex items-center justify-center whitespace-nowrap rounded-2xl font-jakarta font-extrabold",
             "max-lg:hidden",
-            fillClassName
+            fillClassName,
           )}
         >
           {children}

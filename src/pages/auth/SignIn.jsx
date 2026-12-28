@@ -46,7 +46,7 @@ export default function SignIn() {
             Let&apos;s get you signed in securely
           </p>
 
-          <form onSubmit={kirim} className="mt-10 flex w-full max-w-[400px] flex-col gap-5">
+          <form onSubmit={kirim} className="mt-10 flex w-full max-w-100 flex-col gap-5">
             <div>
               <p className="mb-2 font-jakarta text-base text-grey-light">Email</p>
               <InputAll

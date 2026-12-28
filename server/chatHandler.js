@@ -1,4 +1,3 @@
-
 import { createHash } from "node:crypto";
 import {
   askAI,
@@ -14,12 +13,7 @@ import {
   DEFAULT_IMAGE_FOOD,
   DEFAULT_IMAGE_OUTDOOR,
 } from "./aiProviders.js";
-import {
-  jawabanDuniaDariPesan,
-  pusatDunia,
-  batasJumlah,
-  WORLD_CITIES,
-} from "./worldKnowledge.js";
+import { pusatDunia, batasJumlah, WORLD_CITIES } from "./worldKnowledge.js";
 import {
   getRecommendationCandidates,
   mapsLinkFor,
@@ -32,12 +26,7 @@ import { fotoTempat, linkMaps } from "./placeMedia.js";
 import { googleAktif, fotoGoogle, balasanDariGoogle } from "./googlePlaces.js";
 import { geoapifyAktif } from "./geoapify.js";
 import { MODULES } from "../src/utils/tripModules.js";
-import {
-  pertanyaanDobel,
-  terpotong,
-  rapikanAkhir,
-  catatanKoreksi,
-} from "./qualityGuard.js";
+import { pertanyaanDobel, terpotong, rapikanAkhir, catatanKoreksi } from "./qualityGuard.js";
 import {
   kumpulkanLapangan,
   perkuatRencana,
@@ -61,8 +50,14 @@ const MINTA_TEMPAT =
 export function kueriGoogle(message = "", fakta = null) {
   let q = String(message || "")
     .replace(/[?!]+/g, " ")
-    .replace(/\b(bro|bang|brother|sis|kak|min|sih|dong|deh|nih|tuh|ya|yah|kan|gak|nggak|tolong|please|pls|plis|kira kira|kira-kira|bisa gak|bisa tidak|boleh tau|boleh tahu)\b/gi, " ")
-    .replace(/\b(kasih(?:\s?tahu|\s?tau)?|carikan|cariin|cari|sebutkan|sebutin|tunjukkan|tunjukin|rekomendasikan|rekomendasiin)\s+(?:aku|saya|gue|gw)?/gi, " ")
+    .replace(
+      /\b(bro|bang|brother|sis|kak|min|sih|dong|deh|nih|tuh|ya|yah|kan|gak|nggak|tolong|please|pls|plis|kira kira|kira-kira|bisa gak|bisa tidak|boleh tau|boleh tahu)\b/gi,
+      " ",
+    )
+    .replace(
+      /\b(kasih(?:\s?tahu|\s?tau)?|carikan|cariin|cari|sebutkan|sebutin|tunjukkan|tunjukin|rekomendasikan|rekomendasiin)\s+(?:aku|saya|gue|gw)?/gi,
+      " ",
+    )
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 150);
@@ -208,17 +203,23 @@ function parsePlanFields(text) {
   const bersih = raw
     .slice(0, 5)
     .map((item) => {
-      const key = String(item?.key || "").trim().slice(0, 24);
-      const label = String(item?.label || "").trim().slice(0, 90);
+      const key = String(item?.key || "")
+        .trim()
+        .slice(0, 24);
+      const label = String(item?.label || "")
+        .trim()
+        .slice(0, 90);
       return {
         key,
         module: bersihkanModul(item?.module, key, label),
         label,
-        type: ["text", "number", "date", "select"].includes(item?.type)
-          ? item.type
-          : "text",
-        reason: String(item?.reason || "").trim().slice(0, 60),
-        placeholder: String(item?.placeholder || "").trim().slice(0, 60),
+        type: ["text", "number", "date", "select"].includes(item?.type) ? item.type : "text",
+        reason: String(item?.reason || "")
+          .trim()
+          .slice(0, 60),
+        placeholder: String(item?.placeholder || "")
+          .trim()
+          .slice(0, 60),
         ...(Array.isArray(item.options) && item.options.length
           ? { options: item.options.slice(0, 6).map((o) => String(o).slice(0, 40)) }
           : {}),
@@ -235,7 +236,10 @@ function bersihkanFakta(raw = {}) {
   if (!raw || typeof raw !== "object") return null;
   const daftar = (nilai, batas = 8) =>
     Array.isArray(nilai)
-      ? nilai.slice(0, batas).map((item) => String(item).slice(0, 40)).filter(Boolean)
+      ? nilai
+          .slice(0, batas)
+          .map((item) => String(item).slice(0, 40))
+          .filter(Boolean)
       : [];
   const teks = (nilai, batas = 80) =>
     typeof nilai === "string" ? nilai.trim().slice(0, batas) : null;
@@ -247,7 +251,7 @@ function bersihkanFakta(raw = {}) {
           Object.entries(raw.daysByDestination)
             .filter(([nama]) => destinations.includes(nama))
             .map(([nama, hari]) => [String(nama).slice(0, 40), Number(hari)])
-            .filter(([, hari]) => Number.isInteger(hari) && hari > 0 && hari <= 30)
+            .filter(([, hari]) => Number.isInteger(hari) && hari > 0 && hari <= 30),
         )
       : {};
 
@@ -296,7 +300,7 @@ function formatFakta(fakta) {
     baris.push(
       fakta.originSource === "home"
         ? `- Berangkat dari: ${fakta.origin} (lokasi rumah user yang tersimpan; user tidak menyebut asal lain). JANGAN tanya kota asal lagi. Hitung moda transport, waktu tempuh, dan biaya perjalanan dari ${fakta.origin}.`
-        : `- Berangkat dari: ${fakta.origin} (disebut user). Hitung transport dan waktu tempuh dari sana.`
+        : `- Berangkat dari: ${fakta.origin} (disebut user). Hitung transport dan waktu tempuh dari sana.`,
     );
   }
   if (fakta.days) baris.push(`- Durasi: ${fakta.days} hari`);
@@ -310,14 +314,17 @@ function formatFakta(fakta) {
     baris.push(`- Budget: ${fakta.budget}${fakta.budgetScope ? ` (${fakta.budgetScope})` : ""}`);
   }
   if (fakta.budgetTicket) {
-    baris.push(`- Cakupan budget: ${fakta.budgetTicket === "tanpa tiket" ? "TANPA tiket pesawat (jangan masukkan tiket pesawat ke total budget; tampilkan perkiraannya terpisah)" : "SUDAH termasuk tiket pesawat (masukkan tiket pergi-pulang ke total budget)"}`);
+    baris.push(
+      `- Cakupan budget: ${fakta.budgetTicket === "tanpa tiket" ? "TANPA tiket pesawat (jangan masukkan tiket pesawat ke total budget; tampilkan perkiraannya terpisah)" : "SUDAH termasuk tiket pesawat (masukkan tiket pergi-pulang ke total budget)"}`,
+    );
   }
   if (fakta.food) baris.push(`- Makanan: ${fakta.food}`);
   if (fakta.purpose) baris.push(`- Karakter perjalanan: ${fakta.purpose}`);
   if (fakta.tema) baris.push(`- Tema/gaya: ${fakta.tema}`);
   if (fakta.companions) baris.push(`- Pendamping: ${fakta.companions}`);
   if (fakta.specialNeeds) baris.push(`- Kebutuhan khusus/kesehatan: ${fakta.specialNeeds}`);
-  if (fakta.knownKeys.length) baris.push(`- Topik yang sudah diketahui: ${fakta.knownKeys.join(", ")}`);
+  if (fakta.knownKeys.length)
+    baris.push(`- Topik yang sudah diketahui: ${fakta.knownKeys.join(", ")}`);
   if (!baris.length) return "";
 
   return (
@@ -349,10 +356,11 @@ function topikSudahAda(key = "", knownKeys = []) {
 function butuhRiset(normalized = "", fakta = null) {
   const teks = String(normalized || "");
   const durasi =
-    Boolean(fakta?.days && fakta.days >= 3) ||
-    /\b([3-9]|10)\s*(hari|days?|minggu)\b/.test(teks);
+    Boolean(fakta?.days && fakta.days >= 3) || /\b([3-9]|10)\s*(hari|days?|minggu)\b/.test(teks);
   const kataRencana =
-    /(rencanain|rencana|itinerary|bantu susun|bikin jadwal|kasih saran|sarankan|bantu atur)/.test(teks);
+    /(rencanain|rencana|itinerary|bantu susun|bikin jadwal|kasih saran|sarankan|bantu atur)/.test(
+      teks,
+    );
   const topikRencana =
     /(budget|anggaran|biaya|makan|kuliner|hotel|akomodasi|transport|tiket|hari)/.test(teks);
   return durasi && (kataRencana || topikRencana);
@@ -362,14 +370,39 @@ function butuhRiset(normalized = "", fakta = null) {
 /* ------------------------------------------------------------------ */
 
 const KOTA_LOKAL = [
-  "bogor", "jogja", "yogyakarta", "bandung", "bali", "jakarta",
-  "depok", "bekasi", "malang", "semarang", "surabaya", "kuta",
+  "bogor",
+  "jogja",
+  "yogyakarta",
+  "bandung",
+  "bali",
+  "jakarta",
+  "depok",
+  "bekasi",
+  "malang",
+  "semarang",
+  "surabaya",
+  "kuta",
 ];
 
 const NEGERI_LUAR = [
-  "amerika", "usa", "palestina", "makkah", "mekah", "mecca", "arab",
-  "jepang", "japan", "singapura", "malaysia", "thailand", "korea",
-  "china", "eropa", "australia", "turki", "mesir",
+  "amerika",
+  "usa",
+  "palestina",
+  "makkah",
+  "mekah",
+  "mecca",
+  "arab",
+  "jepang",
+  "japan",
+  "singapura",
+  "malaysia",
+  "thailand",
+  "korea",
+  "china",
+  "eropa",
+  "australia",
+  "turki",
+  "mesir",
 ];
 
 export function konteksTujuan(history = [], message = "", fakta = null) {
@@ -401,8 +434,10 @@ function tokenTerverifikasi(kota) {
         .forEach((a) => tokens.add(normalizeText(a)));
     });
   }
-  [...getRecommendationCandidates("in", kota), ...getRecommendationCandidates("near", kota)]
-    .forEach((p) => tokens.add(normalizeText(p.name)));
+  [
+    ...getRecommendationCandidates("in", kota),
+    ...getRecommendationCandidates("near", kota),
+  ].forEach((p) => tokens.add(normalizeText(p.name)));
   return tokens;
 }
 
@@ -420,7 +455,7 @@ function verifikasiOpsi(options = [], tujuan = {}) {
 
     if (tokens) {
       const namaDikenal = Object.values(WORLD_CITIES).some((c) =>
-        c.places.some((p) => normalizeText(p.name) === norm)
+        c.places.some((p) => normalizeText(p.name) === norm),
       );
       const kotaDikenal = [...KOTA_LOKAL, ...Object.keys(WORLD_CITIES)].some((k) => norm === k);
       if ((namaDikenal || kotaDikenal) && !tokens.has(norm)) continue;
@@ -444,16 +479,26 @@ function infoSudahDijawab(history = [], fakta = null) {
     .toLowerCase();
   const dariTeks = {
     budget: /budget|anggaran|rp\.?\s*\d|\d+\s*(juta|rb|ribu)|biaya|uang/.test(teks),
-    waktu: new RegExp(`\\d+\\s*(hari|malam|minggu)|${BULAN}|tanggal|kapan|mulai|durasi|akhir tahun|tahun baru|natal|lebaran`).test(teks),
-    tema: /santai|keluarga|petualangan|kuliner|budaya|romantis|bulan madu|honeymoon|berdua|istri|suami|pasangan|tema|menikmati/.test(teks),
-    safety: /kebutuhan khusus|kondisi kesehatan|alergi|hamil|disabilitas|kursi roda|lansia|medis|darurat/.test(teks),
+    waktu: new RegExp(
+      `\\d+\\s*(hari|malam|minggu)|${BULAN}|tanggal|kapan|mulai|durasi|akhir tahun|tahun baru|natal|lebaran`,
+    ).test(teks),
+    tema: /santai|keluarga|petualangan|kuliner|budaya|romantis|bulan madu|honeymoon|berdua|istri|suami|pasangan|tema|menikmati/.test(
+      teks,
+    ),
+    safety:
+      /kebutuhan khusus|kondisi kesehatan|alergi|hamil|disabilitas|kursi roda|lansia|medis|darurat/.test(
+        teks,
+      ),
   };
   if (!fakta) return dariTeks;
 
   const known = new Set(fakta.knownKeys || []);
   return {
     budget: dariTeks.budget || known.has("budget"),
-    waktu: dariTeks.waktu || Boolean(fakta.days || fakta.startDate || fakta.occasion) || known.has("durasi"),
+    waktu:
+      dariTeks.waktu ||
+      Boolean(fakta.days || fakta.startDate || fakta.occasion) ||
+      known.has("durasi"),
     tema: dariTeks.tema || known.has("tema"),
     makanan: known.has("makanan"),
     safety: dariTeks.safety || known.has("safety") || Boolean(fakta.specialNeeds),
@@ -492,7 +537,8 @@ function fieldsTanpaPengulangan(fields = [], history = [], fakta = null) {
   const hasil = [...unik];
   for (const field of fieldLanjutan(history, unik, fakta)) {
     if (hasil.length >= 5) break;
-    if (hasil.some((item) => item.module?.id === field.module?.id || item.key === field.key)) continue;
+    if (hasil.some((item) => item.module?.id === field.module?.id || item.key === field.key))
+      continue;
     hasil.push(field);
   }
   return hasil;
@@ -501,12 +547,10 @@ function fieldsTanpaPengulangan(fields = [], history = [], fakta = null) {
 function fieldLanjutan(history = [], yangAda = [], fakta = null) {
   const tujuan = konteksTujuan(history, "", fakta);
   const sudah = infoSudahDijawab(history, fakta);
-  const dipakai = new Set([
-    ...yangAda.map((f) => f.module?.id),
-    ...(fakta?.knownModules || []),
-  ]);
+  const dipakai = new Set([...yangAda.map((f) => f.module?.id), ...(fakta?.knownModules || [])]);
   const knownKeys = fakta?.knownKeys || [];
-  const romantis = fakta?.tema === "romantis" || /romantis|honeymoon|bulan madu/.test(teksUser(history, ""));
+  const romantis =
+    fakta?.tema === "romantis" || /romantis|honeymoon|bulan madu/.test(teksUser(history, ""));
   const calon = [
     {
       key: "safety",
@@ -585,20 +629,18 @@ function parsePlanJson(text, fakta = null) {
       city: String(raw.city || "").slice(0, 80),
       days: raw.days.slice(0, batasHari).map((hari, index) => ({
         title: String(hari?.title || `Hari ${index + 1}`).slice(0, 60),
-        places: (Array.isArray(hari?.places) ? hari.places : [])
-          .slice(0, 3)
-          .map((tempat) => ({
-            name: String(tempat?.name || "Tempat wisata").slice(0, 80),
-            category: String(tempat?.category || "lainnya").slice(0, 20),
-            cost: Math.max(0, Number(tempat?.cost) || 0),
-            durationHours: Math.max(1, Number(tempat?.durationHours) || 2),
-            address: String(tempat?.address || "").slice(0, 140),
-            ref: tempat?.ref ? String(tempat.ref).slice(0, 8) : null,
-            why: String(tempat?.why || "").slice(0, 100),
-            startTime: /^\d{1,2}:\d{2}$/.test(String(tempat?.startTime || ""))
-              ? String(tempat.startTime)
-              : "",
-          })),
+        places: (Array.isArray(hari?.places) ? hari.places : []).slice(0, 3).map((tempat) => ({
+          name: String(tempat?.name || "Tempat wisata").slice(0, 80),
+          category: String(tempat?.category || "lainnya").slice(0, 20),
+          cost: Math.max(0, Number(tempat?.cost) || 0),
+          durationHours: Math.max(1, Number(tempat?.durationHours) || 2),
+          address: String(tempat?.address || "").slice(0, 140),
+          ref: tempat?.ref ? String(tempat.ref).slice(0, 8) : null,
+          why: String(tempat?.why || "").slice(0, 100),
+          startTime: /^\d{1,2}:\d{2}$/.test(String(tempat?.startTime || ""))
+            ? String(tempat.startTime)
+            : "",
+        })),
       })),
       totalCost: Math.max(0, Number(raw.totalCost) || 0),
       ...(raw.modules && typeof raw.modules === "object" ? { modules: raw.modules } : {}),
@@ -629,9 +671,7 @@ export function rencanaSesuaiPembagian(plan, fakta, lapangan) {
           const rujukan = item.ref ? lapangan.byId.get(String(item.ref).toUpperCase()) : null;
           return (
             rujukan &&
-            [rujukan.kota, rujukan.indukNegara].some(
-              (nama) => normalizeText(nama || "") === tujuan
-            )
+            [rujukan.kota, rujukan.indukNegara].some((nama) => normalizeText(nama || "") === tujuan)
           );
         });
       if (!semuaSesuai) return false;
@@ -648,10 +688,10 @@ export function rencanaSesuaiTujuan(plan, fakta) {
   const city = normalizeText(plan?.city || "");
   return Boolean(
     city &&
-      destinations.every((destination) => {
-        const target = normalizeText(destination).replace(/^gunung\s+/, "");
-        return target && city.includes(target);
-      })
+    destinations.every((destination) => {
+      const target = normalizeText(destination).replace(/^gunung\s+/, "");
+      return target && city.includes(target);
+    }),
   );
 }
 
@@ -674,7 +714,11 @@ function beriLabelPembagian(plan, fakta) {
     .map(([destinasi]) => destinasi)
     .filter((destinasi) => !normalizeText(plan.city).includes(normalizeText(destinasi)));
   if (hilang.length) {
-    plan.city = `${plan.city ? `${plan.city} (` : ""}${hilang.join(" & ")}${plan.city ? ")" : ""}`.slice(0, 80);
+    plan.city =
+      `${plan.city ? `${plan.city} (` : ""}${hilang.join(" & ")}${plan.city ? ")" : ""}`.slice(
+        0,
+        80,
+      );
   }
   return plan;
 }
@@ -688,8 +732,10 @@ function siapDariObrolan(history, message, fakta = null) {
     const adaTujuan = fakta.destinations.length > 0 || fakta.knownKeys.includes("kota");
     const adaWaktu = Boolean(fakta.days || fakta.startDate) || fakta.knownKeys.includes("durasi");
     const adaMinat = Boolean(
-      fakta.budget || fakta.food || fakta.tema ||
-      fakta.knownKeys.some((key) => ["budget", "makanan", "tema"].includes(key))
+      fakta.budget ||
+      fakta.food ||
+      fakta.tema ||
+      fakta.knownKeys.some((key) => ["budget", "makanan", "tema"].includes(key)),
     );
     if (adaTujuan && adaWaktu && adaMinat) return true;
   }
@@ -703,16 +749,14 @@ function siapDariObrolan(history, message, fakta = null) {
   const gabung = userText.join(" ").toLowerCase();
   const adaWaktu =
     /\b\d{1,2}\s*(hari|days?)\b|\b(besok|lusa|weekend)\b|\d{4}-\d{1,2}-\d{1,2}|\b(jan|feb|mar|apr|mei|jun|jul|agu|sep|okt|nov|des)[a-z]*\b/.test(
-      gabung
+      gabung,
     );
   const adaBudgetAtauMinat =
     /\b(rb|ribu|juta|budget|rp|alam|nature|kuliner|food|budaya|culture|pantai|beach|gunung|museum|candi)\b/.test(
-      gabung
+      gabung,
     );
   const adaTujuan =
-    /\b(kota|ke\s+[a-z]|[a-z]+\s+(kota|city)|trip|liburan|wisata|perjalanan)\b/.test(
-      gabung
-    );
+    /\b(kota|ke\s+[a-z]|[a-z]+\s+(kota|city)|trip|liburan|wisata|perjalanan)\b/.test(gabung);
   return adaWaktu && adaBudgetAtauMinat && adaTujuan;
 }
 
@@ -744,7 +788,7 @@ async function cariTitik(query, pusat) {
           "Accept-Language": "id",
         },
         signal: AbortSignal.timeout(4000),
-      }
+      },
     );
     if (!response.ok) throw new Error(`Nominatim ${response.status}`);
     const data = await response.json();
@@ -804,9 +848,9 @@ function namaTempatFallback(reply, kota, diperbolehkan = null) {
         !/\?$/.test(nama) &&
         !NAMA_SAMPAH.test(nama) &&
         !/^(LOKASI|Catatan|Tips|Kesimpulan|Perencanaan|Rencana|Ringkasan|Checklist|Kota|Tanggal|Budget)\b/i.test(
-          nama
+          nama,
         ) &&
-        (!diperbolehkan || diperbolehkan.includes(nama))
+        (!diperbolehkan || diperbolehkan.includes(nama)),
     )
     .slice(0, 4);
   if (dariJawaban.length) return dariJawaban;
@@ -838,9 +882,7 @@ function areaDariPesan(normalized) {
 }
 
 function kandidatTerverifikasi(kotaKey, normalized) {
-  const areaMode = /\b(sekitar|luar kota|near|sekitar kota)\b/.test(normalized)
-    ? "near"
-    : "in";
+  const areaMode = /\b(sekitar|luar kota|near|sekitar kota)\b/.test(normalized) ? "near" : "in";
   const gabung = [
     ...getRecommendationCandidates(areaMode, kotaKey),
     ...getRecommendationCandidates(areaMode === "in" ? "near" : "in", kotaKey),
@@ -851,7 +893,7 @@ function kandidatTerverifikasi(kotaKey, normalized) {
   let hasil = unik;
   if (area) {
     const sesuai = unik.filter((item) =>
-      `${item.name} ${item.address}`.toLowerCase().includes(area)
+      `${item.name} ${item.address}`.toLowerCase().includes(area),
     );
     if (sesuai.length) hasil = [...sesuai, ...unik.filter((item) => !sesuai.includes(item))];
   }
@@ -865,7 +907,7 @@ function kandidatTerverifikasi(kotaKey, normalized) {
     const cocok = hasil.filter((item) =>
       minat === "alam"
         ? ["nature", "adventure", "beach"].includes(item.category)
-        : item.category === minat
+        : item.category === minat,
     );
     if (cocok.length >= 2) hasil = [...cocok, ...hasil.filter((item) => !cocok.includes(item))];
   }
@@ -881,7 +923,7 @@ function balasanKotaTerverifikasi(kotaKey, normalized) {
   const baris = atas
     .map(
       (item) =>
-        `- **${item.name}** - ${item.address}. Rating **${Number(item.rating).toFixed(1)}/5**.`
+        `- **${item.name}** - ${item.address}. Rating **${Number(item.rating).toFixed(1)}/5**.`,
     )
     .join("\n");
 
@@ -910,12 +952,16 @@ Akhiri satu kalimat: harga & ketersediaan bisa berubah, cek lagi di Google Maps/
 
 const JENIS_DIMINTA = [
   {
-    minta: /\b(hotel|penginapan|villa|hostel|losmen|homestay|guest ?house|resort|menginap|nginap)\b/i,
-    cocok: /(penginapan|hotel|hostel|villa|resort|\binn\b|lodg|guest|homestay|apartment|apartemen|suite|motel)/i,
+    minta:
+      /\b(hotel|penginapan|villa|hostel|losmen|homestay|guest ?house|resort|menginap|nginap)\b/i,
+    cocok:
+      /(penginapan|hotel|hostel|villa|resort|\binn\b|lodg|guest|homestay|apartment|apartemen|suite|motel)/i,
   },
   {
-    minta: /\b(restoran|restaurant|resto|rumah makan|warung|kedai|cafe|kafe|kuliner|makan|makanan)\b/i,
-    cocok: /(kuliner|restoran|restaurant|resto|cafe|kafe|warung|rumah makan|kedai|food|coffee|kopi|bakery)/i,
+    minta:
+      /\b(restoran|restaurant|resto|rumah makan|warung|kedai|cafe|kafe|kuliner|makan|makanan)\b/i,
+    cocok:
+      /(kuliner|restoran|restaurant|resto|cafe|kafe|warung|rumah makan|kedai|food|coffee|kopi|bakery)/i,
   },
   { minta: /\b(masjid|mosque|musholla|mushola)\b/i, cocok: /(ibadah|masjid|mosque|mushola)/i },
 ];
@@ -924,7 +970,9 @@ export function lapanganRelevan(normalized, lapangan) {
   if (!places.length) return false;
   const aturan = JENIS_DIMINTA.find((a) => a.minta.test(normalized));
   if (!aturan) return true;
-  return places.some((p) => aturan.cocok.test(`${p.jenis || ""} ${p.name || ""} ${p.masakan || ""}`));
+  return places.some((p) =>
+    aturan.cocok.test(`${p.jenis || ""} ${p.name || ""} ${p.masakan || ""}`),
+  );
 }
 
 const GROUND_ATURAN_GOOGLE = `
@@ -942,9 +990,7 @@ function konteksTerverifikasi({ label, daftar = [], area = null, fakta = null, b
       return `${index + 1}. ${item.name} | ${areaTeks}${item.category ? ` | ${item.category}` : ""}`;
     })
     .join("\n");
-  const catatanArea = area
-    ? `\nArea yang diminta user: ${area}. Utamakan tempat di area ini.`
-    : "";
+  const catatanArea = area ? `\nArea yang diminta user: ${area}. Utamakan tempat di area ini.` : "";
   const catatanFakta = fakta
     ? `\nFAKTA LOKASI: ${fakta.nama} berada di ${fakta.lokasi}${fakta.jarak ? `, ${fakta.jarak}` : ""}. Jangan sebut ${fakta.nama} berada di ${label}.`
     : "";
@@ -958,9 +1004,7 @@ function konteksTerverifikasi({ label, daftar = [], area = null, fakta = null, b
 }
 
 export function namaTempatTidakAdaDiPeta(reply, lapangan, fakta = null) {
-  const daftar = String(reply || "").matchAll(
-    /^\s*(?:[-*+]|\d+[.)])\s+\*\*([^*]{2,100})\*\*/gm
-  );
+  const daftar = String(reply || "").matchAll(/^\s*(?:[-*+]|\d+[.)])\s+\*\*([^*]{2,100})\*\*/gm);
   const tersedia = lapangan?.places || [];
   const tujuan = [
     ...(lapangan?.dests || []).flatMap((dest) => [dest.name, dest.display]),
@@ -1052,16 +1096,14 @@ function bacaJsonAI(text) {
 
   try {
     return JSON.parse(s);
-  } catch {
-  }
+  } catch {}
 
   const akhir = s.lastIndexOf("}");
   if (akhir > 0) {
     s = s.slice(0, akhir + 1);
     try {
       return JSON.parse(s);
-    } catch {
-    }
+    } catch {}
   }
 
   const diperbaiki = perbaikiJson(s);
@@ -1082,18 +1124,31 @@ function parseRecommendations(text, minRating = 0) {
           const image = String(item?.image || "");
           return {
             id: `${key}-${index}`,
-            name: String(item?.name || "Tempat wisata").trim().slice(0, 80),
+            name: String(item?.name || "Tempat wisata")
+              .trim()
+              .slice(0, 80),
             rating: Number(item?.rating) || 0,
-            fact: String(item?.fact || "").replace(/\s+/g, " ").trim().slice(0, 140),
-            address: String(item?.address || "").trim().slice(0, 140),
+            fact: String(item?.fact || "")
+              .replace(/\s+/g, " ")
+              .trim()
+              .slice(0, 140),
+            address: String(item?.address || "")
+              .trim()
+              .slice(0, 140),
             image: gambarValid(image) ? image.slice(0, 500) : cadangan,
             mapsUrl: mapsLinkFor(
               String(item?.name || "Tempat wisata").trim(),
-              String(item?.address || "").trim()
+              String(item?.address || "").trim(),
             ),
           };
         })
-        .filter((item) => item.rating > 0 && item.rating >= minRating && !NAMA_SAMPAH.test(item.name) && item.name !== "Tempat wisata")
+        .filter(
+          (item) =>
+            item.rating > 0 &&
+            item.rating >= minRating &&
+            !NAMA_SAMPAH.test(item.name) &&
+            item.name !== "Tempat wisata",
+        )
         .sort((a, b) => b.rating - a.rating)
         .slice(0, 4);
     }
@@ -1112,15 +1167,13 @@ function buangNamaLama(groups, namaLama, daftarLokal) {
   const hasil = {};
 
   for (const key of GROUP_KEYS) {
-    const items = (groups[key] || []).filter(
-      (item) => !dilarang.has(item.name.toLowerCase())
-    );
+    const items = (groups[key] || []).filter((item) => !dilarang.has(item.name.toLowerCase()));
     const kategori = key === FOOD_KEY ? "food" : "lainnya";
     const cadangan = daftarLokal.filter(
       (item) =>
         (kategori === "food" ? item.category === "food" : item.category !== "food") &&
         !dilarang.has(item.name.toLowerCase()) &&
-        !items.some((sudah) => sudah.name === item.name)
+        !items.some((sudah) => sudah.name === item.name),
     );
 
     for (const item of cadangan) {
@@ -1161,7 +1214,7 @@ async function logToSupabase(env, row) {
 
 const PROMPT_BANDING = `Kamu analis perjalanan SETAPAK. Bandingkan dua tujuan wisata secara jujur dengan harga terkini dalam Rupiah.
 Balas HANYA JSON: {"options":[{"city":"","total":0,"has":["","",""],"notHave":["",""]},{"city":"","total":0,"has":["","",""],"notHave":["",""]}],"pick":"","reason":""}
-Aturan: options[0] = Destinasi A, options[1] = Destinasi B. total = perkiraan biaya SELURUH rombongan untuk seluruh durasi, angka bulat Rupiah tanpa titik. Jika kota asal disebut, total sudah termasuk transport pulang-pergi; jika tidak, tanpa transport antarkota. Setiap poin has/notHave maksimal 6 kata, bahasa Indonesia. pick = salah satu nama kota. reason = satu kalimat. Jika salah satu input bukan tempat wisata nyata, balas {"error":"alasan singkat"}.`;
+Aturan: options[0] = Destinasi A, options[1] = Destinasi B. total = perkiraan biaya SELURUH rombongan untuk seluruh durasi, angka bulat Rupiah tanpa titik. Jika kota asal disebut, total sudah termasuk transport pulang-pergi; jika tidak, tanpa transport antarkota. Setiap poin has/notHave maksimal 6 kata, bahasa Indonesia. pick = salah satu nama kota. reason = satu kalimat. Kota atau daerah nyata selalu boleh dibandingkan. Jika data web tidak memuat harga, pakai kisaran harga yang wajar untuk daerah itu; jangan balas error karena data kurang. Balas {"error":"alasan singkat"} HANYA jika input bukan nama tempat.`;
 
 // AI kadang menulis "Rp 3.800.000" atau "3,8 juta", bukan angka polos.
 function bacaRupiah(v) {
@@ -1177,22 +1230,32 @@ export function parseBanding(teks) {
     const s = String(teks || "");
     const data = JSON.parse(s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1));
     if (data.error) return { error: String(data.error).slice(0, 160) };
-    const daftar = (v) => (Array.isArray(v) ? v.slice(0, 4).map((x) => String(x).slice(0, 80)) : []);
+    const daftar = (v) =>
+      Array.isArray(v) ? v.slice(0, 4).map((x) => String(x).slice(0, 80)) : [];
     const options = (data.options || []).slice(0, 2).map((o) => ({
-      city: String(o?.city || "").trim().slice(0, 60),
+      city: String(o?.city || "")
+        .trim()
+        .slice(0, 60),
       total: bacaRupiah(o?.total),
       has: daftar(o?.has),
       notHave: daftar(o?.notHave),
     }));
     if (options.length !== 2 || options.some((o) => !o.city || o.total <= 0)) return null;
-    return { options, pick: String(data.pick || "").slice(0, 60), reason: String(data.reason || "").slice(0, 240) };
+    return {
+      options,
+      pick: String(data.pick || "").slice(0, 60),
+      reason: String(data.reason || "").slice(0, 240),
+    };
   } catch {
     return null;
   }
 }
 
 async function bandingkanKota(input, env) {
-  const bersih = (v) => String(v || "").trim().slice(0, 60);
+  const bersih = (v) =>
+    String(v || "")
+      .trim()
+      .slice(0, 60);
   const a = bersih(input?.a);
   const b = bersih(input?.b);
   if (!a || !b) return { error: "Isi dua tujuan dulu." };
@@ -1204,15 +1267,31 @@ async function bandingkanKota(input, env) {
   let result = null;
   let hasil = null;
   for (let coba = 0; coba < 2 && !hasil; coba += 1) {
-    result = await askAI({ message, history: [], env, systemPrompt: PROMPT_BANDING, maxTokens: 3000, json: true, webSearch: "riset", wajibWeb: true });
+    result = await askAI({
+      message,
+      history: [],
+      env,
+      systemPrompt: PROMPT_BANDING,
+      maxTokens: 3000,
+      json: true,
+      webSearch: "riset",
+      wajibWeb: true,
+    });
     if (!result) break;
     hasil = parseBanding(result.reply);
-    if (!hasil) console.warn(`[setapak] compare: jawaban ${result.source} tidak terbaca:`, result.reply.slice(0, 500));
+    if (!hasil)
+      console.warn(
+        `[setapak] compare: jawaban ${result.source} tidak terbaca:`,
+        result.reply.slice(0, 500),
+      );
   }
   if (!hasil) {
     const sebab = result
       ? `jawaban ${result.source} tidak terbaca`
-      : alasanGagalTerakhir() || (providerAktif(env).length ? "data web tidak didapat atau AI sedang sibuk" : "API key AI belum diisi di .env");
+      : alasanGagalTerakhir() ||
+        (providerAktif(env).length
+          ? "data web tidak didapat atau AI sedang sibuk"
+          : "API key AI belum diisi di .env");
     return { error: `AI belum bisa membandingkan. Coba tekan Compare lagi. [Detail: ${sebab}]` };
   }
   if (hasil.error) return hasil;
@@ -1224,6 +1303,7 @@ async function bandingkanKota(input, env) {
 }
 
 import { cekKuota, HANYA_TRAVEL } from "./kuota.js";
+import { diLuarTopik, PESAN_LUAR_TOPIK } from "./topik.js";
 
 export async function handleChatRequest(req, res, env = process.env) {
   if (req.method !== "POST") {
@@ -1235,22 +1315,27 @@ export async function handleChatRequest(req, res, env = process.env) {
     const body = await readJson(req);
     const modeValid = ["recommend", "search", "plan", "planFields", "createPlan", "compare"];
     const mode = modeValid.includes(body.mode) ? body.mode : "chat";
-    const message = String(body.message || "").trim().slice(0, 2000);
+    const message = String(body.message || "")
+      .trim()
+      .slice(0, 2000);
     const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
     const showMap = body.showMap === true; // toggle peta gratis di mode Searching
     const areaMode = body.areaMode === "in" ? "in" : "near";
-    const city = String(body.city || "").trim().slice(0, 60);
+    const city = String(body.city || "")
+      .trim()
+      .slice(0, 60);
     const refresh = body.refresh === true; // tombol reload: cari hasil yang berbeda
     const excludeNames = Array.isArray(body.excludeNames)
       ? body.excludeNames
-          .map((nama) => String(nama || "").trim().slice(0, 80))
+          .map((nama) =>
+            String(nama || "")
+              .trim()
+              .slice(0, 80),
+          )
           .filter(Boolean)
           .slice(0, 24)
       : [];
-    const minRating = Math.min(
-      5,
-      Math.max(0, Number(body.minRating) || 0)
-    );
+    const minRating = Math.min(5, Math.max(0, Number(body.minRating) || 0));
 
     if (!message) {
       send(res, 400, { error: "Pesan tidak boleh kosong" });
@@ -1270,6 +1355,12 @@ export async function handleChatRequest(req, res, env = process.env) {
       return;
     }
 
+    // Ditolak sebelum memanggil AI, jadi tidak memakan kuota.
+    if (["chat", "search", "plan"].includes(mode) && diLuarTopik(message)) {
+      send(res, 200, { reply: PESAN_LUAR_TOPIK, source: "sistem" });
+      return;
+    }
+
     const kuota = await cekKuota(req, env, { mode, message, revisi: body.revisi === true });
     if (kuota.blokir) {
       send(res, 200, kuota.blokir);
@@ -1277,7 +1368,6 @@ export async function handleChatRequest(req, res, env = process.env) {
     }
     res.once?.("close", () => kuota.selesai?.());
 
-    const cityKey = searchCityKey(city);
     const fakta = bersihkanFakta(body.facts);
     const profil = formatFakta(fakta);
 
@@ -1309,7 +1399,7 @@ export async function handleChatRequest(req, res, env = process.env) {
             .slice(0, 20)
             .map(
               (item) =>
-                `- ${item.name} | rating ${item.rating} | ${item.address} | kategori ${item.category}`
+                `- ${item.name} | rating ${item.rating} | ${item.address} | kategori ${item.category}`,
             )
             .join("\n");
 
@@ -1329,12 +1419,12 @@ export async function handleChatRequest(req, res, env = process.env) {
             pakaiPesan: false,
             ringan: true,
             batasMs: 7000,
-            env: (googleOn || geoOn) ? env : null,
+            env: googleOn || geoOn ? env : null,
           });
           kandidatLive = (lap?.places || []).filter(
             (item) =>
               !namaLama.includes(item.name) &&
-              (item.sumber !== "google" || !item.rating || item.rating >= minRating)
+              (item.sumber !== "google" || !item.rating || item.rating >= minRating),
           );
         }
         const aturanLive = kandidatLive.length
@@ -1342,9 +1432,11 @@ export async function handleChatRequest(req, res, env = process.env) {
               .slice(0, 24)
               .map(
                 (item) =>
-                  `- ${item.name} | ${item.alamat || `${item.jarak.toFixed(1)} km dari pusat`}${item.rating ? ` | rating ${item.rating.toFixed(1)}` : ""} | kategori ${item.jenis === "kuliner" ? "food" : "outdoor"}`
+                  `- ${item.name} | ${item.alamat || `${item.jarak.toFixed(1)} km dari pusat`}${item.rating ? ` | rating ${item.rating.toFixed(1)}` : ""} | kategori ${item.jenis === "kuliner" ? "food" : "outdoor"}`,
               )
-              .join("\n")}\nTempat kategori food masuk "Coffe And Snacks", sisanya "Outdoor parks & Trials". Jangan mengulang tempat yang sama di dua kategori.`
+              .join(
+                "\n",
+              )}\nTempat kategori food masuk "Coffe And Snacks", sisanya "Outdoor parks & Trials". Jangan mengulang tempat yang sama di dua kategori.`
           : "";
 
         const aiMessage = `Beri rekomendasi tempat ${
@@ -1361,9 +1453,7 @@ export async function handleChatRequest(req, res, env = process.env) {
         let groups = result ? parseRecommendations(result.reply, minRating) : null;
 
         if (groups) {
-          const lokal = new Map(
-            (daftarLokal || []).map((item) => [item.name, item])
-          );
+          const lokal = new Map((daftarLokal || []).map((item) => [item.name, item]));
           for (const key of GROUP_KEYS) {
             const pool = key === FOOD_KEY ? GAMBAR_MAKANAN : GAMBAR_ALAM;
             groups[key] = groups[key].map((item, index) => {
@@ -1377,9 +1467,7 @@ export async function handleChatRequest(req, res, env = process.env) {
                   mapsUrl: asli.mapsUrl,
                 };
               }
-              const live = kandidatLive.length
-                ? cocokkanNama(item.name, kandidatLive)
-                : null;
+              const live = kandidatLive.length ? cocokkanNama(item.name, kandidatLive) : null;
               if (live) {
                 const google = live.sumber === "google";
                 return {
@@ -1447,7 +1535,7 @@ export async function handleChatRequest(req, res, env = process.env) {
                   infoUrl: foto?.link || null,
                   mapsUrl: item.mapsUrl || linkMaps(item.name, city),
                 };
-              })
+              }),
             );
           }
         }
@@ -1459,7 +1547,6 @@ export async function handleChatRequest(req, res, env = process.env) {
         payload = groups
           ? { groups, source: result.source }
           : { groups: {}, source: "error", error: "AI belum memberi rekomendasi" };
-
       }
     } else if (mode === "compare") {
       payload = await bandingkanKota(body.compare, env);
@@ -1476,7 +1563,7 @@ export async function handleChatRequest(req, res, env = process.env) {
         (field) => ({
           ...field,
           options: verifikasiOpsi(field.options, tujuan),
-        })
+        }),
       );
       payload = {
         fields,
@@ -1518,17 +1605,34 @@ export async function handleChatRequest(req, res, env = process.env) {
         const days = [...p.days];
         while (days.length < target) {
           const i = days.length;
-          const used = new Set(days.flatMap(d => (d.places||[]).map(pl=>String(pl?.name||"").toLowerCase())));
+          const used = new Set(
+            days.flatMap((d) => (d.places || []).map((pl) => String(pl?.name || "").toLowerCase())),
+          );
           const base = days[i % Math.max(1, days.length)] || { places: [] };
-          const pool = (base.places || []).filter(pl => !used.has(String(pl?.name||"").toLowerCase()));
-          const picks = (pool.length ? pool : [{ name: "Waktu bebas / eksplorasi sekitar", why: "Nikmati suasana kota dengan santai", startTime: "10:00" }]).slice(0,2);
+          const pool = (base.places || []).filter(
+            (pl) => !used.has(String(pl?.name || "").toLowerCase()),
+          );
+          const picks = (
+            pool.length
+              ? pool
+              : [
+                  {
+                    name: "Waktu bebas / eksplorasi sekitar",
+                    why: "Nikmati suasana kota dengan santai",
+                    startTime: "10:00",
+                  },
+                ]
+          ).slice(0, 2);
           days.push({
             title: `Hari ${i + 1}`,
             places: picks.map((pl, j) => ({
               ...pl,
-              name: String(pl?.name || "Waktu bebas / eksplorasi sekitar").slice(0,80),
-              why: String(pl?.why || (j===0 ? "Waktu fleksibel untuk menikmati suasana" : "Eksplorasi santai")).slice(0,100),
-              startTime: pl?.startTime || (j===0 ? "10:00" : "14:00"),
+              name: String(pl?.name || "Waktu bebas / eksplorasi sekitar").slice(0, 80),
+              why: String(
+                pl?.why ||
+                  (j === 0 ? "Waktu fleksibel untuk menikmati suasana" : "Eksplorasi santai"),
+              ).slice(0, 100),
+              startTime: pl?.startTime || (j === 0 ? "10:00" : "14:00"),
             })),
           });
         }
@@ -1537,7 +1641,10 @@ export async function handleChatRequest(req, res, env = process.env) {
       let plan = normPlanDays(parsePlanJson(result?.reply, fakta));
       let sumberPlan = result?.source;
       let alasanPlanGagal = null;
-      if ((!plan || (fakta?.days && plan.days.length !== Math.min(14, fakta.days))) && sisaMs() > 14000) {
+      if (
+        (!plan || (fakta?.days && plan.days.length !== Math.min(14, fakta.days))) &&
+        sisaMs() > 14000
+      ) {
         const ulang = await askAISequential({
           message: `${message}${lapangan?.blok || ""}${blokKebutuhan(message)}\n\nKOREKSI WAJIB: balasan sebelumnya tidak valid/lengkap atau jumlah hari tidak sesuai. Buat tepat ${Math.min(14, fakta?.days || 3)} hari. Balas HANYA JSON valid dan LENGKAP. Boleh kosongkan "modules" dan singkatkan "why" supaya JSON pasti selesai.`,
           history: [],
@@ -1548,7 +1655,10 @@ export async function handleChatRequest(req, res, env = process.env) {
           valid: planValid,
         });
         const parsedUlang = normPlanDays(parsePlanJson(ulang?.reply, fakta));
-        if (parsedUlang) { plan = parsedUlang; sumberPlan = ulang?.source; }
+        if (parsedUlang) {
+          plan = parsedUlang;
+          sumberPlan = ulang?.source;
+        }
       }
       if (plan && !rencanaSesuaiPembagian(plan, fakta, lapangan) && sisaMs() > 14000) {
         const ulang = await askAISequential({
@@ -1594,8 +1704,7 @@ export async function handleChatRequest(req, res, env = process.env) {
       };
     } else if (mode === "search" || mode === "plan") {
       const normalized = normalizeText(message);
-      const pertanyaanLokasiFilm =
-        mode === "search" && perluCekLokasiFilm(message);
+      const pertanyaanLokasiFilm = mode === "search" && perluCekLokasiFilm(message);
       let faktaFilm = null;
       if (pertanyaanLokasiFilm) {
         try {
@@ -1606,9 +1715,7 @@ export async function handleChatRequest(req, res, env = process.env) {
       }
       const butuhRisetDetail = mode === "search" && butuhRiset(normalized, fakta);
       const tanyaDaftarTempat =
-        mode === "search" &&
-        !pertanyaanLokasiFilm &&
-        PERTANYAAN_DAFTAR_TEMPAT.test(normalized);
+        mode === "search" && !pertanyaanLokasiFilm && PERTANYAAN_DAFTAR_TEMPAT.test(normalized);
       const kotaKey = mode === "search" ? resolveCity(normalized) : null;
       const terverifikasi = kotaKey
         ? kandidatTerverifikasi(kotaKey, normalized)
@@ -1647,22 +1754,23 @@ export async function handleChatRequest(req, res, env = process.env) {
       const konteks = gerbangLapangan
         ? ""
         : jawabanLokal
-        ? konteksTerverifikasi({
-            label: cityLabels[kotaKey] || kotaKey,
-            daftar: kandidat,
-            area: terverifikasi.area ? AREA_KOTA[terverifikasi.area] : null,
-            batas: batasJumlah(normalized, 5),
-          })
-        : jawabanDunia
           ? konteksTerverifikasi({
-              label: jawabanDunia.label,
-              daftar: jawabanDunia.places,
-              fakta: jawabanDunia.fakta,
-              batas: jawabanDunia.places.length,
+              label: cityLabels[kotaKey] || kotaKey,
+              daftar: kandidat,
+              area: terverifikasi.area ? AREA_KOTA[terverifikasi.area] : null,
+              batas: batasJumlah(normalized, 5),
             })
-          : "";
+          : jawabanDunia
+            ? konteksTerverifikasi({
+                label: jawabanDunia.label,
+                daftar: jawabanDunia.places,
+                fakta: jawabanDunia.fakta,
+                batas: jawabanDunia.places.length,
+              })
+            : "";
 
-      const mintaKartu = showMap || ((tanyaTempatGoogle || (geoOn && butuhLapanganSpesifik)) && mode === "search");
+      const mintaKartu =
+        showMap || ((tanyaTempatGoogle || (geoOn && butuhLapanganSpesifik)) && mode === "search");
       const tambahanPeta = mintaKartu
         ? "\n\nUser ingin melihat kartu tempat. Jika kamu menyebut nama tempat, WAJIB akhiri jawaban dengan satu baris: LOKASI: Nama 1 | Nama 2 | Nama 3 (maksimal 4 nama, dipisah ' | '). Nama itu harus berasal dari data terverifikasi di atas."
         : "";
@@ -1673,7 +1781,13 @@ export async function handleChatRequest(req, res, env = process.env) {
           message,
           fakta,
           teksKota: teksUser(history, message),
-          env: (pakaiGoogleLapangan || butuhLapanganSpesifik || butuhRisetDetail || TOPIK_PERJALANAN.test(message)) ? env : null,
+          env:
+            pakaiGoogleLapangan ||
+            butuhLapanganSpesifik ||
+            butuhRisetDetail ||
+            TOPIK_PERJALANAN.test(message)
+              ? env
+              : null,
           kueri: kueriTempat,
         });
       } else if (mode === "plan" && fakta?.destinations?.length) {
@@ -1714,9 +1828,7 @@ export async function handleChatRequest(req, res, env = process.env) {
         webSearch: mode === "search",
       };
       const jawabanRekreasi =
-        mode === "search" && !googleOn
-          ? jawabanTempatRekreasi(message, lapangan, fakta)
-          : null;
+        mode === "search" && !googleOn ? jawabanTempatRekreasi(message, lapangan, fakta) : null;
 
       const googleTanpaData =
         tanyaTempatGoogle &&
@@ -1737,14 +1849,24 @@ export async function handleChatRequest(req, res, env = process.env) {
             systemPrompt: WEB_TEMPAT_PROMPT + HANYA_TRAVEL,
             maxTokens: 1200,
             allowContinue: true,
-            providerOrder: ["groq", "gemini", "100milionseek", "cerebras", "mistral", "openrouter", "ollama"],
+            providerOrder: [
+              "groq",
+              "gemini",
+              "100milionseek",
+              "cerebras",
+              "mistral",
+              "openrouter",
+              "ollama",
+            ],
             webSearch: true,
             wajibWeb: true,
           });
           const teks = String(hasil?.reply || "")
             .replace(/^LOKASI:.*$/gim, "")
             .trim();
-          console.log(`[setapak] jawab web: ${hasil ? hasil.source : "tidak ada provider"} (${teks.length} huruf)`);
+          console.log(
+            `[setapak] jawab web: ${hasil ? hasil.source : "tidak ada provider"} (${teks.length} huruf)`,
+          );
           if (teks.length < 40) return null;
           const cari = kueriTempat || kueriGoogle(message, fakta) || message;
           return {
@@ -1763,25 +1885,31 @@ export async function handleChatRequest(req, res, env = process.env) {
         result = await jawabWeb();
         dariWeb = Boolean(result);
       }
-      if (!result && tanyaTempatUmum && lapanganKosong && !jawabanRekreasi && !jawabanLokal && !jawabanDunia) {
+      if (
+        !result &&
+        tanyaTempatUmum &&
+        lapanganKosong &&
+        !jawabanRekreasi &&
+        !jawabanLokal &&
+        !jawabanDunia
+      ) {
         result = {
           reply:
             "Aku belum berhasil mencari di internet untuk pertanyaan ini (pencarian web sedang gagal atau belum diaktifkan), jadi aku tidak mau menebak nama tempat. Coba kirim ulang sebentar lagi. Untuk pemilik aplikasi: isi GEMINI_API_KEY atau GROQ_API_KEY di .env, lalu restart server.",
           source: "web-gagal",
         };
       }
-      if (result) {
-      } else if (googleTanpaData) {
+      if (!result && googleTanpaData) {
         result = {
           reply: lapangan
             ? balasanDariGoogle([], { kueri: kueriTempat })
             : "Aku belum bisa mengambil data dari Google Maps saat ini, jadi aku tidak mau menebak nama tempat. Coba kirim ulang pertanyaannya sebentar lagi ya.",
           source: "google-maps",
         };
-      } else if (jawabanRekreasi) {
+      } else if (!result && jawabanRekreasi) {
         result = { reply: jawabanRekreasi, source: "openstreetmap" };
       } else {
-        result = await askAI({ message: pesanAI, ...opsiAI });
+        result ||= await askAI({ message: pesanAI, ...opsiAI });
       }
 
       if (result?.reply && !dariWeb) {
@@ -1793,22 +1921,20 @@ export async function handleChatRequest(req, res, env = process.env) {
             ...opsiAI,
             allowContinue: false,
           });
-          if (
-            ulang?.reply &&
-            !pertanyaanDobel(ulang.reply, fakta, history).length
-          ) {
+          if (ulang?.reply && !pertanyaanDobel(ulang.reply, fakta, history).length) {
             result = ulang;
           }
         }
         result = { ...result, reply: rapikanAkhir(result.reply) };
       }
-      if ((tanyaDaftarTempat || tanyaTempatGoogle) && result?.reply && !googleTanpaData && !dariWeb) {
+      if (
+        (tanyaDaftarTempat || tanyaTempatGoogle) &&
+        result?.reply &&
+        !googleTanpaData &&
+        !dariWeb
+      ) {
         const dariGoogle = lapangan?.sumber === "google";
-        const namaTidakTerverifikasi = namaTempatTidakAdaDiPeta(
-          result.reply,
-          lapangan,
-          fakta
-        );
+        const namaTidakTerverifikasi = namaTempatTidakAdaDiPeta(result.reply, lapangan, fakta);
         if (namaTidakTerverifikasi.length) {
           const ulang = await askAI({
             message: dariGoogle
@@ -1817,27 +1943,28 @@ export async function handleChatRequest(req, res, env = process.env) {
             ...opsiAI,
             allowContinue: false,
           });
-          if (
-            ulang?.reply &&
-            namaTempatTidakAdaDiPeta(ulang.reply, lapangan, fakta).length === 0
-          ) {
+          if (ulang?.reply && namaTempatTidakAdaDiPeta(ulang.reply, lapangan, fakta).length === 0) {
             result = ulang;
           } else if (dariGoogle) {
             result = {
               reply: balasanDariGoogle(lapangan.places, { kueri: kueriTempat }),
               source: "google-maps",
             };
-          } else if (await jawabWeb().then((w) => (w ? ((result = w), true) : false))) {
           } else {
-            const tujuan =
-              lapangan?.dests?.[0]?.display ||
-              fakta?.destinations?.[0] ||
-              "tujuan yang ditanyakan";
-            result = {
-              ...result,
-              reply: `Aku belum bisa memverifikasi nama tempat yang disebut dari OpenStreetMap untuk ${tujuan}. Data peta yang tersedia belum cukup untuk memastikan rekomendasinya, jadi aku tidak akan mengulang nama yang belum terverifikasi.`,
-              source: "openstreetmap",
-            };
+            const web = await jawabWeb();
+            if (web) {
+              result = web;
+            } else {
+              const tujuan =
+                lapangan?.dests?.[0]?.display ||
+                fakta?.destinations?.[0] ||
+                "tujuan yang ditanyakan";
+              result = {
+                ...result,
+                reply: `Aku belum bisa memverifikasi nama tempat yang disebut dari OpenStreetMap untuk ${tujuan}. Data peta yang tersedia belum cukup untuk memastikan rekomendasinya, jadi aku tidak akan mengulang nama yang belum terverifikasi.`,
+                source: "openstreetmap",
+              };
+            }
           }
         }
       }
@@ -1848,8 +1975,8 @@ export async function handleChatRequest(req, res, env = process.env) {
             ? balasanDariGoogle(lapangan.places, { kueri: kueriTempat })
             : null
           : jawabanLokal
-          ? balasanKotaTerverifikasi(kotaKey, normalized)
-          : jawabanDunia?.reply) ||
+            ? balasanKotaTerverifikasi(kotaKey, normalized)
+            : jawabanDunia?.reply) ||
         fallbackReply();
       if (pertanyaanLokasiFilm) {
         if (!faktaFilm) {
@@ -1859,7 +1986,7 @@ export async function handleChatRequest(req, res, env = process.env) {
           const tautanSumber = faktaFilm.url;
           reply = reply
             .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (tautan, label, url) =>
-              url === tautanSumber ? tautan : label
+              url === tautanSumber ? tautan : label,
             )
             .replace(/https?:\/\/\S+/g, (url) => (url === tautanSumber ? url : ""));
           reply += `\n\nSumber: [${faktaFilm.title}](${tautanSumber})`;
@@ -1881,8 +2008,11 @@ export async function handleChatRequest(req, res, env = process.env) {
       if (barisPilihan) {
         reply = reply.replace(/^PILIHAN:\s*.+$/im, "").trim();
         detail.options = verifikasiOpsi(
-          barisPilihan[1].split("|").map((item) => item.trim()).filter(Boolean),
-          konteksTujuan(history, message, fakta)
+          barisPilihan[1]
+            .split("|")
+            .map((item) => item.trim())
+            .filter(Boolean),
+          konteksTujuan(history, message, fakta),
         );
       }
 
@@ -1898,15 +2028,13 @@ export async function handleChatRequest(req, res, env = process.env) {
         const namaKurasi = gerbangLapangan
           ? []
           : jawabanLokal
-          ? kandidat.map((item) => item.name)
-          : jawabanDunia?.places.map((item) => item.name) || [];
+            ? kandidat.map((item) => item.name)
+            : jawabanDunia?.places.map((item) => item.name) || [];
         const diperbolehkan = [...namaKurasi, ...livePlaces.map((item) => item.name)];
 
         if (diperbolehkan.length) {
           const kotaPeta = jawabanLokal ? kotaKey : jawabanDunia?.kotaKey;
-          const labelPeta = jawabanLokal
-            ? cityLabels[kotaKey] || ""
-            : jawabanDunia?.label || "";
+          const labelPeta = jawabanLokal ? cityLabels[kotaKey] || "" : jawabanDunia?.label || "";
           const pusat = PUSAT_KOTA[kotaPeta] || null;
 
           const barisLokasi = reply.match(/^LOKASI:\s*(.+)$/im);
@@ -1925,9 +2053,7 @@ export async function handleChatRequest(req, res, env = process.env) {
           if (!nama.length && kartuGoogle) nama = livePlaces.slice(0, 4).map((p) => p.name);
           if (!nama.length) nama = namaTempatFallback(reply, kotaPeta, diperbolehkan);
           nama = nama
-            .map((n) =>
-              diperbolehkan.includes(n) ? n : cocokkanNama(n, livePlaces)?.name || null
-            )
+            .map((n) => (diperbolehkan.includes(n) ? n : cocokkanNama(n, livePlaces)?.name || null))
             .filter(Boolean);
           if (!nama.length && namaKurasi.length) nama = namaKurasi.slice(0, 4);
 
@@ -1944,7 +2070,7 @@ export async function handleChatRequest(req, res, env = process.env) {
                     if (foto) kartu.image = foto;
                   }
                   return kartu;
-                })
+                }),
             );
           }
         }
@@ -1953,15 +2079,20 @@ export async function handleChatRequest(req, res, env = process.env) {
 
       payload = { reply, ...detail };
     } else {
-      const result = await askAI({ message, history, env, maxTokens: 400, systemPrompt: "Kamu asisten perjalanan SETAPAK." + HANYA_TRAVEL });
+      const result = await askAI({
+        message,
+        history,
+        env,
+        maxTokens: 400,
+        systemPrompt: "Kamu asisten perjalanan SETAPAK." + HANYA_TRAVEL,
+      });
       payload = result || { reply: fallbackReply(), source: "template" };
     }
 
     logToSupabase(env, {
       ...payload,
       reply:
-        payload.reply ||
-        JSON.stringify(payload.groups || payload.fields || payload.plan || ""),
+        payload.reply || JSON.stringify(payload.groups || payload.fields || payload.plan || ""),
       prompt: message,
       ipHash,
     });

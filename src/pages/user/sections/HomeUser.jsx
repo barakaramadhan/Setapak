@@ -44,10 +44,7 @@ function HomeUser() {
   }, [prefillDariChat, location.pathname, navigate]);
 
   const pakaiPrefill = useCallback(() => setPrefillLokal(null), []);
-  const bukaFormTanggal = useCallback(
-    (date) => setPrefillLokal({ date: toDateKey(date) }),
-    []
-  );
+  const bukaFormTanggal = useCallback((date) => setPrefillLokal({ date: toDateKey(date) }), []);
 
   const simpanEdit = async (data) => {
     if (!editTrip) return { error: "Perjalanan tidak ditemukan." };
@@ -116,21 +113,23 @@ function HomeUser() {
 
       <div className="flex items-stretch gap-6 px-5 pt-8 pb-10 sm:px-10 sm:pt-12 max-md:flex-col">
         <div className="flex min-w-0 flex-1 flex-col gap-5 max-md:w-full">
-          <div className="relative min-h-[250px] overflow-hidden rounded-3xl bg-[#29241F] shadow-lg max-md:w-full">
-            <img loading="lazy" decoding="async"
+          <div className="relative min-h-62.5 overflow-hidden rounded-3xl bg-[#29241F] shadow-lg max-md:w-full">
+            <img
+              loading="lazy"
+              decoding="async"
               src={ImageHeaderUser}
               alt=""
               className="absolute inset-0 h-full w-full object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/30 to-transparent"></div>
+            <div className="absolute inset-0 bg-linear-to-r from-black/70 via-black/30 to-transparent"></div>
 
             <div className="relative z-10 flex h-full flex-col items-start px-6 py-8">
               <h2 className="font-clash text-2xl font-bold text-white sm:text-4xl">
                 Your Next Journey Awaits!
               </h2>
               <p className="mt-1 max-w-md text-base font-normal font-jakarta text-white">
-                Discover amazing destinations and let AI help you create the
-                perfect travel itinerary.
+                Discover amazing destinations and let AI help you create the perfect travel
+                itinerary.
               </p>
               <FillButton
                 onClick={() => navigate("/chats")}
@@ -155,18 +154,18 @@ function HomeUser() {
                 <button
                   type="button"
                   key={item.id}
-                  onClick={() =>
-                    navigate("/chats", { state: { prompt: item.prompt } })
-                  }
+                  onClick={() => navigate("/chats", { state: { prompt: item.prompt } })}
                   title={`Tanya AI: ${item.prompt}`}
-                  className="relative h-[320px] w-full cursor-pointer max-sm:h-[280px] max-sm:w-52 max-sm:shrink-0 overflow-hidden rounded-2xl bg-[#29241F] text-left shadow-lg"
+                  className="relative h-80 w-full cursor-pointer max-sm:h-70 max-sm:w-52 max-sm:shrink-0 overflow-hidden rounded-2xl bg-[#29241F] text-left shadow-lg"
                 >
-                  <img loading="lazy" decoding="async"
+                  <img
+                    loading="lazy"
+                    decoding="async"
                     src={item.image}
                     alt={item.title}
                     className="absolute inset-0 h-full w-full object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent"></div>
+                  <div className="absolute inset-0 bg-linear-to-t from-black/70 via-black/10 to-transparent"></div>
 
                   <div className="absolute bottom-0 left-0 z-10 px-4 pb-5">
                     <h3 className="font-clash text-2xl font-bold text-white sm:text-4xl tracking-normal">
@@ -182,7 +181,7 @@ function HomeUser() {
           </div>
         </div>
 
-        <div className="w-[325px] shrink-0 max-md:w-full">
+        <div className="w-81.25 shrink-0 max-md:w-full">
           <CalendarCard
             tripsByDate={tripsByDate}
             selectedDate={selectedDate}

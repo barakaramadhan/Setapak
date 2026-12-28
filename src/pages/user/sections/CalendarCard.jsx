@@ -1,10 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import {
-  formatDateId,
-  formatRangeId,
-  toDateKey,
-} from "../../../utils/tripDate";
+import { formatDateId, formatRangeId, toDateKey } from "../../../utils/tripDate";
 import { getItinerary } from "../../../utils/tripModules";
 
 const dayNames = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -107,10 +103,7 @@ export default function CalendarCard({
 
       <div className="grid grid-cols-7 text-center">
         {dayNames.map((name) => (
-          <p
-            key={name}
-            className="py-2 text-sm font-jakarta font-semibold text-grey-light/50"
-          >
+          <p key={name} className="py-2 text-sm font-jakarta font-semibold text-grey-light/50">
             {name}
           </p>
         ))}
@@ -126,11 +119,7 @@ export default function CalendarCard({
           const isSelected = key === selectedKey;
           const kolom = (firstDay + date.getDate() - 1) % 7;
           const posisi =
-            kolom <= 1
-              ? "left-0"
-              : kolom >= 5
-                ? "right-0"
-                : "left-1/2 -translate-x-1/2";
+            kolom <= 1 ? "left-0" : kolom >= 5 ? "right-0" : "left-1/2 -translate-x-1/2";
 
           return (
             <div
@@ -155,21 +144,15 @@ export default function CalendarCard({
                   isSelected
                     ? "bg-[#F4A289] text-white"
                     : "text-grey-light/80 hover:bg-grey-label/30"
-                } ${
-                  isToday && !isSelected
-                    ? "ring-1 ring-inset ring-[#83ADD0]"
-                    : ""
-                } ${
-                  isToday && isSelected
-                    ? "ring-2 ring-offset-1 ring-[#6f9abf]"
-                    : ""
+                } ${isToday && !isSelected ? "ring-1 ring-inset ring-arctic-blue" : ""} ${
+                  isToday && isSelected ? "ring-2 ring-offset-1 ring-steel-blue" : ""
                 }`}
               >
                 {date.getDate()}
                 {items.length > 0 && (
                   <span
                     className={`absolute bottom-0.5 left-1/2 h-1 w-3 -translate-x-1/2 rounded-full ${
-                      isSelected ? "bg-white" : "bg-[#83ADD0]"
+                      isSelected ? "bg-white" : "bg-arctic-blue"
                     }`}
                   />
                 )}
@@ -177,10 +160,7 @@ export default function CalendarCard({
 
               {hovered === key && items.length > 0 && (
                 <>
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-full left-0 right-0 h-2"
-                  />
+                  <span aria-hidden="true" className="absolute bottom-full left-0 right-0 h-2" />
                   <div
                     onMouseEnter={() => buka(key)}
                     onMouseLeave={tutup}
@@ -200,15 +180,12 @@ export default function CalendarCard({
                             tabIndex={0}
                             onClick={() => navigate(`/trip/${trip.id}`)}
                             onKeyDown={(event) => {
-                              if (
-                                event.key === "Enter" ||
-                                event.key === " "
-                              ) {
+                              if (event.key === "Enter" || event.key === " ") {
                                 event.preventDefault();
                                 navigate(`/trip/${trip.id}`);
                               }
                             }}
-                            className="cursor-pointer rounded-xl border border-grey-label/40 p-2 transition-colors hover:border-[#83ADD0] hover:bg-grey-label/10"
+                            className="cursor-pointer rounded-xl border border-grey-label/40 p-2 transition-colors hover:border-arctic-blue hover:bg-grey-label/10"
                           >
                             <div className="flex items-start justify-between gap-2">
                               <div className="min-w-0">
@@ -230,7 +207,7 @@ export default function CalendarCard({
                                     setHovered(null);
                                     onEditTrip(trip);
                                   }}
-                                  className="shrink-0 rounded-lg p-1 text-grey-light/60 hover:bg-[#83ADD0]/15 hover:text-[#6f9abf]"
+                                  className="shrink-0 rounded-lg p-1 text-grey-light/60 hover:bg-arctic-blue/15 hover:text-steel-blue"
                                 >
                                   <i className="fi fi-rr-pencil text-sm leading-none"></i>
                                 </button>
@@ -255,7 +232,7 @@ export default function CalendarCard({
                           setHovered(null);
                           onAddForDate(date);
                         }}
-                        className="mt-2 w-full border-t border-grey-label/30 pt-2 text-left text-xs font-semibold text-[#6f9abf] hover:underline"
+                        className="mt-2 w-full border-t border-grey-label/30 pt-2 text-left text-xs font-semibold text-steel-blue hover:underline"
                       >
                         + Tambah perjalanan di tanggal ini
                       </button>
@@ -269,9 +246,9 @@ export default function CalendarCard({
       </div>
 
       <p className="mt-3 flex items-center gap-2 text-[11px] text-grey-light/50">
-        <span className="h-1 w-3 rounded-full bg-[#83ADD0]"></span>
+        <span className="h-1 w-3 rounded-full bg-arctic-blue"></span>
         Ada perjalanan
-        <span className="ml-2 h-2 w-2 rounded-full ring-1 ring-[#83ADD0]"></span>
+        <span className="ml-2 h-2 w-2 rounded-full ring-1 ring-arctic-blue"></span>
         Hari ini
       </p>
     </div>

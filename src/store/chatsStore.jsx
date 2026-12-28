@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { LOCAL_DEMO_ID } from "./authContext";
@@ -42,8 +41,7 @@ function readLocal(userId) {
 function writeLocal(userId, chats) {
   try {
     localStorage.setItem(localKey(userId), JSON.stringify(chats));
-  } catch {
-  }
+  } catch {}
 }
 
 function fromRow(row) {
@@ -111,9 +109,7 @@ export default function ChatsProvider({ children }) {
         writeLocal(user.id, daftar);
       }
       const sorted = terapkan(daftar);
-      setActiveId((prev) =>
-        sorted.some((chat) => chat.id === prev) ? prev : sorted[0].id
-      );
+      setActiveId((prev) => (sorted.some((chat) => chat.id === prev) ? prev : sorted[0].id));
       return;
     }
 
@@ -145,9 +141,7 @@ export default function ChatsProvider({ children }) {
       }
 
       const sorted = terapkan(daftar);
-      setActiveId((prev) =>
-        sorted.some((chat) => chat.id === prev) ? prev : sorted[0].id
-      );
+      setActiveId((prev) => (sorted.some((chat) => chat.id === prev) ? prev : sorted[0].id));
     } finally {
       setLoading(false);
     }
@@ -168,12 +162,14 @@ export default function ChatsProvider({ children }) {
       if (!user) return chat;
       if (pakaiCloud) {
         const sebelumnya = saveQueue.current.get(chat.id) || Promise.resolve();
-        const tugas = sebelumnya.catch(() => {}).then(async () => {
-          const { error: err } = await supabase
-            .from(TABLE)
-            .upsert(toRow(chat, user.id), { onConflict: "id" });
-          if (err) setError(err.message);
-        });
+        const tugas = sebelumnya
+          .catch(() => {})
+          .then(async () => {
+            const { error: err } = await supabase
+              .from(TABLE)
+              .upsert(toRow(chat, user.id), { onConflict: "id" });
+            if (err) setError(err.message);
+          });
         saveQueue.current.set(chat.id, tugas);
         await tugas;
       } else {
@@ -181,7 +177,7 @@ export default function ChatsProvider({ children }) {
       }
       return chat;
     },
-    [pakaiCloud, user]
+    [pakaiCloud, user],
   );
 
   const updateChat = useCallback(
@@ -196,12 +192,12 @@ export default function ChatsProvider({ children }) {
       terapkan([...chatsRef.current.filter((chat) => chat.id !== id), baru]);
       return simpanChat(baru);
     },
-    [simpanChat, terapkan]
+    [simpanChat, terapkan],
   );
 
   const newChat = useCallback(async () => {
     const kosong = chatsRef.current.find(
-      (chat) => !chat.messages.length && chat.title === "Chat baru"
+      (chat) => !chat.messages.length && chat.title === "Chat baru",
     );
     if (kosong) {
       setActiveId(kosong.id);
@@ -231,11 +227,13 @@ export default function ChatsProvider({ children }) {
 
   const renameChat = useCallback(
     (id, title) => {
-      const bersih = String(title || "").trim().slice(0, 120);
+      const bersih = String(title || "")
+        .trim()
+        .slice(0, 120);
       if (!bersih) return Promise.resolve(null);
       return updateChat(id, { title: bersih });
     },
-    [updateChat]
+    [updateChat],
   );
 
   const togglePin = useCallback(
@@ -244,12 +242,12 @@ export default function ChatsProvider({ children }) {
       if (!chat) return Promise.resolve(null);
       return updateChat(id, { pinned: !chat.pinned });
     },
-    [updateChat]
+    [updateChat],
   );
 
   const setChatTrip = useCallback(
     (id, tripId) => updateChat(id, { tripId: tripId || null }),
-    [updateChat]
+    [updateChat],
   );
 
   const appendMessage = useCallback(
@@ -258,7 +256,7 @@ export default function ChatsProvider({ children }) {
       if (!chat) return Promise.resolve(null);
       return updateChat(id, { messages: [...chat.messages, message] });
     },
-    [updateChat]
+    [updateChat],
   );
 
   const deleteChat = useCallback(
@@ -280,7 +278,7 @@ export default function ChatsProvider({ children }) {
       if (user && !pakaiCloud) writeLocal(user.id, sisa);
       setActiveId((prev) => (prev === id ? sisa[0].id : prev));
     },
-    [pakaiCloud, terapkan, user]
+    [pakaiCloud, terapkan, user],
   );
 
   const activeChat = chats.find((chat) => chat.id === activeId) || null;
@@ -301,7 +299,5 @@ export default function ChatsProvider({ children }) {
     deleteChat,
   };
 
-  return (
-    <ChatsContext.Provider value={value}>{children}</ChatsContext.Provider>
-  );
+  return <ChatsContext.Provider value={value}>{children}</ChatsContext.Provider>;
 }

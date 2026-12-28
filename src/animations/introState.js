@@ -6,8 +6,7 @@ export const introSelesai = new Promise((resolve) => {
 export const tandaiIntroSelesai = () => selesai();
 
 export const gerakDikurangi = () =>
-  typeof window !== "undefined" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // Pecah teks jadi kata-kata bertopeng (untuk reveal naik). Mengembalikan { words, restore }.
 export function pecahKata(el) {
@@ -21,7 +20,8 @@ export function pecahKata(el) {
           if (!part) return;
           if (/^\s+$/.test(part)) return frag.appendChild(document.createTextNode(part));
           const mask = document.createElement("span");
-          mask.style.cssText = "display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em";
+          mask.style.cssText =
+            "display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.12em;margin-bottom:-.12em";
           const inner = document.createElement("span");
           inner.style.display = "inline-block";
           inner.textContent = part;

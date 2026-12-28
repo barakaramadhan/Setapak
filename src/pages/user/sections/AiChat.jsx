@@ -7,8 +7,10 @@ import {
   askPlanFields,
   askCreatePlan,
   saveLastPlan,
-  extractTripFacts, getAsalDefault } from "../../../api/chat";
-import { planTrip, resolveCity, cityLabels, normalizeText } from "../../../api/plannerEngine";
+  extractTripFacts,
+  getAsalDefault,
+} from "../../../api/chat";
+import { resolveCity, cityLabels } from "../../../api/plannerEngine";
 import MapPane from "../../../components/ui/MapPane";
 import { mapMarkersFromPlan, ringkasPlan } from "../../../utils/planSummary";
 import { useAuth, displayName } from "../../../store/useAuth";
@@ -57,7 +59,7 @@ function tempatPetaTerbaru(messages) {
   for (let i = messages.length - 1; i >= 0; i -= 1) {
     if (!Array.isArray(messages[i].mapPlaces)) continue;
     return messages[i].mapPlaces.filter(
-      (item) => Number.isFinite(item.lat) && Number.isFinite(item.lon)
+      (item) => Number.isFinite(item.lat) && Number.isFinite(item.lon),
     );
   }
   return [];
@@ -93,7 +95,7 @@ function teksInline(text) {
             href={tautan[2]}
             target="_blank"
             rel="noreferrer"
-            className="font-semibold text-[#6f9abf] underline"
+            className="font-semibold text-steel-blue underline"
           >
             {tautan[1]}
           </a>
@@ -143,18 +145,24 @@ function AiText({ text }) {
             return (
               <blockquote
                 key={index}
-                className="my-1 border-l-2 border-[#83ADD0] pl-2 text-grey-light/80"
+                className="my-1 border-l-2 border-arctic-blue pl-2 text-grey-light/80"
               >
                 {teksInline(baris.replace(/^\s*>\s?/, ""))}
               </blockquote>
             );
 
           if (/^\s*\|.*\|\s*$/.test(baris)) {
-            const sel = baris.trim().slice(1, -1).split("|").map((s) => s.trim());
-            if (sel.every((s) => /^:?-{2,}:?$/.test(s)))
-              return <div key={index} className="h-0" />;
+            const sel = baris
+              .trim()
+              .slice(1, -1)
+              .split("|")
+              .map((s) => s.trim());
+            if (sel.every((s) => /^:?-{2,}:?$/.test(s))) return <div key={index} className="h-0" />;
             return (
-              <div key={index} className="flex flex-wrap gap-x-4 border-b border-grey-label/30 py-0.5 text-xs">
+              <div
+                key={index}
+                className="flex flex-wrap gap-x-4 border-b border-grey-label/30 py-0.5 text-xs"
+              >
                 {sel.map((sel2, i) => (
                   <span key={i} className="min-w-[70px] flex-1">
                     {teksInline(sel2)}
@@ -212,9 +220,7 @@ function TempatCards({ places }) {
                 {Number.isFinite(item.rating) ? (
                   <p className="mt-0.5 text-xs text-grey-light/80">
                     <span className="font-semibold">★ {item.rating.toFixed(1)}</span>
-                    {item.ulasan > 0
-                      ? ` (${item.ulasan.toLocaleString("id-ID")} ulasan)`
-                      : ""}
+                    {item.ulasan > 0 ? ` (${item.ulasan.toLocaleString("id-ID")} ulasan)` : ""}
                     {typeof item.bukaSekarang === "boolean" ? (
                       <span
                         className={`ml-2 font-semibold ${item.bukaSekarang ? "text-emerald-600" : "text-red-500"}`}
@@ -231,7 +237,7 @@ function TempatCards({ places }) {
                 ) : null}
               </>
             ) : null}
-            <span className="mt-0.5 block text-[11px] font-medium text-[#6f9abf] group-hover:underline">
+            <span className="mt-0.5 block text-[11px] font-medium text-steel-blue group-hover:underline">
               <i className="fi fi-rr-marker mr-1 text-[10px] leading-none"></i>
               {item.sumber === "google" ? "Buka di Google Maps" : "Lihat tempat"}
             </span>
@@ -274,9 +280,9 @@ function WizardForm({ field, index, total, modules = [], onSubmit, ringkas = fal
   };
 
   return (
-    <div className="mt-3 rounded-2xl border border-[#83ADD0]/40 bg-white p-3 shadow-sm">
+    <div className="mt-3 rounded-2xl border border-arctic-blue/40 bg-white p-3 shadow-sm">
       <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-[#6f9abf]">
+        <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wide text-steel-blue">
           <i className="fi fi-rr-list-check text-[11px] leading-none"></i>
           {ringkas
             ? "Jawab pertanyaan AI"
@@ -297,7 +303,8 @@ function WizardForm({ field, index, total, modules = [], onSubmit, ringkas = fal
               key={`${m?.id || m?.name || "modul"}-${i}`}
               className="rounded-full bg-grey-label/20 px-2 py-0.5 text-[9px] font-semibold text-grey-light/70"
             >
-              {m?.no ? `${m.no}. ` : ""}{m?.name || "Modul"}
+              {m?.no ? `${m.no}. ` : ""}
+              {m?.name || "Modul"}
             </span>
           ))}
         </div>
@@ -305,7 +312,7 @@ function WizardForm({ field, index, total, modules = [], onSubmit, ringkas = fal
       {!ringkas ? (
         <div className="mb-2 h-1 overflow-hidden rounded-full bg-grey-label/25">
           <div
-            className="h-full rounded-full bg-[#83ADD0] transition-all"
+            className="h-full rounded-full bg-arctic-blue transition-all"
             style={{ width: `${Math.round(((index + 1) / total) * 100)}%` }}
           />
         </div>
@@ -315,7 +322,7 @@ function WizardForm({ field, index, total, modules = [], onSubmit, ringkas = fal
       ) : null}
       {!ringkas && field?.reason ? (
         <p className="mb-2 text-[11px] text-grey-light/60">
-          <span className="font-medium text-[#6f9abf]">Kenapa ditanya:</span> {field.reason}
+          <span className="font-medium text-steel-blue">Kenapa ditanya:</span> {field.reason}
         </p>
       ) : null}
       {opsi.length ? (
@@ -326,7 +333,7 @@ function WizardForm({ field, index, total, modules = [], onSubmit, ringkas = fal
               type="button"
               disabled={terkirim}
               onClick={() => kirim(item)}
-              className="rounded-xl border border-[#83ADD0] bg-[#83ADD0]/5 px-3 py-2 text-xs font-semibold text-[#6f9abf] transition-colors hover:bg-[#83ADD0]/15 disabled:opacity-50"
+              className="rounded-xl border border-arctic-blue bg-arctic-blue/5 px-3 py-2 text-xs font-semibold text-steel-blue transition-colors hover:bg-arctic-blue/15 disabled:opacity-50"
             >
               {item}
             </button>
@@ -347,13 +354,13 @@ function WizardForm({ field, index, total, modules = [], onSubmit, ringkas = fal
           disabled={terkirim}
           onChange={(e) => setValue(e.target.value)}
           placeholder="Atau ketik jawabanmu..."
-          className="min-w-0 flex-1 !px-2 !py-1.5 text-sm text-grey-light placeholder:text-grey-light/60"
+          className="min-w-0 flex-1 px-2! py-1.5! text-sm text-grey-light placeholder:text-grey-light/60"
         />
         <button
           type="submit"
           disabled={terkirim || !value.trim()}
           aria-label="Kirim jawaban"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#83ADD0] text-white disabled:opacity-40"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-arctic-blue text-white disabled:opacity-40"
         >
           <i className="fi fi-rr-arrow-small-up text-lg leading-none pt-0.5"></i>
         </button>
@@ -363,22 +370,30 @@ function WizardForm({ field, index, total, modules = [], onSubmit, ringkas = fal
 }
 
 function AiChatInner() {
-  const [mode, setMode] = useState("search"); // "search" = cari info, "plan" = susun rencana
+  const location = useLocation();
+  // "search" = cari info, "plan" = susun rencana
+  const [mode, setMode] = useState(location.state?.mode === "plan" ? "plan" : "search");
   const [showMap, setShowMap] = useState(false);
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(location.state?.prompt || "");
   const [isLoading, setIsLoading] = useState(false);
   const [readyForPlan, setReadyForPlan] = useState(false);
   // wiz: pertanyaan satu per satu -> ringkasan -> Create Planning
   const [wiz, setWiz] = useState(null); // { fields, idx, values, stage: "ask" | "summary" }
   const bottomRef = useRef(null);
   const loadingRef = useRef(false);
-  const prefillRef = useRef(false);
-  const location = useLocation();
   const navigate = useNavigate();
   const { user } = useAuth();
   const { trips, addTrip, updateTrip } = useTrips();
-  const { chats, activeChat, activeId, togglePin, setChatTrip, appendMessage, renameChat, deleteChat } =
-    useChats();
+  const {
+    chats,
+    activeChat,
+    activeId,
+    togglePin,
+    setChatTrip,
+    appendMessage,
+    renameChat,
+    deleteChat,
+  } = useChats();
   const [ctxIds, setCtxIds] = useState([]); // chat lain yang dipakai sebagai konteks plan
   const [slashQuery, setSlashQuery] = useState(null); // teks setelah "/" saat memilih chat
 
@@ -420,7 +435,7 @@ function AiChatInner() {
   const kirimAi = useCallback(
     (extra) =>
       appendMessage(activeId, { id: crypto.randomUUID(), role: "ai", source: "sistem", ...extra }),
-    [activeId, appendMessage]
+    [activeId, appendMessage],
   );
 
   const tanyaField = useCallback(
@@ -429,7 +444,7 @@ function AiChatInner() {
         text: field.label,
         wizardKey: field.key,
       }),
-    [kirimAi]
+    [kirimAi],
   );
 
   // ---------- jawaban wizard ----------
@@ -455,7 +470,7 @@ function AiChatInner() {
         });
       }
     },
-    [wiz, activeId, appendMessage, tanyaField, kirimAi]
+    [wiz, activeId, appendMessage, tanyaField, kirimAi],
   );
 
   const sendMessage = useCallback(
@@ -490,29 +505,78 @@ function AiChatInner() {
       }
 
       try {
-        const linkedTrip = activeChat?.tripId ? trips.find((t) => t.id === activeChat.tripId) : null;
-        const intentUpdate = /\b(tambah|tambahkan|tambahin|masukkan|masukin|ubah|ganti|hapus|pindah|update|edit|masuk ke itinerary|jadwalin|jadwalkan|mau ke|mau pergi|juga mau|kunjungi|singgah|sertakan)\b/i.test(clean)
-          && /\b(hari|day|itinerary|rencana|plan|jadwal|pagi|siang|sore|malam|jam|kraton|candi|museum|pantai|tempat|wisata|makan|hotel|transport|budget)\b/i.test(clean + " " + (linkedTrip?.city || ""));
+        const linkedTrip = activeChat?.tripId
+          ? trips.find((t) => t.id === activeChat.tripId)
+          : null;
+        const intentUpdate =
+          /\b(tambah|tambahkan|tambahin|masukkan|masukin|ubah|ganti|hapus|pindah|update|edit|masuk ke itinerary|jadwalin|jadwalkan|mau ke|mau pergi|juga mau|kunjungi|singgah|sertakan)\b/i.test(
+            clean,
+          ) &&
+          /\b(hari|day|itinerary|rencana|plan|jadwal|pagi|siang|sore|malam|jam|kraton|candi|museum|pantai|tempat|wisata|makan|hotel|transport|budget)\b/i.test(
+            clean + " " + (linkedTrip?.city || ""),
+          );
         if (linkedTrip && mode === "plan" && !wiz && intentUpdate) {
           const currentPlan = normalizePlan(linkedTrip.plan || {}, linkedTrip);
-          const daysCount = Math.max(1, (currentPlan.itinerary?.days||[]).length || extractTripFacts(history).days || 1);
+          const daysCount = Math.max(
+            1,
+            (currentPlan.itinerary?.days || []).length || extractTripFacts(history).days || 1,
+          );
           const ringkasanUpdate = [
             `UPDATE rencana trip yang sudah ada.`,
             `Tujuan: ${linkedTrip.city || linkedTrip.title || ""}. Durasi: ${daysCount} hari.`,
             `Tanggal: ${linkedTrip.date || ""} sampai ${linkedTrip.endDate || linkedTrip.date || ""}.`,
             `Permintaan perubahan user: ${clean}`,
-            `PLAN SAAT INI (JSON): ${JSON.stringify({ city: linkedTrip.city, days: (currentPlan.itinerary?.days||[]).map((d,i)=>({title:d.title||`Hari ${i+1}`, places:String(d.activities||"").split(",").map(s=>s.trim()).filter(Boolean).map(name=>({name}))})), totalCost: currentPlan.budget?.planned || 0, modules: { transportation: currentPlan.transportation, accommodation: currentPlan.accommodation, food: currentPlan.food, budget: currentPlan.budget, safety: currentPlan.safety } }).slice(0, 3500)}`,
+            `PLAN SAAT INI (JSON): ${JSON.stringify({
+              city: linkedTrip.city,
+              days: (currentPlan.itinerary?.days || []).map((d, i) => ({
+                title: d.title || `Hari ${i + 1}`,
+                places: String(d.activities || "")
+                  .split(",")
+                  .map((s) => s.trim())
+                  .filter(Boolean)
+                  .map((name) => ({ name })),
+              })),
+              totalCost: currentPlan.budget?.planned || 0,
+              modules: {
+                transportation: currentPlan.transportation,
+                accommodation: currentPlan.accommodation,
+                food: currentPlan.food,
+                budget: currentPlan.budget,
+                safety: currentPlan.safety,
+              },
+            }).slice(0, 3500)}`,
             `Instruksi: kembalikan JSON plan LENGKAP dengan jumlah hari yang sama, terapkan perubahan yang diminta, pertahankan item relevan, jangan hapus data penting lain tanpa alasan.`,
           ].join("\n");
-          const hasilUpdate = await askCreatePlan(ringkasanUpdate, { ...extractTripFacts([...history, { role: "user", text: clean }]), days: daysCount }, { revisi: true });
+          const hasilUpdate = await askCreatePlan(
+            ringkasanUpdate,
+            { ...extractTripFacts([...history, { role: "user", text: clean }]), days: daysCount },
+            { revisi: true },
+          );
           if (hasilUpdate?.plan) {
             let planBaru = normalizePlan(hasilUpdate.plan, linkedTrip);
-            planBaru = normalizePlan({
-              ...currentPlan, ...planBaru,
-              dates: { ...currentPlan.dates, ...planBaru.dates, startDate: linkedTrip.date, endDate: linkedTrip.endDate || linkedTrip.date },
-              budget: { ...currentPlan.budget, ...planBaru.budget, planned: currentPlan.budget?.planned || planBaru.budget?.planned || 0 },
-            }, linkedTrip);
-            const up = await updateTrip(linkedTrip.id, { plan: planBaru, city: planBaru.destination?.city || linkedTrip.city, endDate: linkedTrip.endDate || linkedTrip.date });
+            planBaru = normalizePlan(
+              {
+                ...currentPlan,
+                ...planBaru,
+                dates: {
+                  ...currentPlan.dates,
+                  ...planBaru.dates,
+                  startDate: linkedTrip.date,
+                  endDate: linkedTrip.endDate || linkedTrip.date,
+                },
+                budget: {
+                  ...currentPlan.budget,
+                  ...planBaru.budget,
+                  planned: currentPlan.budget?.planned || planBaru.budget?.planned || 0,
+                },
+              },
+              linkedTrip,
+            );
+            const up = await updateTrip(linkedTrip.id, {
+              plan: planBaru,
+              city: planBaru.destination?.city || linkedTrip.city,
+              endDate: linkedTrip.endDate || linkedTrip.date,
+            });
             if (!up.error) {
               await kirimAi({
                 source: hasilUpdate.source || "ai",
@@ -531,8 +595,11 @@ function AiChatInner() {
         if (prefill && result.plan) prefill.plan = normalizePlan(result.plan, prefill);
         // Minta dibuatkan plan secara eksplisit -> kartu Create Planning langsung muncul.
         const mintaBuatPlan =
-          /\b(buat(?:kan|in)?|bikin(?:kan|in)?|susun(?:kan)?|rancang(?:kan)?|create|generate|make)\b[^.\n]{0,40}\b(plan(?:ning)?|rencana|itinerary|jadwal|trip)\b/i.test(clean);
-        if (result.handoff || (mode === "plan" && (result.ready || mintaBuatPlan))) setReadyForPlan(true);
+          /\b(buat(?:kan|in)?|bikin(?:kan|in)?|susun(?:kan)?|rancang(?:kan)?|create|generate|make)\b[^.\n]{0,40}\b(plan(?:ning)?|rencana|itinerary|jadwal|trip)\b/i.test(
+            clean,
+          );
+        if (result.handoff || (mode === "plan" && (result.ready || mintaBuatPlan)))
+          setReadyForPlan(true);
 
         await appendMessage(chatId, {
           id: crypto.randomUUID(),
@@ -550,15 +617,25 @@ function AiChatInner() {
       }
       return undefined;
     },
-    [activeId, activeChat, messages.length, renameChat, appendMessage, mode, showMap, riwayatObrolan, wiz, jawabWizard, kirimAi, trips, updateTrip]
+    [
+      activeId,
+      activeChat,
+      messages.length,
+      renameChat,
+      appendMessage,
+      mode,
+      showMap,
+      riwayatObrolan,
+      wiz,
+      jawabWizard,
+      kirimAi,
+      trips,
+      updateTrip,
+    ],
   );
 
   useEffect(() => {
-    const prompt = location.state?.prompt;
-    if (!prompt || prefillRef.current) return;
-    prefillRef.current = true;
-    setInput(prompt);
-    if (location.state.mode === "plan") setMode("plan");
+    if (!location.state?.prompt) return;
     navigate(location.pathname, { replace: true, state: null });
   }, [location.state, location.pathname, navigate]);
 
@@ -659,32 +736,23 @@ function AiChatInner() {
       const ringkasanField = wiz.fields
         .map((f) => `${f.label}: ${wiz.values[f.key] || "-"}`)
         .join(", ");
-      const obrolanUser = history
-        .filter((item) => item.role === "user")
-        .map((item) => item.text)
-        .join(" | ");
       const obrolan = history.map((item) => `${item.role}: ${item.text}`).join(" | ");
-      const ringkasan = `Buat rencana perjalanan. Data dari user: ${ringkasanField}. ${wiz.values.catatan ? `Catatan: ${wiz.values.catatan}. ` : ""}Obrolan: ${obrolan}`.slice(0, 2000);
+      const ringkasan =
+        `Buat rencana perjalanan. Data dari user: ${ringkasanField}. ${wiz.values.catatan ? `Catatan: ${wiz.values.catatan}. ` : ""}Obrolan: ${obrolan}`.slice(
+          0,
+          2000,
+        );
 
-      const lokal = planTrip(`${ringkasanField}. ${obrolanUser}`);
-      const kotaLokal = normalizeText(cityLabels[lokal.plan?.city] || lokal.plan?.city || "");
-      const cocokTujuanLokal = (facts.destinations || []).every((destination) => {
-        const tujuan = normalizeText(destination).replace(/^gunung\s+/, "");
-        return tujuan && kotaLokal.includes(tujuan);
-      });
-      let plan = lokal.handled && cocokTujuanLokal ? lokal.plan : null;
-      let sumber = plan ? "engine" : null;
-      let pesanGagalPlan = "";
-      if (!plan) {
-        const hasilAI = await askCreatePlan(ringkasan, facts);
-        plan = hasilAI.plan;
-        sumber = hasilAI.source;
-        pesanGagalPlan = hasilAI.error;
-      }
+      const hasilAI = await askCreatePlan(ringkasan, facts);
+      let plan = hasilAI.plan;
+      const sumber = hasilAI.source;
+      const pesanGagalPlan = hasilAI.error;
 
       if (!plan || !Array.isArray(plan.days) || !plan.days.length) {
         await kirimAi({
-          text: pesanGagalPlan || "Aku belum bisa menyusun plan. Coba sebutkan kota dan durasinya lagi ya.",
+          text:
+            pesanGagalPlan ||
+            "Aku belum bisa menyusun plan. Coba sebutkan kota dan durasinya lagi ya.",
         });
         return;
       }
@@ -699,7 +767,13 @@ function AiChatInner() {
       // Gunakan durasi dari profil trip: rencana 10 hari tidak boleh jadi 7 hari.
       const hari = Math.min(
         14,
-        Math.max(1, facts.days || hariDariRentang || Number(cocokHari?.[1]) || (Array.isArray(plan?.days) ? plan.days.length : 1))
+        Math.max(
+          1,
+          facts.days ||
+            hariDariRentang ||
+            Number(cocokHari?.[1]) ||
+            (Array.isArray(plan?.days) ? plan.days.length : 1),
+        ),
       );
       let endDate = rentang?.end || addDaysToKey(tanggal, hari - 1);
       if (plan && Array.isArray(plan.days)) {
@@ -707,25 +781,50 @@ function AiChatInner() {
         while (plan.days.length < hari) {
           const i = plan.days.length;
           const base = plan.days[i % Math.max(1, plan.days.length)] || { places: [] };
-          const used = new Set(plan.days.flatMap(d => (d.places||[]).map(pl=>String(pl.name||"").toLowerCase())));
-          const pool = (base.places || []).filter(pl => !used.has(String(pl.name||"").toLowerCase()));
-          const picks = (pool.length ? pool : [{ name: "Waktu bebas / eksplorasi sekitar", why: "Nikmati suasana kota dengan santai", startTime: "10:00" }]).slice(0,2);
-          plan = { ...plan, days: [...plan.days, {
-            title: `Hari ${i + 1}`,
-            places: picks.map((pl, j) => ({
-              ...pl,
-              name: String(pl?.name || "Waktu bebas / eksplorasi sekitar").slice(0, 80),
-              why: String(pl?.why || (j===0?"Waktu fleksibel untuk menikmati suasana":"Eksplorasi santai")).slice(0, 100),
-              startTime: pl?.startTime || (j===0?"10:00":"14:00"),
-            })),
-          }] };
+          const used = new Set(
+            plan.days.flatMap((d) =>
+              (d.places || []).map((pl) => String(pl.name || "").toLowerCase()),
+            ),
+          );
+          const pool = (base.places || []).filter(
+            (pl) => !used.has(String(pl.name || "").toLowerCase()),
+          );
+          const picks = (
+            pool.length
+              ? pool
+              : [
+                  {
+                    name: "Waktu bebas / eksplorasi sekitar",
+                    why: "Nikmati suasana kota dengan santai",
+                    startTime: "10:00",
+                  },
+                ]
+          ).slice(0, 2);
+          plan = {
+            ...plan,
+            days: [
+              ...plan.days,
+              {
+                title: `Hari ${i + 1}`,
+                places: picks.map((pl, j) => ({
+                  ...pl,
+                  name: String(pl?.name || "Waktu bebas / eksplorasi sekitar").slice(0, 80),
+                  why: String(
+                    pl?.why ||
+                      (j === 0 ? "Waktu fleksibel untuk menikmati suasana" : "Eksplorasi santai"),
+                  ).slice(0, 100),
+                  startTime: pl?.startTime || (j === 0 ? "10:00" : "14:00"),
+                })),
+              },
+            ],
+          };
         }
       }
       const kotaTrip = plan.city || kota || "";
       const judul = `Trip ke ${kotaTrip || "perjalanan"} · ${hari} hari`;
       const prefill = { title: judul, date: tanggal, endDate, city: kotaTrip };
 
-            let planBaru = terapkanJawabanForm(normalizePlan(plan, prefill), wiz.fields, wiz.values);
+      let planBaru = terapkanJawabanForm(normalizePlan(plan, prefill), wiz.fields, wiz.values);
       const budgetRaw = String(wiz.values?.budget || wiz.values?.anggaran || facts.budget || "");
       const jt = budgetRaw.match(/([\d.,]+)\s*(jt|juta)/i);
       const rb = budgetRaw.match(/([\d.,]+)\s*(rb|ribu|k)/i);
@@ -735,23 +834,84 @@ function AiChatInner() {
       else budgetNum = Number(budgetRaw.replace(/[^0-9]/g, "")) || 0;
       // Normalize dulu, lalu paksa override data penting dari jawaban user/facts.
       planBaru = normalizePlan(planBaru, { date: tanggal, endDate, city: kotaTrip, title: judul });
-      if (budgetNum > 0) planBaru.budget = { ...(planBaru.budget || {}), planned: budgetNum, currency: "IDR" };
-      planBaru.dates = { ...(planBaru.dates || {}), startDate: tanggal, endDate, nights: Math.max(0, hari - 1) };
-      planBaru.overview = { ...(planBaru.overview || {}), name: judul, destination: kotaTrip || planBaru.overview?.destination || "" };
-      planBaru.destination = { ...(planBaru.destination || {}), city: kotaTrip || planBaru.destination?.city || "" };
-      const transportVal = String(wiz.values?.transport || wiz.values?.transportasi || wiz.values?.transportation || wiz.values?.moda || "").trim();
+      if (budgetNum > 0)
+        planBaru.budget = { ...(planBaru.budget || {}), planned: budgetNum, currency: "IDR" };
+      planBaru.dates = {
+        ...(planBaru.dates || {}),
+        startDate: tanggal,
+        endDate,
+        nights: Math.max(0, hari - 1),
+      };
+      planBaru.overview = {
+        ...(planBaru.overview || {}),
+        name: judul,
+        destination: kotaTrip || planBaru.overview?.destination || "",
+      };
+      planBaru.destination = {
+        ...(planBaru.destination || {}),
+        city: kotaTrip || planBaru.destination?.city || "",
+      };
+      const transportVal = String(
+        wiz.values?.transport ||
+          wiz.values?.transportasi ||
+          wiz.values?.transportation ||
+          wiz.values?.moda ||
+          "",
+      ).trim();
       if (transportVal && !(planBaru.transportation?.items || []).length) {
-        planBaru.transportation = { ...(planBaru.transportation || {}), items: [{ type: "Pergi", mode: transportVal, from: getAsalDefault() || "Kota asal", to: kotaTrip || "Tujuan", depart: "", arrive: "", cost: "", note: "Dari jawaban user" }] };
+        planBaru.transportation = {
+          ...(planBaru.transportation || {}),
+          items: [
+            {
+              type: "Pergi",
+              mode: transportVal,
+              from: getAsalDefault() || "Kota asal",
+              to: kotaTrip || "Tujuan",
+              depart: "",
+              arrive: "",
+              cost: "",
+              note: "Dari jawaban user",
+            },
+          ],
+        };
       }
-      const accomVal = String(wiz.values?.akomodasi || wiz.values?.accommodation || wiz.values?.hotel || "").trim();
+      const accomVal = String(
+        wiz.values?.akomodasi || wiz.values?.accommodation || wiz.values?.hotel || "",
+      ).trim();
       if (accomVal && !(planBaru.accommodation?.items || []).length) {
-        planBaru.accommodation = { ...(planBaru.accommodation || {}), items: [{ name: accomVal, type: /hotel|villa|guest|hostel|homestay/i.test(accomVal) ? accomVal : "Hotel", area: kotaTrip || "", checkIn: tanggal, checkOut: endDate, cost: "", note: "Preferensi dari user" }] };
+        planBaru.accommodation = {
+          ...(planBaru.accommodation || {}),
+          items: [
+            {
+              name: accomVal,
+              type: /hotel|villa|guest|hostel|homestay/i.test(accomVal) ? accomVal : "Hotel",
+              area: kotaTrip || "",
+              checkIn: tanggal,
+              checkOut: endDate,
+              cost: "",
+              note: "Preferensi dari user",
+            },
+          ],
+        };
       }
-      const foodVal = String(wiz.values?.makanan || wiz.values?.food || wiz.values?.kuliner || facts.food || "").trim();
+      const foodVal = String(
+        wiz.values?.makanan || wiz.values?.food || wiz.values?.kuliner || facts.food || "",
+      ).trim();
       if (foodVal) {
         const noPref = /tidak ada|tidak|no$/i.test(foodVal);
         if (!(planBaru.food?.items || []).length) {
-          planBaru.food = { ...(planBaru.food || {}), items: [{ name: noPref ? "Kuliner lokal rekomendasi" : foodVal, place: kotaTrip || "", meal: "Makan siang", cost: "", note: noPref ? "Tidak ada alergi/preferensi khusus" : "Preferensi dari user" }] };
+          planBaru.food = {
+            ...(planBaru.food || {}),
+            items: [
+              {
+                name: noPref ? "Kuliner lokal rekomendasi" : foodVal,
+                place: kotaTrip || "",
+                meal: "Makan siang",
+                cost: "",
+                note: noPref ? "Tidak ada alergi/preferensi khusus" : "Preferensi dari user",
+              },
+            ],
+          };
         }
       }
       const hasil = await addTrip({
@@ -762,7 +922,7 @@ function AiChatInner() {
         place: "",
         notes: "",
         plan: planBaru,
-      });;
+      });
       if (hasil.error) {
         await kirimAi({ text: hasil.error });
         return;
@@ -799,9 +959,7 @@ function AiChatInner() {
 
   return (
     <section className="font-jakarta flex min-h-screen w-full max-lg:flex-col">
-      {/* ================= kolom chat (halaman yang discroll) ================= */}
       <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-4xl flex-1 flex-col px-4 pt-4 sm:px-10">
-        {/* header: judul, tanda trip, pin */}
         <div className="flex items-center justify-between gap-2 border-b border-grey-label/40 pb-3">
           <div className="min-w-0">
             <h2 className="truncate text-sm font-bold text-grey-light">
@@ -831,11 +989,22 @@ function AiChatInner() {
               onClick={() => activeId && togglePin(activeId)}
               className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold hover:bg-grey-label/15 ${
                 activeChat?.pinned
-                  ? "border-[#83ADD0] bg-[#83ADD0]/10 text-[#6f9abf]"
+                  ? "border-arctic-blue bg-arctic-blue/10 text-steel-blue"
                   : "border-grey-label/70 text-grey-light"
               }`}
             >
-              <svg viewBox="0 0 24 24" width="13" height="13" fill={activeChat?.pinned ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z" /></svg>
+              <svg
+                viewBox="0 0 24 24"
+                width="13"
+                height="13"
+                fill={activeChat?.pinned ? "currentColor" : "none"}
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 17v5M9 3h6l-1 7 3 3v2H7v-2l3-3-1-7z" />
+              </svg>
               {activeChat?.pinned ? "Pinned" : "Pin"}
             </button>
             <button
@@ -846,7 +1015,16 @@ function AiChatInner() {
               }}
               className="inline-flex items-center gap-1.5 rounded-full border border-red-300 px-3 py-1.5 text-[11px] font-semibold text-red-600 hover:bg-red-50"
             >
-              <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <svg
+                viewBox="0 0 24 24"
+                width="13"
+                height="13"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
                 <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
               </svg>
               Hapus
@@ -854,7 +1032,6 @@ function AiChatInner() {
           </div>
         </div>
 
-        {/* pesan */}
         <div className="flex-1 pt-6">
           {isEmpty ? (
             <div className="flex flex-col pb-24 pt-10">
@@ -865,7 +1042,8 @@ function AiChatInner() {
                 {salam()}, {displayName(user)}! Where are we heading next?
               </h1>
               <p className="mt-2 text-sm text-grey-light/60">
-                Boleh ngobrol apa dulu juga. Kalau mau disusun jadi rencana, ketik <b>/</b> atau pilih mode Planning.
+                Boleh ngobrol apa dulu juga. Kalau mau disusun jadi rencana, ketik <b>/</b> atau
+                pilih mode Planning.
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {suggestions.map((item) => (
@@ -897,7 +1075,11 @@ function AiChatInner() {
                   <div key={msg.id} className="flex items-start gap-3">
                     <Avatar ai={ai} src={inisial} />
                     <div className="min-w-0 flex-1 pt-1">
-                      {ai ? <AiText text={bersihkanSitasi(msg.text)} /> : <p className="text-sm text-grey-light">{msg.text}</p>}
+                      {ai ? (
+                        <AiText text={bersihkanSitasi(msg.text)} />
+                      ) : (
+                        <p className="text-sm text-grey-light">{msg.text}</p>
+                      )}
 
                       {msg.wizardKey && msg.id === terakhirId && opsiAktif ? (
                         <WizardForm
@@ -927,9 +1109,12 @@ function AiChatInner() {
                           <p className="text-sm font-bold text-grey-light">Trip summary</p>
                           <div className="mt-2 grid grid-cols-2 gap-2 max-sm:grid-cols-1">
                             {msg.summary.map((row) => (
-                              <div key={row.label} className="rounded-xl border border-grey-label/50 px-3 py-2">
+                              <div
+                                key={row.label}
+                                className="rounded-xl border border-grey-label/50 px-3 py-2"
+                              >
                                 {row.modul ? (
-                                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#6f9abf]">
+                                  <p className="text-[10px] font-bold uppercase tracking-wide text-steel-blue">
                                     {row.modul}
                                   </p>
                                 ) : null}
@@ -963,15 +1148,19 @@ function AiChatInner() {
                               ? "Mode lokal"
                               : "AI"}
                           {msg.cached ? " · cached" : ""}
-                          {msg.grounding?.tempat ? ` · peta nyata (${msg.grounding.tempat} tempat)` : ""}
+                          {msg.grounding?.tempat
+                            ? ` · peta nyata (${msg.grounding.tempat} tempat)`
+                            : ""}
                         </span>
                       )}
                       {msg.mapPlaces?.length ? <TempatCards places={msg.mapPlaces} /> : null}
                       {msg.prefill && (
                         <button
                           type="button"
-                          onClick={() => navigate("/dashboard", { state: { prefillSchedule: msg.prefill } })}
-                          className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#83ADD0] px-3 py-1.5 text-xs font-semibold text-[#6f9abf] hover:bg-[#83ADD0]/10"
+                          onClick={() =>
+                            navigate("/dashboard", { state: { prefillSchedule: msg.prefill } })
+                          }
+                          className="mt-2 inline-flex items-center gap-2 rounded-full border border-arctic-blue px-3 py-1.5 text-xs font-semibold text-steel-blue hover:bg-arctic-blue/10"
                         >
                           <i className="fi fi-rr-calendar text-sm leading-none"></i>
                           Simpan ke Schedule · {msg.prefill.date}
@@ -980,8 +1169,14 @@ function AiChatInner() {
                       {msg.tripCreated && (
                         <button
                           type="button"
-                          onClick={() => navigate(msg.tripId || activeChat?.tripId ? `/trip/${msg.tripId || activeChat.tripId}` : "/trip")}
-                          className="mt-2 inline-flex items-center gap-2 rounded-full border border-[#83ADD0] px-3 py-1.5 text-xs font-semibold text-[#6f9abf] hover:bg-[#83ADD0]/10"
+                          onClick={() =>
+                            navigate(
+                              msg.tripId || activeChat?.tripId
+                                ? `/trip/${msg.tripId || activeChat.tripId}`
+                                : "/trip",
+                            )
+                          }
+                          className="mt-2 inline-flex items-center gap-2 rounded-full border border-arctic-blue px-3 py-1.5 text-xs font-semibold text-steel-blue hover:bg-arctic-blue/10"
                         >
                           <i className="fi fi-rr-briefcase-blank text-sm leading-none"></i>
                           Buka di Trip
@@ -992,7 +1187,6 @@ function AiChatInner() {
                 );
               })}
 
-              {/* kartu: muncul hanya di mode Planning saat obrolan sudah matang */}
               {readyForPlan && !wiz && (
                 <div className="flex items-center justify-between gap-4 rounded-2xl border border-grey-label/30 bg-white p-4 shadow-md">
                   <div>
@@ -1002,7 +1196,8 @@ function AiChatInner() {
                         : `Looks like you’re headed to ${kota || "your destination"}.`}
                     </p>
                     <p className="text-xs text-grey-light/70">
-                      Create a trip to keep all your travel plans in one place, stash your ideas and customize how Setapak helps you.
+                      Create a trip to keep all your travel plans in one place, stash your ideas and
+                      customize how Setapak helps you.
                     </p>
                   </div>
                   <button
@@ -1021,7 +1216,11 @@ function AiChatInner() {
                 <div className="flex items-start gap-3">
                   <Avatar ai />
                   <div className="flex items-center gap-2 pt-2 text-sm text-grey-label">
-                    <span>{mode === "search" ? "Sedang mencari jawaban..." : "Sedang menyusun rencana..."}</span>
+                    <span>
+                      {mode === "search"
+                        ? "Sedang mencari jawaban..."
+                        : "Sedang menyusun rencana..."}
+                    </span>
                     <span className="flex gap-1" aria-hidden="true">
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-grey-label"></span>
                       <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-grey-label [animation-delay:150ms]"></span>
@@ -1036,7 +1235,6 @@ function AiChatInner() {
           )}
         </div>
 
-        {/* kolom input: tombol Searching/Planning di samping tombol kirim */}
         <div className="sticky bottom-0 z-10 bg-bright-white pb-2 pt-2">
           {slashQuery !== null && (
             <div className="mb-2 overflow-hidden rounded-2xl border border-grey-label/40 bg-white shadow-lg">
@@ -1056,7 +1254,9 @@ function AiChatInner() {
                   </button>
                 ))
               ) : (
-                <p className="px-4 pb-3 pt-1 text-sm text-grey-light/60">Tidak ada chat yang cocok.</p>
+                <p className="px-4 pb-3 pt-1 text-sm text-grey-light/60">
+                  Tidak ada chat yang cocok.
+                </p>
               )}
             </div>
           )}
@@ -1065,9 +1265,18 @@ function AiChatInner() {
               {ctxIds.map((id) => {
                 const c = chats.find((x) => x.id === id);
                 return c ? (
-                  <span key={id} className="inline-flex items-center gap-1 rounded-full bg-[#83ADD0]/15 px-3 py-1 text-[11px] font-semibold text-[#6f9abf]">
+                  <span
+                    key={id}
+                    className="inline-flex items-center gap-1 rounded-full bg-arctic-blue/15 px-3 py-1 text-[11px] font-semibold text-steel-blue"
+                  >
                     /{c.title}
-                    <button type="button" aria-label="Lepas konteks" onClick={() => setCtxIds((p) => p.filter((i) => i !== id))}>×</button>
+                    <button
+                      type="button"
+                      aria-label="Lepas konteks"
+                      onClick={() => setCtxIds((p) => p.filter((i) => i !== id))}
+                    >
+                      ×
+                    </button>
                   </span>
                 ) : null;
               })}
@@ -1087,7 +1296,7 @@ function AiChatInner() {
                     ? "Ceritakan rencanamu..."
                     : "Ask Setapak"
               }
-              className="w-full !px-0 border-none text-white placeholder:font-jakarta placeholder:text-white/80 placeholder:text-base placeholder:font-medium focus:border-none focus:ring-0"
+              className="w-full px-0! border-none text-white placeholder:font-jakarta placeholder:text-white/80 placeholder:text-base placeholder:font-medium focus:border-none focus:ring-0"
             />
             <div className="mt-3 flex items-center justify-end gap-2">
               <button
@@ -1095,7 +1304,9 @@ function AiChatInner() {
                 title="Tampilkan / sembunyikan peta"
                 onClick={() => setShowMap((v) => !v)}
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-sm ${
-                  showMap ? "bg-white text-grey-light" : "bg-white/20 text-white/90 hover:bg-white/30"
+                  showMap
+                    ? "bg-white text-grey-light"
+                    : "bg-white/20 text-white/90 hover:bg-white/30"
                 }`}
               >
                 <i className="fi fi-rr-map-marker leading-none pt-0.5"></i>
@@ -1123,7 +1334,7 @@ function AiChatInner() {
                 onClick={() => sendMessage(input)}
                 disabled={isLoading || !input.trim()}
                 aria-label="Kirim"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#83ADD0] text-white disabled:opacity-50"
+                className="flex h-8 w-8 items-center justify-center rounded-full bg-arctic-blue text-white disabled:opacity-50"
               >
                 <i className="fi fi-rr-arrow-small-up text-xl leading-none pt-1"></i>
               </button>
@@ -1135,7 +1346,6 @@ function AiChatInner() {
         </div>
       </div>
 
-      {/* ================= peta (menempel di kanan, gratis & detail) ================= */}
       {petaTampil && (
         <aside className="border-l border-grey-label/30 lg:sticky lg:top-0 lg:h-screen lg:w-[46%] lg:shrink-0 max-lg:order-first max-lg:h-56 max-lg:w-full">
           <MapPane places={titikPeta} className="h-full w-full" />

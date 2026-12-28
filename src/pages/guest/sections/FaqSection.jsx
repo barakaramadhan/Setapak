@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import React, { useState } from "react";
+import { useState } from "react";
 import ImageFaq from "../../../assets/images/imagefaq.png";
 
 const faqs = [
@@ -33,46 +33,52 @@ function FaqSection() {
   };
 
   return (
-    <section className="bg-[#FFF8F4] px-16 py-28 max-md:px-5 max-md:py-16 flex items-start justify-between gap-16 max-lg:flex-col max-lg:items-stretch max-lg:gap-10">
+    <section className="bg-cream px-16 py-28 max-md:px-5 max-md:py-16 flex items-start justify-between gap-16 max-lg:flex-col max-lg:items-stretch max-lg:gap-10">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.7, ease: "easeOut" }}>
-        <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">
-          FAQ
-        </h3>
-        <h1 className="font-clash font-bold text-5xl max-sm:text-4xl text-blue-dark max-w-[451px]">
+        transition={{ duration: 0.7, ease: "easeOut" }}
+      >
+        <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">FAQ</h3>
+        <h1 className="font-clash font-bold text-5xl max-sm:text-4xl text-blue-dark max-w-112.75">
           Questions people often ask.
         </h1>
-        <div className="relative overflow-hidden w-[425px] max-w-full min-h-[248px] bg-[#FFE6DC] px-7 py-6 rounded-4xl mt-9">
+        <div className="relative overflow-hidden w-106.25 max-w-full min-h-62 bg-badge-red px-7 py-6 rounded-4xl mt-9">
           <img
             src={ImageFaq}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none select-none absolute right-0 bottom-0 w-[255px] max-w-none opacity-45 object-contain"
+            className="pointer-events-none select-none absolute right-0 bottom-0 w-63.75 max-w-none opacity-45 object-contain"
           />
           <div className="relative z-10 flex flex-col items-start">
             <h3 className="font-jakarta font-bold text-[28px] leading-tight text-black mb-2">
               Still have questions?
             </h3>
-            <p className="font-jakarta font-normal text-lg text-dark-description max-w-[360px] leading-snug mb-6">
-              Can’t find your answer here? Send us a message about your budget
-              or itinerary, and we’ll help you sort out your trip.
+            <p className="font-jakarta font-normal text-lg text-dark-description max-w-90 leading-snug mb-6">
+              Can’t find your answer here? Send us a message about your budget or itinerary, and
+              we’ll help you sort out your trip.
             </p>
-            <button type="button" onClick={() => { window.location.href = "mailto:setapakinfo@gmail.com"; }} className="bg-white font-jakarta font-semibold text-base text-[#5D5454] px-7 py-3.5 rounded-full text-center">
+            <button
+              type="button"
+              onClick={() => {
+                window.location.href = "mailto:setapakinfo@gmail.com";
+              }}
+              className="bg-white font-jakarta font-semibold text-base text-[#5D5454] px-7 py-3.5 rounded-full text-center"
+            >
               Email us
             </button>
           </div>
         </div>
       </motion.div>
 
-      {/* bagian FAQ */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
-        transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }} className="flex-1 w-full max-w-3xl flex flex-col gap-4">
+        transition={{ duration: 0.7, delay: 0.15, ease: "easeOut" }}
+        className="flex-1 w-full max-w-3xl flex flex-col gap-4"
+      >
         {faqs.map((item, index) => {
           const isOpen = openIndex === index;
 

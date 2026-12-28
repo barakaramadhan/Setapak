@@ -22,14 +22,15 @@ function readStorage(key, fallback) {
 function writeStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {
-  }
+  } catch {}
 }
 
 // Kota rumah user (dari Settings). Dipakai sebagai kota berangkat kalau user tidak menyebut asal.
 let asalDefault = "";
 export function setAsalDefault(kota) {
-  asalDefault = String(kota || "").trim().slice(0, 60);
+  asalDefault = String(kota || "")
+    .trim()
+    .slice(0, 60);
 }
 export function getAsalDefault() {
   return asalDefault;
@@ -38,7 +39,7 @@ export function getAsalDefault() {
 // Asal yang disebut jelas: "dari Jakarta ke Bali", "berangkat dari Depok", "asal Bandung".
 function extractAsal(teks) {
   const m = String(teks).match(
-    /\b(?:berangkat|start|mulai|pergi|asal)\s+(?:dari\s+)?([A-Za-z][A-Za-z ]{2,28}?)(?=\s+(?:ke|menuju|untuk|selama|tanggal|tgl|pada|naik|pakai|dengan)\b|[,.;\n]|$)|\bdari\s+([A-Z][A-Za-z]{2,}(?:\s[A-Z][A-Za-z]{2,})?)\s+(?:ke|menuju)\b/
+    /\b(?:berangkat|start|mulai|pergi|asal)\s+(?:dari\s+)?([A-Za-z][A-Za-z ]{2,28}?)(?=\s+(?:ke|menuju|untuk|selama|tanggal|tgl|pada|naik|pakai|dengan)\b|[,.;\n]|$)|\bdari\s+([A-Z][A-Za-z]{2,}(?:\s[A-Z][A-Za-z]{2,})?)\s+(?:ke|menuju)\b/,
   );
   const hasil = (m?.[1] || m?.[2] || "").trim();
   return /^(rumah|sini|sana|situ)$/i.test(hasil) ? "" : hasil;
@@ -65,17 +66,31 @@ export function extractTripFacts(history = []) {
   const budgetScope = extractBudgetScope(lower);
   const budgetTicket = extractBudgetTicket(lower);
 
-  const food = /\b(makanan indonesia|masakan indonesia|kuliner indonesia|makan indonesia|resto indonesia|nasi goreng|rendang|sate|gado-?gado)\b/.test(lower)
-    ? "makanan Indonesia"
-    : null;
-  const purpose = /\b(umroh|haji|ibadah|ziarah|makkah|madinah|masjidil haram|masjid nabawi)\b/.test(lower)
+  const food =
+    /\b(makanan indonesia|masakan indonesia|kuliner indonesia|makan indonesia|resto indonesia|nasi goreng|rendang|sate|gado-?gado)\b/.test(
+      lower,
+    )
+      ? "makanan Indonesia"
+      : null;
+  const purpose = /\b(umroh|haji|ibadah|ziarah|makkah|madinah|masjidil haram|masjid nabawi)\b/.test(
+    lower,
+  )
     ? "ibadah"
     : null;
   const honeymoon = /\b(bulan madu|honeymoon|anniversary|ulang tahun pernikahan)\b/.test(lower);
-  const tema = purpose || (honeymoon ? "romantis" : (lower.match(/\b(santai|keluarga|petualangan|kuliner|budaya|romantis)\b/) || [])[0] || null);
-  const companions = (lower.match(/\b(istri|suami|pasangan|berdua|keluarga|anak-anak|anak|teman)\b/) || [])[0] || null;
+  const tema =
+    purpose ||
+    (honeymoon
+      ? "romantis"
+      : (lower.match(/\b(santai|keluarga|petualangan|kuliner|budaya|romantis)\b/) || [])[0] ||
+        null);
+  const companions =
+    (lower.match(/\b(istri|suami|pasangan|berdua|keluarga|anak-anak|anak|teman)\b/) || [])[0] ||
+    null;
   const occasion =
-    (lower.match(/\b(akhir tahun|liburan akhir tahun|tahun baru|natal|lebaran|idul fitri|libur sekolah|weekend|akhir pekan)\b/) || [])[0] || null;
+    (lower.match(
+      /\b(akhir tahun|liburan akhir tahun|tahun baru|natal|lebaran|idul fitri|libur sekolah|weekend|akhir pekan)\b/,
+    ) || [])[0] || null;
   let inferredStart = startDate;
   if (!inferredStart && occasion) {
     const y = new Date().getFullYear();
@@ -83,11 +98,18 @@ export function extractTripFacts(history = []) {
     else if (/tahun baru/.test(occasion)) inferredStart = `${y}-12-31`;
     else if (/natal/.test(occasion)) inferredStart = `${y}-12-24`;
   }
-  const specialNeeds = /\b(kebutuhan khusus|kondisi kesehatan|alergi|hamil|disabilitas|kursi roda|lansia|penyakit|medis|asthma|asma|diabetes)\b/.test(lower)
-    ? (lower.match(/[^.?!]*(kebutuhan khusus|kondisi kesehatan|alergi|hamil|disabilitas|kursi roda|lansia|penyakit|medis|asthma|asma|diabetes)[^.?!]*/i)?.[0] || "ada kebutuhan khusus/kesehatan")
-        .trim()
-        .slice(0, 120)
-    : null;
+  const specialNeeds =
+    /\b(kebutuhan khusus|kondisi kesehatan|alergi|hamil|disabilitas|kursi roda|lansia|penyakit|medis|asthma|asma|diabetes)\b/.test(
+      lower,
+    )
+      ? (
+          lower.match(
+            /[^.?!]*(kebutuhan khusus|kondisi kesehatan|alergi|hamil|disabilitas|kursi roda|lansia|penyakit|medis|asthma|asma|diabetes)[^.?!]*/i,
+          )?.[0] || "ada kebutuhan khusus/kesehatan"
+        )
+          .trim()
+          .slice(0, 120)
+      : null;
   const dokumen = /\b(paspor|visa|dokumen|izin)\b/.test(lower);
   const transport = /\b(pesawat|kereta|bus|transport|penerbangan|flight)\b/.test(lower);
   const akomodasi = /\b(hotel|villa|hostel|menginap|akomodasi|penginapan)\b/.test(lower);
@@ -171,11 +193,7 @@ async function headerApi() {
   };
 }
 
-export async function askSetapak(
-  message,
-  history = [],
-  { mode = "chat", showMap = false } = {}
-) {
+export async function askSetapak(message, history = [], { mode = "chat", showMap = false } = {}) {
   try {
     const facts = extractTripFacts([...history, { role: "user", text: message }]);
     const response = await fetch("/api/chat", {
@@ -188,9 +206,7 @@ export async function askSetapak(
 
     const data = await response.json();
     const result = {
-      reply:
-        data.reply ||
-        "Maaf, AI belum mengembalikan jawaban. Coba ulangi pertanyaanmu ya.",
+      reply: data.reply || "Maaf, AI belum mengembalikan jawaban. Coba ulangi pertanyaanmu ya.",
       source: data.source || "ai",
       ...(Array.isArray(data.options) ? { options: data.options } : {}),
       ...(data.plan ? { plan: data.plan } : {}),
@@ -258,7 +274,8 @@ export async function askCreatePlan(ringkasan, facts = null, { revisi = false } 
     return {
       plan: null,
       source: "offline",
-      error: "Server terlalu lama merespons atau sedang bermasalah. Tekan Create Planning sekali lagi ya.",
+      error:
+        "Server terlalu lama merespons atau sedang bermasalah. Tekan Create Planning sekali lagi ya.",
     };
   }
 }
@@ -268,10 +285,15 @@ export async function askCompare(compare) {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: await headerApi(),
-      body: JSON.stringify({ mode: "compare", message: `Bandingkan ${compare.a} dan ${compare.b}`, compare }),
+      body: JSON.stringify({
+        mode: "compare",
+        message: `Bandingkan ${compare.a} dan ${compare.b}`,
+        compare,
+      }),
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok || data.error) return { error: data.error || "Server belum merespons. Coba lagi." };
+    if (!response.ok || data.error)
+      return { error: data.error || "Server belum merespons. Coba lagi." };
     return data;
   } catch {
     return { error: "Tidak bisa terhubung. Cek koneksi internet lalu coba lagi." };
@@ -282,9 +304,11 @@ export async function askRecommendations(
   city,
   mode = "near",
   minRating = 0,
-  { refresh = false, excludeNames = [] } = {}
+  { refresh = false, excludeNames = [] } = {},
 ) {
-  const cleanCity = String(city || "").trim().slice(0, 60);
+  const cleanCity = String(city || "")
+    .trim()
+    .slice(0, 60);
   if (!cleanCity) return { groups: {}, source: "engine" };
 
   const batas = Number(minRating) || 0;

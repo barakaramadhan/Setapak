@@ -10,61 +10,64 @@ export const svgHomeAnimation = (container) => {
   if (!container || window.innerWidth < 1024) return () => {};
 
   const section = container.closest("section");
-  
+
   const mm = gsap.matchMedia();
 
-  mm.add("(min-width: 1024px)", () => {
-    const paths = gsap.utils.toArray(".garis");
-    const ikon1 = container.querySelector("#ikon-1");
-    const ikon2 = container.querySelector("#ikon-2");
-    const melayang = gsap.utils.toArray(".melayang");
+  mm.add(
+    "(min-width: 1024px)",
+    () => {
+      const paths = gsap.utils.toArray(".garis");
+      const ikon1 = container.querySelector("#ikon-1");
+      const ikon2 = container.querySelector("#ikon-2");
+      const melayang = gsap.utils.toArray(".melayang");
 
-    paths.forEach((path) => {
-      const length = path.getTotalLength();
-      gsap.set(path, {
-        strokeDasharray: `${length} ${length * 2}`,
-        strokeDashoffset: length + 20,
+      paths.forEach((path) => {
+        const length = path.getTotalLength();
+        gsap.set(path, {
+          strokeDasharray: `${length} ${length * 2}`,
+          strokeDashoffset: length + 20,
+        });
       });
-    });
 
-    gsap.set([ikon1, ikon2], {
-      scale: 0,
-      transformOrigin: "50% 50%",
-    });
+      gsap.set([ikon1, ikon2], {
+        scale: 0,
+        transformOrigin: "50% 50%",
+      });
 
-    gsap.to(melayang, {
-      y: -8,
-      duration: 1.5,
-      repeat: -1,
-      yoyo: true,
-      ease: "sine.inOut",
-    });
+      gsap.to(melayang, {
+        y: -8,
+        duration: 1.5,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut",
+      });
 
-    const timeline = gsap.timeline({
-      defaults: { ease: "none" },
-      scrollTrigger: {
-        trigger: section,
-        start: "top top",
-        end: `+=${HOME_PIN_DISTANCE}`,
-        pin: true,
-        scrub: 1,
-        invalidateOnRefresh: true,
-      },
-    });
+      const timeline = gsap.timeline({
+        defaults: { ease: "none" },
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: `+=${HOME_PIN_DISTANCE}`,
+          pin: true,
+          scrub: 1,
+          invalidateOnRefresh: true,
+        },
+      });
 
-    const len1 = paths[0].getTotalLength();
-    const len2 = paths[1].getTotalLength();
-    const len3 = paths[2].getTotalLength();
+      const len1 = paths[0].getTotalLength();
+      const len2 = paths[1].getTotalLength();
+      const len3 = paths[2].getTotalLength();
 
-    timeline.to(paths[0], { strokeDashoffset: 0, duration: len1 });
-    timeline.to(ikon2, { scale: 1, duration: 120, ease: "back.out(1.7)" }, len1 * 0.9);
-    
-    timeline.to(paths[1], { strokeDashoffset: 0, duration: len2 });
-    timeline.to(ikon1, { scale: 1, duration: 120, ease: "back.out(1.7)" }, len1 + len2 * 0.4);
-    
-    timeline.to(paths[2], { strokeDashoffset: 0, duration: len3 });
-    
-  }, container); // <--- Scope tetap dikunci di container
+      timeline.to(paths[0], { strokeDashoffset: 0, duration: len1 });
+      timeline.to(ikon2, { scale: 1, duration: 120, ease: "back.out(1.7)" }, len1 * 0.9);
+
+      timeline.to(paths[1], { strokeDashoffset: 0, duration: len2 });
+      timeline.to(ikon1, { scale: 1, duration: 120, ease: "back.out(1.7)" }, len1 + len2 * 0.4);
+
+      timeline.to(paths[2], { strokeDashoffset: 0, duration: len3 });
+    },
+    container,
+  ); // <--- Scope tetap dikunci di container
 
   const refresh = () => ScrollTrigger.refresh();
   window.addEventListener("load", refresh);
@@ -80,11 +83,9 @@ export const svgHomeAnimation = (container) => {
   };
 };
 
-// ---------------------------------------------------------------------------
 // Animasi masuk hero (setelah tirai pembuka): langit zoom-out, foto depan
 // "berjalan" membuka ke kanan, judul naik kata demi kata, tombol & garis menyusul,
 // lalu parallax halus mengikuti mouse di desktop. Desain tidak berubah.
-// ---------------------------------------------------------------------------
 export const heroEntrance = (section) => {
   if (!section || gerakDikurangi()) return () => {};
 
@@ -114,13 +115,26 @@ export const heroEntrance = (section) => {
   }, section);
 
   const siapGambar = Promise.all(
-    [sky, front].filter(Boolean).map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve()))
+    [sky, front]
+      .filter(Boolean)
+      .map((img) => (img.decode ? img.decode().catch(() => {}) : Promise.resolve())),
   );
 
   const pengaman = setTimeout(() => {
-    gsap.set([sky, front, cta, garis, ...headers, ...(judul?.words || []), ...(subKata?.words || [])].filter(Boolean), {
-      clearProps: "all",
-    });
+    gsap.set(
+      [
+        sky,
+        front,
+        cta,
+        garis,
+        ...headers,
+        ...(judul?.words || []),
+        ...(subKata?.words || []),
+      ].filter(Boolean),
+      {
+        clearProps: "all",
+      },
+    );
   }, 9000);
 
   Promise.all([introSelesai, siapGambar]).then(() => {
@@ -130,8 +144,14 @@ export const heroEntrance = (section) => {
       tl = gsap.timeline({
         defaults: { ease: "expo.out" },
         onComplete: () => {
-          gsap.set([sky, front, cta, garis, ...headers].filter(Boolean), { clearProps: "transform,opacity" });
-          if (text && garis && window.matchMedia("(hover: hover) and (min-width: 1024px)").matches) {
+          gsap.set([sky, front, cta, garis, ...headers].filter(Boolean), {
+            clearProps: "transform,opacity",
+          });
+          if (
+            text &&
+            garis &&
+            window.matchMedia("(hover: hover) and (min-width: 1024px)").matches
+          ) {
             const tx = gsap.quickTo(text, "x", { duration: 1.2, ease: "power3.out" });
             const ty = gsap.quickTo(text, "y", { duration: 1.2, ease: "power3.out" });
             const gx = gsap.quickTo(garis, "x", { duration: 1.6, ease: "power3.out" });
@@ -151,8 +171,10 @@ export const heroEntrance = (section) => {
       });
       if (sky) tl.to(sky, { scale: 1, duration: 3, ease: "power2.out" }, 0);
       if (front) tl.to(front, { opacity: 1, scale: 1, duration: 2, ease: "power2.out" }, 0.1);
-      if (headers.length) tl.to(headers, { opacity: 1, duration: 1.2, stagger: 0.1, ease: "power1.out" }, 1);
-      if (judul) tl.to(judul.words, { yPercent: 0, duration: 1.4, stagger: 0.07, ease: "power3.out" }, 0.8);
+      if (headers.length)
+        tl.to(headers, { opacity: 1, duration: 1.2, stagger: 0.1, ease: "power1.out" }, 1);
+      if (judul)
+        tl.to(judul.words, { yPercent: 0, duration: 1.4, stagger: 0.07, ease: "power3.out" }, 0.8);
       if (subKata) tl.to(subKata.words, { yPercent: 0, duration: 1, stagger: 0.025 }, 1.2);
       if (garis) tl.to(garis, { opacity: 1, duration: 1.8, ease: "power1.out" }, 1.1);
       if (cta) tl.to(cta, { y: 0, opacity: 1, scale: 1, duration: 1.2, ease: "power3.out" }, 1.6);
@@ -170,16 +192,16 @@ export const heroEntrance = (section) => {
   };
 };
 
-// ---------------------------------------------------------------------------
 // Reveal saat scroll untuk section di bawah hero (teks naik, foto terbuka ke kanan).
-// ---------------------------------------------------------------------------
 export const scrollReveal = (root) => {
   if (!root || gerakDikurangi()) return () => {};
   const ctx = gsap.context(() => {
     const teks = gsap.utils.toArray(
-      "#about h1, #about .flex.justify-center, #ordinary-travel h1, #find-your-place h1"
+      "#about h1, #about .flex.justify-center, #ordinary-travel h1, #find-your-place h1",
     );
-    const kartu = gsap.utils.toArray("#ordinary-travel .overflow-hidden.rounded-2xl, #find-your-place img");
+    const kartu = gsap.utils.toArray(
+      "#ordinary-travel .overflow-hidden.rounded-2xl, #find-your-place img",
+    );
 
     [...teks, ...kartu].forEach((el, i) => {
       gsap.from(el, {

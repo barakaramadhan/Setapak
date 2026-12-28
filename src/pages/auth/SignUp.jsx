@@ -58,7 +58,7 @@ export default function SignUp() {
           </h2>
           <p className="mt-2 text-center font-jakarta text-base">Start your journey with us.</p>
 
-          <form onSubmit={kirim} className="mt-6 flex w-full max-w-[400px] flex-col gap-3">
+          <form onSubmit={kirim} className="mt-6 flex w-full max-w-100 flex-col gap-3">
             <div>
               <p className={label}>Full name</p>
               <InputAll

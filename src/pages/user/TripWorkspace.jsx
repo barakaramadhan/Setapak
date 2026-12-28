@@ -54,7 +54,7 @@ export default function TripWorkspace({ trip }) {
       (trip.plan?.days || []).forEach((h) =>
         (h.places || []).forEach((t) => {
           if (t?.name) lama.set(String(t.name).trim().toLowerCase(), t);
-        })
+        }),
       );
       planBaru.days = (draft.days || []).map((hari) => ({
         title: hari.title || "Hari",
@@ -104,7 +104,7 @@ export default function TripWorkspace({ trip }) {
       if (!hasil?.plan) {
         setAiPesan(
           hasil?.error ||
-            "AI belum mengembalikan rencana terstruktur. Isi modul manual atau coba lagi di halaman Chat."
+            "AI belum mengembalikan rencana terstruktur. Isi modul manual atau coba lagi di halaman Chat.",
         );
         return;
       }
@@ -118,7 +118,7 @@ export default function TripWorkspace({ trip }) {
       setAktif("itinerary");
       setVersi((prev) => prev + 1);
       setAiPesan(
-        "Rencana AI diterapkan ke modul terkait. Cek tiap modul lalu simpan penyesuaianmu."
+        "Rencana AI diterapkan ke modul terkait. Cek tiap modul lalu simpan penyesuaianmu.",
       );
     } finally {
       setAiBusy(false);
@@ -129,7 +129,7 @@ export default function TripWorkspace({ trip }) {
     <section className="mx-auto w-full max-w-7xl px-5 pb-16 pt-8 font-jakarta lg:px-10">
       <Link
         to="/trip"
-        className="inline-flex items-center gap-1 text-sm font-semibold text-[#6f9abf] hover:underline"
+        className="inline-flex items-center gap-1 text-sm font-semibold text-steel-blue hover:underline"
       >
         <i className="fi fi-rr-angle-small-left text-lg leading-none"></i>
         Semua trip
@@ -164,7 +164,7 @@ export default function TripWorkspace({ trip }) {
             type="button"
             onClick={isiDenganAi}
             disabled={aiBusy}
-            className="inline-flex items-center gap-2 rounded-full bg-[#83ADD0] px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-full bg-arctic-blue px-4 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
           >
             <i className="fi fi-rr-sparkles text-sm leading-none"></i>
             {aiBusy ? "Menyusun..." : "Isi dari AI"}
@@ -172,7 +172,7 @@ export default function TripWorkspace({ trip }) {
           <button
             type="button"
             onClick={() => setEditTrip(trip)}
-            className="inline-flex items-center gap-2 rounded-full border border-[#83ADD0] px-4 py-2 text-sm font-semibold text-[#6f9abf] hover:bg-[#83ADD0]/10"
+            className="inline-flex items-center gap-2 rounded-full border border-arctic-blue px-4 py-2 text-sm font-semibold text-steel-blue hover:bg-arctic-blue/10"
           >
             <i className="fi fi-rr-pencil text-sm leading-none"></i>
             Edit dasar
@@ -193,25 +193,23 @@ export default function TripWorkspace({ trip }) {
       <div className="mt-6 rounded-3xl border-2 border-grey-label/50 bg-white p-5">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-grey-light">
-              Kelengkapan rencana
-            </h2>
+            <h2 className="text-base font-bold text-grey-light">Kelengkapan rencana</h2>
             <p className="mt-1 text-xs text-grey-light/60">
               Isi modul mana pun, kunci langsung tersimpan di perjalanan ini.
             </p>
           </div>
-          <p className="text-sm font-bold text-[#6f9abf]">
+          <p className="text-sm font-bold text-steel-blue">
             {progres} / {MODULES.length} modul · {persen}%
           </p>
         </div>
         <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-grey-label/30">
           <div
-            className="h-full rounded-full bg-[#83ADD0] transition-all"
+            className="h-full rounded-full bg-arctic-blue transition-all"
             style={{ width: `${persen}%` }}
           />
         </div>
         {aiPesan && (
-          <p className="mt-3 rounded-xl bg-[#83ADD0]/10 px-3 py-2 text-xs text-[#6f9abf]">
+          <p className="mt-3 rounded-xl bg-arctic-blue/10 px-3 py-2 text-xs text-steel-blue">
             {aiPesan}
           </p>
         )}
@@ -262,86 +260,92 @@ export default function TripWorkspace({ trip }) {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[250px_minmax(0,1fr)]">
         <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
-        <div className="mb-3 rounded-2xl border border-grey-label/50 bg-white px-3 py-2.5">
-          <div className="flex items-center justify-between text-xs font-semibold text-grey-light">
-            <span>Kelengkapan rencana</span>
-            <span>{MODULES.filter((m) => modulTerisi(m, trip)).length}/{MODULES.length}</span>
-          </div>
-          <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-grey-label/30">
-            <div
-              className="h-full rounded-full bg-[#83ADD0] transition-all duration-500"
-              style={{ width: `${(MODULES.filter((m) => modulTerisi(m, trip)).length / MODULES.length) * 100}%` }}
-            />
-          </div>
-        </div>
-        <nav
-          aria-label="Modul trip planner"
-          data-lenis-prevent
-          className="flex snap-x gap-2 overflow-x-auto overscroll-contain pb-2 [scrollbar-width:thin] lg:max-h-[calc(100vh-10rem)] lg:snap-none lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0 lg:pr-1"
-        >
-          {MODULES.map((modul) => {
-            const dipilih = modul.id === modulAktif.id;
-            const terisi = modulTerisi(modul, trip);
-            const ringkas = ringkasanBagian(modul, plan[modul.id]);
-            return (
-              <button
-                key={modul.id}
-                type="button"
-                id={`nav-${modul.id}`}
-                onClick={() => {
-                  setAktif(modul.id);
-                  if (typeof window !== "undefined" && window.innerWidth < 1024) {
-                    requestAnimationFrame(() =>
-                      document.getElementById("editor-modul")?.scrollIntoView({ behavior: "smooth", block: "start" })
-                    );
-                  }
+          <div className="mb-3 rounded-2xl border border-grey-label/50 bg-white px-3 py-2.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-grey-light">
+              <span>Kelengkapan rencana</span>
+              <span>
+                {MODULES.filter((m) => modulTerisi(m, trip)).length}/{MODULES.length}
+              </span>
+            </div>
+            <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-grey-label/30">
+              <div
+                className="h-full rounded-full bg-arctic-blue transition-all duration-500"
+                style={{
+                  width: `${(MODULES.filter((m) => modulTerisi(m, trip)).length / MODULES.length) * 100}%`,
                 }}
-                aria-current={dipilih ? "true" : undefined}
-                className={`flex min-w-[210px] shrink-0 snap-start items-center gap-2 rounded-2xl border px-3 py-2 text-left transition-colors lg:min-w-0 ${
-                  dipilih
-                    ? "border-[#83ADD0] bg-[#83ADD0]/10"
-                    : "border-grey-label/50 bg-white hover:bg-grey-label/10"
-                }`}
-              >
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
-                    terisi ? "bg-[#83ADD0] text-white" : "bg-grey-label/30 text-grey-light/60"
+              />
+            </div>
+          </div>
+          <nav
+            aria-label="Modul trip planner"
+            data-lenis-prevent
+            className="flex snap-x gap-2 overflow-x-auto overscroll-contain pb-2 scrollbar-thin lg:max-h-[calc(100vh-10rem)] lg:snap-none lg:flex-col lg:overflow-y-auto lg:overflow-x-hidden lg:pb-0 lg:pr-1"
+          >
+            {MODULES.map((modul) => {
+              const dipilih = modul.id === modulAktif.id;
+              const terisi = modulTerisi(modul, trip);
+              const ringkas = ringkasanBagian(modul, plan[modul.id]);
+              return (
+                <button
+                  key={modul.id}
+                  type="button"
+                  id={`nav-${modul.id}`}
+                  onClick={() => {
+                    setAktif(modul.id);
+                    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                      requestAnimationFrame(() =>
+                        document
+                          .getElementById("editor-modul")
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" }),
+                      );
+                    }
+                  }}
+                  aria-current={dipilih ? "true" : undefined}
+                  className={`flex min-w-52.5 shrink-0 snap-start items-center gap-2 rounded-2xl border px-3 py-2 text-left transition-colors lg:min-w-0 ${
+                    dipilih
+                      ? "border-arctic-blue bg-arctic-blue/10"
+                      : "border-grey-label/50 bg-white hover:bg-grey-label/10"
                   }`}
                 >
-                  {terisi ? (
-                    <i className="fi fi-rr-check text-[11px] leading-none"></i>
-                  ) : (
-                    modul.no
-                  )}
-                </span>
-                <i
-                  className={`fi ${modul.icon} shrink-0 text-sm leading-none ${
-                    dipilih ? "text-[#6f9abf]" : "text-grey-light/50"
-                  }`}
-                ></i>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-xs font-semibold text-grey-light">
-                    {modul.name}
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold ${
+                      terisi ? "bg-arctic-blue text-white" : "bg-grey-label/30 text-grey-light/60"
+                    }`}
+                  >
+                    {terisi ? (
+                      <i className="fi fi-rr-check text-[11px] leading-none"></i>
+                    ) : (
+                      modul.no
+                    )}
                   </span>
-                  {ringkas && (
-                    <span className="block truncate text-[10px] text-grey-light/50">
-                      {ringkas}
+                  <i
+                    className={`fi ${modul.icon} shrink-0 text-sm leading-none ${
+                      dipilih ? "text-steel-blue" : "text-grey-light/50"
+                    }`}
+                  ></i>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-xs font-semibold text-grey-light">
+                      {modul.name}
                     </span>
-                  )}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
+                    {ringkas && (
+                      <span className="block truncate text-[10px] text-grey-light/50">
+                        {ringkas}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              );
+            })}
+          </nav>
         </div>
 
         <div id="editor-modul" className="min-w-0 scroll-mt-20">
-        <ModuleEditor
-          key={`${trip.id}-${modulAktif.id}-${versi}`}
-          modul={modulAktif}
-          bagian={plan[modulAktif.id]}
-          onSave={simpanModul}
-        />
+          <ModuleEditor
+            key={`${trip.id}-${modulAktif.id}-${versi}`}
+            modul={modulAktif}
+            bagian={plan[modulAktif.id]}
+            onSave={simpanModul}
+          />
         </div>
       </div>
 

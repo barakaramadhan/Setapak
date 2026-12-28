@@ -1,4 +1,3 @@
-
 const UA = { "User-Agent": "SETAPAK/1.0 (travel planner)" };
 const memo = new Map();
 
@@ -9,8 +8,19 @@ async function getJson(url, ms = 4500) {
 }
 
 const KATA_UMUM = new Set([
-  "taman", "kota", "wisata", "tempat", "pusat", "jalan", "daerah",
-  "indonesia", "sekitar", "tempat", "tempatnya", "object", "file",
+  "taman",
+  "kota",
+  "wisata",
+  "tempat",
+  "pusat",
+  "jalan",
+  "daerah",
+  "indonesia",
+  "sekitar",
+  "tempat",
+  "tempatnya",
+  "object",
+  "file",
 ]);
 
 const JUDUL_ORANG =
@@ -44,14 +54,12 @@ async function wikiImage(host, query, nama, kota) {
     `&piprop=thumbnail&pithumbsize=800&inprop=url`;
   const data = await getJson(url);
   const pages = Object.values(data?.query?.pages || {}).sort(
-    (a, b) => (a.index || 0) - (b.index || 0)
+    (a, b) => (a.index || 0) - (b.index || 0),
   );
   const hit = pages.find((p) =>
-    fotoLayak({ image: p.thumbnail?.source, title: p.title }, nama, kota)
+    fotoLayak({ image: p.thumbnail?.source, title: p.title }, nama, kota),
   );
-  return hit
-    ? { image: hit.thumbnail.source, link: hit.fullurl, title: hit.title }
-    : null;
+  return hit ? { image: hit.thumbnail.source, link: hit.fullurl, title: hit.title } : null;
 }
 
 async function commonsImage(query, nama, kota) {
@@ -61,10 +69,10 @@ async function commonsImage(query, nama, kota) {
     `&prop=imageinfo&iiprop=url&iiurlwidth=800`;
   const data = await getJson(url);
   const pages = Object.values(data?.query?.pages || {}).sort(
-    (a, b) => (a.index || 0) - (b.index || 0)
+    (a, b) => (a.index || 0) - (b.index || 0),
   );
   const page = pages.find((p) =>
-    fotoLayak({ image: p.imageinfo?.[0]?.thumburl, title: p.title }, nama, kota)
+    fotoLayak({ image: p.imageinfo?.[0]?.thumburl, title: p.title }, nama, kota),
   );
   const info = page?.imageinfo?.[0];
   return info?.thumburl
@@ -87,8 +95,7 @@ export async function fotoTempat(nama, kota = "") {
     try {
       hasil = await coba();
       if (hasil) break;
-    } catch {
-    }
+    } catch {}
   }
   memo.set(kunci, hasil);
   return hasil;
@@ -96,7 +103,7 @@ export async function fotoTempat(nama, kota = "") {
 
 export function linkMaps(nama, kota = "") {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${nama} ${kota}`.trim()
+    `${nama} ${kota}`.trim(),
   )}`;
 }
 
@@ -104,7 +111,7 @@ export async function titikTempat(nama, kota = "", pusat = null) {
   const q = `${nama}${kota ? `, ${kota}` : ""}, Indonesia`;
   try {
     const data = await getJson(
-      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`,
     );
     const lat = Number(data?.[0]?.lat);
     const lon = Number(data?.[0]?.lon);

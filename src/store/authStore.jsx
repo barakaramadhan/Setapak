@@ -19,7 +19,7 @@ function simpanUser(u) {
     if (u) {
       localStorage.setItem(
         LAST_USER_KEY,
-        JSON.stringify({ id: u.id, email: u.email, user_metadata: u.user_metadata || {} })
+        JSON.stringify({ id: u.id, email: u.email, user_metadata: u.user_metadata || {} }),
       );
     } else {
       localStorage.removeItem(LAST_USER_KEY);
