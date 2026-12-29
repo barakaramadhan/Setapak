@@ -7,13 +7,8 @@ export function useAuth() {
   return value;
 }
 
-/** Nama yang ditampilkan di sapaan dashboard & sidebar. */
 export function displayName(user) {
   if (!user) return "Fulann";
   const meta = user.user_metadata || {};
-  return (
-    meta.name ||
-    meta.full_name ||
-    (user.email ? user.email.split("@")[0] : "Fulann")
-  );
+  return meta.name || meta.full_name || (user.email ? user.email.split("@")[0] : "Fulann");
 }

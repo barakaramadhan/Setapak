@@ -1,7 +1,3 @@
-// Satu sumber kebenaran untuk semua trip: kalender, Schedule, dan halaman Trip.
-// Supabase + RLS dipakai kalau env & login tersedia; sisanya fallback localStorage
-// supaya aplikasi tetap bisa didemo tanpa konfigurasi.
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { LOCAL_DEMO_ID } from "./authContext";
@@ -25,9 +21,7 @@ function readLocal(userId) {
 function writeLocal(userId, trips) {
   try {
     localStorage.setItem(localKey(userId), JSON.stringify(trips));
-  } catch {
-    // localStorage penuh / tidak tersedia — abaikan.
-  }
+  } catch {}
 }
 
 function fromRow(row) {
@@ -72,9 +66,7 @@ export default function TripsProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  const pakaiCloud = Boolean(
-    supabase && user && user.id !== LOCAL_DEMO_ID
-  );
+  const pakaiCloud = Boolean(supabase && user && user.id !== LOCAL_DEMO_ID);
 
   const refresh = useCallback(async () => {
     setError("");
@@ -87,6 +79,12 @@ export default function TripsProvider({ children }) {
       return;
     }
 
+    // Tanpa internet: tampilkan salinan terakhir yang tersimpan di perangkat
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      setTrips(urut(readLocal(user.id)));
+      return;
+    }
+
     setLoading(true);
     try {
       const { data, error: err } = await supabase
@@ -95,10 +93,15 @@ export default function TripsProvider({ children }) {
         .eq("user_id", user.id)
         .order("trip_date", { ascending: true });
       if (err) {
+        setTrips(urut(readLocal(user.id)));
         setError(err.message);
         return;
       }
-      setTrips(urut((data || []).map(fromRow)));
+      const daftar = urut((data || []).map(fromRow));
+      writeLocal(user.id, daftar); // salinan untuk mode offline
+      setTrips(daftar);
+    } catch {
+      setTrips(urut(readLocal(user.id)));
     } finally {
       setLoading(false);
     }
@@ -170,7 +173,7 @@ export default function TripsProvider({ children }) {
 
     if (!pakaiCloud) {
       const next = readLocal(user.id).map((trip) =>
-        trip.id === id ? { ...trip, ...gabungan } : trip
+        trip.id === id ? { ...trip, ...gabungan } : trip,
       );
       writeLocal(user.id, next);
       setTrips(urut(next));
@@ -187,7 +190,7 @@ export default function TripsProvider({ children }) {
       return { error: err.message };
     }
     setTrips((prev) =>
-      urut(prev.map((trip) => (trip.id === id ? { ...trip, ...gabungan } : trip)))
+      urut(prev.map((trip) => (trip.id === id ? { ...trip, ...gabungan } : trip))),
     );
     return { error: null };
   };
@@ -203,11 +206,7 @@ export default function TripsProvider({ children }) {
       return { error: null };
     }
 
-    const { error: err } = await supabase
-      .from(TABLE)
-      .delete()
-      .eq("id", id)
-      .eq("user_id", user.id);
+    const { error: err } = await supabase.from(TABLE).delete().eq("id", id).eq("user_id", user.id);
     if (err) {
       setError(err.message);
       return { error: err.message };
@@ -216,7 +215,6 @@ export default function TripsProvider({ children }) {
     return { error: null };
   };
 
-  // Satu perjalanan ber rentang tanggal muncul di semua tanggal yang disentuh.
   const tripsByDate = useMemo(
     () =>
       trips.reduce((acc, trip) => {
@@ -225,7 +223,7 @@ export default function TripsProvider({ children }) {
         });
         return acc;
       }, {}),
-    [trips]
+    [trips],
   );
 
   const value = {
@@ -240,7 +238,5 @@ export default function TripsProvider({ children }) {
     pakaiCloud,
   };
 
-  return (
-    <TripsContext.Provider value={value}>{children}</TripsContext.Provider>
-  );
+  return <TripsContext.Provider value={value}>{children}</TripsContext.Provider>;
 }

@@ -5,9 +5,11 @@ import {
   formatRupiah,
   getItinerary,
   tebakKategori,
+  tiketPesawat,
+  BUDGET_TANPA_TIKET,
+  BUDGET_DENGAN_TIKET,
 } from "./tripModules.js";
 
-// Label kategori = nilai yang dipilih di form Activities (modul 9).
 const WARNA = {
   wisata: { label: "Wisata", bg: "#D9EBD6", fg: "#1F4A1B" },
   kuliner: { label: "Kuliner", bg: "#F4DCD3", fg: "#6B2A14" },
@@ -20,16 +22,19 @@ const WARNA = {
 };
 
 export function kategoriInfo(kategori, nama = "") {
-  const kunciKat = String(kategori || "").trim().toLowerCase();
+  const kunciKat = String(kategori || "")
+    .trim()
+    .toLowerCase();
   if (WARNA[kunciKat]) return WARNA[kunciKat];
-  // Kategori bawaan AI (mis. "stay", "food") atau kosong: tebak dari teks.
   return WARNA[tebakKategori(kategori, nama).toLowerCase()] || WARNA.lainnya;
 }
 
 const pad = (n) => String(n).padStart(2, "0");
-const kunci = (teks) => String(teks || "").trim().toLowerCase();
+const kunci = (teks) =>
+  String(teks || "")
+    .trim()
+    .toLowerCase();
 
-// Hari dari plan AI (plan.days) atau dari itinerary modul 4.
 export function ambilHari(trip) {
   if (Array.isArray(trip.plan?.days) && trip.plan.days.length) {
     return trip.plan.days.map((h, i) => ({
@@ -43,7 +48,6 @@ export function ambilHari(trip) {
   }));
 }
 
-// Jam default (bila AI tidak memberi startTime): mulai 10:00, geser sesuai durasi.
 function beriJam(places) {
   let menit = 10 * 60;
   return places.map((p) => {
@@ -56,8 +60,6 @@ function beriJam(places) {
   });
 }
 
-// Satu model ringkasan trip dipakai halaman detail DAN PDF, jadi isi keduanya selalu sama.
-// Biaya / kategori / catatan diambil dari modul 9 (Activities) yang tersimpan di Supabase.
 export function buildTripSummary(trip) {
   const plan = ensureUniversalPlan(trip);
   const aktivitas = Array.isArray(plan.activities?.items) ? plan.activities.items : [];
@@ -99,7 +101,6 @@ export function buildTripSummary(trip) {
     };
   });
 
-  // Aktivitas yang diisi langsung di modul 9 tapi belum ada di itinerary.
   const belumDijadwalkan = aktivitas
     .filter((a) => a?.name && !dipakaiNama.has(kunci(a.name)))
     .map((a) => ({
@@ -115,6 +116,12 @@ export function buildTripSummary(trip) {
     ...hari.flatMap((h) => h.items.map((it) => ({ cat: it.category.label, cost: it.cost }))),
     ...belumDijadwalkan.map((it) => ({ cat: it.category.label, cost: it.cost })),
   ];
+  const lingkup = plan.budget?.scope || "";
+  const tiket = (plan.transportation?.items || [])
+    .filter(tiketPesawat)
+    .reduce((s, it) => s + (Number(it.cost) || 0), 0);
+  if (lingkup === BUDGET_DENGAN_TIKET && tiket > 0)
+    semuaBiaya.push({ cat: "Tiket pesawat", cost: tiket });
   const used = semuaBiaya.reduce((s, x) => s + x.cost, 0);
   const planned = Number(plan.budget?.planned || trip.plan?.totalCost || 0);
 
@@ -155,6 +162,9 @@ export function buildTripSummary(trip) {
     jumlahTempat,
     budget: {
       planned,
+      scope: lingkup,
+      scopeLabel: lingkup ? `Budget: ${lingkup.toLowerCase()}` : "",
+      tiketTerpisah: lingkup === BUDGET_TANPA_TIKET ? tiket : 0,
       used: total,
       left: Math.max(planned - total, 0),
       percent: planned > 0 ? Math.min((total / planned) * 100, 100) : 0,

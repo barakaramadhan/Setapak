@@ -1,13 +1,5 @@
-// Penjaga mutu jawaban AI. AI bisa saja tidak patuh prompt, jadi di sini ada
-// pemeriksaan DETERMINISTIK setelah AI menjawab:
-//   1. pertanyaan yang sudah dijawab user / sudah pernah ditanyakan (dobel)
-//   2. jawaban terpotong di tengah kalimat/daftar
-// Kalau ketahuan, handler meminta AI memperbaiki sekali; kalau masih gagal,
-// teksnya dirapikan secara lokal. Dipakai juga oleh scripts/eval-ai.mjs.
-
 const MARKER = /^(PILIHAN|LOKASI):.*$/gim;
 
-/** Buang baris penanda (PILIHAN/LOKASI/<<SIAP>>) agar tidak mengganggu pemeriksaan. */
 export function badanBalasan(reply = "") {
   return String(reply)
     .replace(MARKER, "")
@@ -15,16 +7,15 @@ export function badanBalasan(reply = "") {
     .trim();
 }
 
-const KATA_GANTUNG = /\b(dan|yang|di|ke|untuk|dengan|atau|serta|dari|pada|karena|sekitar|seperti|agar|supaya|the|and|to|of|for)$/i;
+const KATA_GANTUNG =
+  /\b(dan|yang|di|ke|untuk|dengan|atau|serta|dari|pada|karena|sekitar|seperti|agar|supaya|the|and|to|of|for)$/i;
 
-/** Apakah teks tampak berhenti di tengah kalimat / daftar / penanda markdown? */
 export function terpotong(reply = "") {
   const t = badanBalasan(reply);
   if (!t) return false;
   const kosongPendek = t.length < 40;
   if (kosongPendek) return false;
 
-  // tanda ** atau ` ganjil = penanda markdown terbuka
   if ((t.match(/\*\*/g) || []).length % 2 === 1) return true;
   if ((t.match(/`/g) || []).length % 2 === 1) return true;
 
@@ -32,7 +23,10 @@ export function terpotong(reply = "") {
   if (/[.!?…)"”’\]:]/u.test(akhir) && !/[,:;(-]\s*$/.test(t)) {
     // berakhir tanda baca; tetap curiga jika baris terakhir adalah poin yang menggantung
     const barisAkhir = t.split("\n").pop().trim();
-    if (/^(-|\*|\d+\.)\s/.test(barisAkhir) && KATA_GANTUNG.test(barisAkhir.replace(/[.!?…)]+$/, ""))) {
+    if (
+      /^(-|\*|\d+\.)\s/.test(barisAkhir) &&
+      KATA_GANTUNG.test(barisAkhir.replace(/[.!?…)]+$/, ""))
+    ) {
       return true;
     }
     return false;
@@ -59,14 +53,25 @@ export function rapikanAkhir(reply = "") {
   // buang baris terakhir bila menggantung (poin/heading tak selesai)
   while (baris.length > 1 && terpotong(baris.join("\n"))) {
     const terakhir = baris[baris.length - 1].trim();
-    if (!terakhir || /^##\s/.test(terakhir) || KATA_GANTUNG.test(terakhir) || /[,;(-]$/.test(terakhir) || !/[.!?…)]$/.test(terakhir)) {
+    if (
+      !terakhir ||
+      /^##\s/.test(terakhir) ||
+      KATA_GANTUNG.test(terakhir) ||
+      /[,;(-]$/.test(terakhir) ||
+      !/[.!?…)]$/.test(terakhir)
+    ) {
       baris.pop();
     } else break;
   }
   let hasil = baris.join("\n").trim();
   // masih menggantung dalam satu paragraf: potong ke tanda baca terakhir
   if (terpotong(hasil)) {
-    const idx = Math.max(hasil.lastIndexOf(". "), hasil.lastIndexOf("! "), hasil.lastIndexOf("? "), hasil.lastIndexOf(".\n"));
+    const idx = Math.max(
+      hasil.lastIndexOf(". "),
+      hasil.lastIndexOf("! "),
+      hasil.lastIndexOf("? "),
+      hasil.lastIndexOf(".\n"),
+    );
     // lebih baik berhenti di kalimat lengkap terakhir daripada berakhir "dan…"
     if (idx >= 30) hasil = hasil.slice(0, idx + 1);
     else hasil = `${hasil.replace(/[,;:(-]\s*$/, "")}…`;
@@ -77,7 +82,7 @@ export function rapikanAkhir(reply = "") {
   return [hasil, ...penanda, ...siap].join("\n").trim();
 }
 
-// -------------------------------------------------------- pertanyaan dobel
+// pertanyaan dobel
 
 const POLA_TANYA = {
   durasi:
@@ -102,7 +107,7 @@ function tokenSet(teks) {
       .toLowerCase()
       .replace(/[^\p{L}\p{N}\s]/gu, " ")
       .split(/\s+/)
-      .filter((k) => k.length > 2)
+      .filter((k) => k.length > 2),
   );
 }
 
@@ -150,12 +155,12 @@ export function catatanKoreksi({ dobel = [], potong = false }) {
   const bagian = [];
   if (dobel.length) {
     bagian.push(
-      `Jawabanmu sebelumnya menanyakan hal yang SUDAH diketahui (${dobel.join(", ")}). Tulis ulang TANPA menanyakan hal itu; tanyakan satu hal lain yang benar-benar belum ada di PROFIL TRIP / riwayat, dan sertakan baris PILIHAN yang sesuai.`
+      `Jawabanmu sebelumnya menanyakan hal yang SUDAH diketahui (${dobel.join(", ")}). Tulis ulang TANPA menanyakan hal itu; tanyakan satu hal lain yang benar-benar belum ada di PROFIL TRIP / riwayat, dan sertakan baris PILIHAN yang sesuai.`,
     );
   }
   if (potong) {
     bagian.push(
-      "Jawabanmu sebelumnya berhenti di tengah kalimat. Tulis ulang LEBIH RINGKAS dan selesaikan sampai kalimat terakhir."
+      "Jawabanmu sebelumnya berhenti di tengah kalimat. Tulis ulang LEBIH RINGKAS dan selesaikan sampai kalimat terakhir.",
     );
   }
   return bagian.length ? `\n\nKOREKSI WAJIB: ${bagian.join(" ")}` : "";

@@ -38,7 +38,7 @@ function budgetInfo(trip) {
   const actual = Number(trip.plan?.budget?.actual || 0);
   const fromItems = (trip.plan?.budget?.items || []).reduce(
     (sum, it) => sum + Number(it.amount || 0),
-    0
+    0,
   );
   const fromPlaces = (trip.plan?.days || [])
     .flatMap((d) => d.places || [])
@@ -47,7 +47,6 @@ function budgetInfo(trip) {
   return { planned, used };
 }
 
-// 1650000 -> "1.65", 2000000 -> "2" (dalam juta, sesuai desain)
 const juta = (n) => String(Math.round((Number(n) / 1_000_000) * 100) / 100);
 
 function travelersLabel(trip) {
@@ -76,7 +75,8 @@ export default function YourPlan() {
         planned,
         used,
         percent: planned > 0 ? Math.min((used / planned) * 100, 100) : 0,
-        location: trip.city || trip.plan?.city || trip.plan?.destination?.city || "Belum ditentukan",
+        location:
+          trip.city || trip.plan?.city || trip.plan?.destination?.city || "Belum ditentukan",
         dateLabel: trip.date ? formatRangeId(trip.date, trip.endDate) : "Date not set",
         travelers: travelersLabel(trip),
         image: FALLBACK_IMAGES[hashIndex(trip.id || trip.title, FALLBACK_IMAGES.length)],
@@ -89,8 +89,8 @@ export default function YourPlan() {
     });
 
   return (
-    <div className="min-h-screen w-full px-10 py-9 max-sm:px-6">
-      <h1 className="font-jakarta text-4xl font-bold text-grey-light">Your Plan</h1>
+    <div className="min-h-screen w-full px-5 py-6 sm:px-10 sm:py-9">
+      <h1 className="font-jakarta text-3xl font-bold text-grey-light sm:text-4xl">Your Plan</h1>
       <p className="mt-1 font-jakarta text-base font-normal text-grey-light">
         All your travel ideas and itineraries, organized in one place.
       </p>
@@ -103,8 +103,8 @@ export default function YourPlan() {
             onClick={() => setFilter(name)}
             className={
               filter === name
-                ? "border-grey-light bg-grey-light px-8 py-2 text-base font-semibold text-white"
-                : "border-2 border-grey-light px-8 py-2 text-base font-semibold text-grey-light"
+                ? "border-grey-light bg-grey-light px-5 py-2 sm:px-8 text-base font-semibold text-white"
+                : "border-2 border-grey-light px-5 py-2 sm:px-8 text-base font-semibold text-grey-light"
             }
           />
         ))}
@@ -128,6 +128,8 @@ export default function YourPlan() {
             >
               <div className="relative h-40 w-full">
                 <img
+                  loading="lazy"
+                  decoding="async"
                   src={trip.image}
                   alt={trip.title}
                   className={`h-full w-full object-cover ${trip.status === "Past" ? "grayscale" : ""}`}
@@ -144,7 +146,9 @@ export default function YourPlan() {
                 </p>
 
                 <div className="mb-8 flex flex-wrap gap-2">
-                  {trip.days > 0 && <OutlineButton title={`${trip.days} days`} className={pillBase} />}
+                  {trip.days > 0 && (
+                    <OutlineButton title={`${trip.days} days`} className={pillBase} />
+                  )}
                   {trip.travelers && <OutlineButton title={trip.travelers} className={pillBase} />}
                 </div>
 
@@ -176,7 +180,7 @@ export default function YourPlan() {
         <button
           type="button"
           onClick={() => navigate("/chats")}
-          className="flex min-h-[350px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-grey-label/70 p-6 text-center font-jakarta transition-colors hover:bg-grey-label/20"
+          className="flex min-h-87.5 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-grey-label/70 p-6 text-center font-jakarta transition-colors hover:bg-grey-label/20"
         >
           <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-arctic-blue/30">
             <i className="fi fi-rr-plus-small flex items-center justify-center text-2xl"></i>

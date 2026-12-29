@@ -1,15 +1,42 @@
 export const LABEL_DESTINASI = {
-  makkah: "Makkah", mekah: "Makkah", mekkah: "Makkah", mecca: "Makkah",
-  madinah: "Madinah", medina: "Madinah",
-  jeddah: "Jeddah", jedda: "Jeddah",
-  jepang: "Jepang", japan: "Jepang", singapura: "Singapura", singapore: "Singapura",
-  korea: "Korea", thailand: "Thailand", malaysia: "Malaysia", vietnam: "Vietnam",
-  turki: "Turki", mesir: "Mesir", palestina: "Palestina",
-  amerika: "Amerika", australia: "Australia",
-  bogor: "Bogor", yogyakarta: "Yogyakarta", jogja: "Yogyakarta", bandung: "Bandung",
-  jakarta: "Jakarta", malang: "Malang", surabaya: "Surabaya", semarang: "Semarang",
-  bekasi: "Bekasi", depok: "Depok", tangerang: "Tangerang", solo: "Solo",
-  makassar: "Makassar", bali: "Bali", lombok: "Lombok",
+  "gunung merbabu": "Gunung Merbabu",
+  merbabu: "Gunung Merbabu",
+  makkah: "Makkah",
+  mekah: "Makkah",
+  mekkah: "Makkah",
+  mecca: "Makkah",
+  madinah: "Madinah",
+  medina: "Madinah",
+  jeddah: "Jeddah",
+  jedda: "Jeddah",
+  jepang: "Jepang",
+  japan: "Jepang",
+  singapura: "Singapura",
+  singapore: "Singapura",
+  korea: "Korea",
+  thailand: "Thailand",
+  malaysia: "Malaysia",
+  vietnam: "Vietnam",
+  turki: "Turki",
+  mesir: "Mesir",
+  palestina: "Palestina",
+  amerika: "Amerika",
+  australia: "Australia",
+  bogor: "Bogor",
+  yogyakarta: "Yogyakarta",
+  jogja: "Yogyakarta",
+  bandung: "Bandung",
+  jakarta: "Jakarta",
+  malang: "Malang",
+  surabaya: "Surabaya",
+  semarang: "Semarang",
+  bekasi: "Bekasi",
+  depok: "Depok",
+  tangerang: "Tangerang",
+  solo: "Solo",
+  makassar: "Makassar",
+  bali: "Bali",
+  lombok: "Lombok",
 };
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -19,9 +46,7 @@ export function extractTripDestinations(text) {
   const found = new Map();
 
   Object.entries(LABEL_DESTINASI).forEach(([alias, label]) => {
-    const match = lower.match(
-      new RegExp(`(^|[^a-z])${escapeRegex(alias)}([^a-z]|$)`)
-    );
+    const match = lower.match(new RegExp(`(^|[^a-z])${escapeRegex(alias)}([^a-z]|$)`));
     if (!match) return;
 
     const position = match.index + match[1].length;
@@ -29,9 +54,7 @@ export function extractTripDestinations(text) {
     if (previous === undefined || position < previous) found.set(label, position);
   });
 
-  return [...found.entries()]
-    .sort(([, a], [, b]) => a - b)
-    .map(([label]) => label);
+  return [...found.entries()].sort(([, a], [, b]) => a - b).map(([label]) => label);
 }
 
 export function extractTripDaysByDestination(text) {
@@ -43,7 +66,7 @@ export function extractTripDaysByDestination(text) {
     const name = escapeRegex(alias);
     const pattern = new RegExp(
       `(?:\\b(\\d{1,2})\\s*(hari|malam|days?|nights?|minggu|weeks?)\\s*(?:(?:di|ke|in|to|at)\\s*)?${name}\\b|\\b${name}\\s*(?:selama\\s*)?(\\d{1,2})\\s*(hari|malam|days?|nights?|minggu|weeks?)\\b)`,
-      "gi"
+      "gi",
     );
     for (const match of lower.matchAll(pattern)) {
       let days = Number(match[1] || match[3]);
@@ -59,7 +82,7 @@ export function extractTripDaysByDestination(text) {
   return Object.fromEntries(
     [...found.entries()]
       .sort(([, a], [, b]) => a.index - b.index)
-      .map(([label, value]) => [label, value.days])
+      .map(([label, value]) => [label, value.days]),
   );
 }
 
@@ -95,5 +118,18 @@ export function extractBudgetScope(text) {
   if (/(?:\btotal\b|\buntuk\s+(?:berdua|semua|kami)\b)/.test(lower)) {
     return "total perjalanan";
   }
+  return null;
+}
+
+export function extractBudgetTicket(text) {
+  const lower = String(text || "").toLowerCase();
+  if (
+    /(tanpa|belum\s+termasuk|di\s+luar|diluar|exclude|ga\s+termasuk|gak\s+termasuk|nggak\s+termasuk|tidak\s+termasuk)\s+(tiket|pesawat|ongkos\s+pesawat)/.test(
+      lower,
+    )
+  )
+    return "tanpa tiket";
+  if (/(sudah\s+termasuk|termasuk|include|plus|beserta|sama)\s+(tiket|pesawat)/.test(lower))
+    return "termasuk tiket";
   return null;
 }

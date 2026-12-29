@@ -1,6 +1,3 @@
-// Util tanggal trip. Semua tanggal disimpan sebagai "YYYY-MM-DD" (lokal),
-// bukan UTC, supaya tanggal di kalender tidak bergeser satu hari.
-
 const BULAN = {
   januari: 1,
   jan: 1,
@@ -43,11 +40,7 @@ export function fromDateKey(key) {
     .map(Number);
   if (!year || !month || !day) return null;
   const date = new Date(year, month - 1, day);
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
     return null;
   }
   return date;
@@ -65,14 +58,9 @@ export function formatDateId(key, { year = true } = {}) {
 
 function validKey(year, month, day, punyaTahun) {
   const date = new Date(year, month - 1, day);
-  if (
-    date.getFullYear() !== year ||
-    date.getMonth() !== month - 1 ||
-    date.getDate() !== day
-  ) {
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
     return null;
   }
-  // Tanggal lampau dianggap untuk tahun depan, kecuali tahun memang disebut.
   if (!punyaTahun) {
     const hariIni = new Date();
     hariIni.setHours(0, 0, 0, 0);
@@ -81,47 +69,32 @@ function validKey(year, month, day, punyaTahun) {
   return toDateKey(date);
 }
 
-/** Baca tanggal dari prompt chat. Mengembalikan "YYYY-MM-DD" atau null. */
 export function parseTripDate(text) {
   if (!text) return null;
   const tulisan = String(text).toLowerCase();
   const tahunIni = new Date().getFullYear();
   let cocok;
 
-  // 2026-12-12
   cocok = tulisan.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/);
   if (cocok) return validKey(+cocok[1], +cocok[2], +cocok[3], true);
 
-  // 12/12/2026, 12/12, 12-12-26
-  cocok = tulisan.match(
-    new RegExp(`\\b(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{2,4}))?\\b`)
-  );
+  cocok = tulisan.match(new RegExp(`\\b(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{2,4}))?\\b`));
   if (cocok) {
-    const tahun = cocok[3]
-      ? +cocok[3] < 100
-        ? 2000 + +cocok[3]
-        : +cocok[3]
-      : tahunIni;
+    const tahun = cocok[3] ? (+cocok[3] < 100 ? 2000 + +cocok[3] : +cocok[3]) : tahunIni;
     return validKey(tahun, +cocok[2], +cocok[1], Boolean(cocok[3]));
   }
 
-  // 12 desember (2026) / desember 12 (2026)
-  cocok = tulisan.match(
-    new RegExp(`\\b(\\d{1,2})\\s+(${polaBulan})\\b(?:[,\\s]+(\\d{4}))?`)
-  );
+  cocok = tulisan.match(new RegExp(`\\b(\\d{1,2})\\s+(${polaBulan})\\b(?:[,\\s]+(\\d{4}))?`));
   if (cocok) {
     const tahun = cocok[3] ? +cocok[3] : tahunIni;
     return validKey(tahun, BULAN[cocok[2]], +cocok[1], Boolean(cocok[3]));
   }
-  cocok = tulisan.match(
-    new RegExp(`\\b(${polaBulan})\\s+(\\d{1,2})\\b(?:[,\\s]+(\\d{4}))?`)
-  );
+  cocok = tulisan.match(new RegExp(`\\b(${polaBulan})\\s+(\\d{1,2})\\b(?:[,\\s]+(\\d{4}))?`));
   if (cocok) {
     const tahun = cocok[3] ? +cocok[3] : tahunIni;
     return validKey(tahun, BULAN[cocok[1]], +cocok[2], Boolean(cocok[3]));
   }
 
-  // besok / lusa
   if (/\bbesok\b/.test(tulisan) || /\btomorrow\b/.test(tulisan)) {
     const date = new Date();
     date.setDate(date.getDate() + 1);
@@ -136,7 +109,6 @@ export function parseTripDate(text) {
   return null;
 }
 
-/** Geser tanggal lokal (bukan UTC) tanpa riskan berubah hari. */
 export function addDaysToKey(key, amount) {
   const date = fromDateKey(key);
   if (!date) return key;
@@ -144,7 +116,6 @@ export function addDaysToKey(key, amount) {
   return toDateKey(date);
 }
 
-/** Semua tanggal yang disentuh perjalanan (inklusif), maks. 62 hari. */
 export function expandDateRange(start, end) {
   const awal = fromDateKey(start);
   if (!awal) return [];
@@ -158,7 +129,6 @@ export function expandDateRange(start, end) {
   return hasil;
 }
 
-/** "15–20 Des 2026" untuk rentang, atau tanggal biasa kalau satu hari. */
 export function formatRangeId(start, end) {
   const awal = fromDateKey(start);
   if (!awal) return String(start || "");
@@ -176,14 +146,13 @@ export function formatRangeId(start, end) {
   return `${hariBulan.format(awal)} – ${hariBulan.format(akhir)}${tahun}`;
 }
 
-/** "15-20 desember" / "15 s/d 20 desember 2026" → { start, end }. */
 export function parseTripDateRange(text) {
   const tulisan = String(text || "").toLowerCase();
   const tahunIni = new Date().getFullYear();
   const cocok = tulisan.match(
     new RegExp(
-      `\\b(\\d{1,2})\\s*(?:-|–|—|sampai|s/d|sd|to)\\s*(\\d{1,2})\\s+(${polaBulan})\\b(?:[,\\s]+(\\d{4}))?`
-    )
+      `\\b(\\d{1,2})\\s*(?:-|–|—|sampai|s/d|sd|to)\\s*(\\d{1,2})\\s+(${polaBulan})\\b(?:[,\\s]+(\\d{4}))?`,
+    ),
   );
   if (!cocok) return null;
 
@@ -199,23 +168,16 @@ function judulDariPrompt(prompt) {
   return String(prompt || "")
     .replace(/\b\d{4}-\d{1,2}-\d{1,2}\b/gi, " ")
     .replace(/\b\d{1,2}[/-]\d{1,2}(?:[/-]\d{2,4})?\b/g, " ")
-    .replace(
-      new RegExp(`\\b\\d{1,2}\\s+(${polaBulan})\\b(?:[,\\s]+\\d{4})?`, "gi"),
-      " "
-    )
-    .replace(
-      new RegExp(`\\b(${polaBulan})\\s+\\d{1,2}\\b(?:[,\\s]+\\d{4})?`, "gi"),
-      " "
-    )
+    .replace(new RegExp(`\\b\\d{1,2}\\s+(${polaBulan})\\b(?:[,\\s]+\\d{4})?`, "gi"), " ")
+    .replace(new RegExp(`\\b(${polaBulan})\\s+\\d{1,2}\\b(?:[,\\s]+\\d{4})?`, "gi"), " ")
     .replace(
       /\b(tolong|bikinin|bikin|buatin|rencanain|rencana|tanggal|pada|ke|dari|trip|liburan|pergi|budget|rb|ribu|hari)\b/gi,
-      " "
+      " ",
     )
     .replace(/\s+/g, " ")
     .trim();
 }
 
-/** Prefill form Schedule dari prompt chat + rencana yang sudah dibuat AI. */
 export function buildTripPrefill(prompt, plan) {
   const rentang = parseTripDateRange(prompt);
   const date = rentang?.start || parseTripDate(prompt);
@@ -236,7 +198,7 @@ export function buildTripPrefill(prompt, plan) {
         ? `Trip ke ${tempatPertama}`
         : potongan
           ? potongan.charAt(0).toUpperCase() + potongan.slice(1)
-          : `Trip ${formatRangeId(date, endDate)}`
+          : `Trip ${formatRangeId(date, endDate)}`,
     ).slice(0, 100),
     date,
     endDate,

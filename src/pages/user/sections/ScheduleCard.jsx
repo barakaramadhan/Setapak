@@ -2,15 +2,8 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import InputAll from "../../../components/ui/InputAll";
 import TripForm from "./TripForm";
-import {
-  formatDateId,
-  formatRangeId,
-  toDateKey,
-} from "../../../utils/tripDate";
-import { getItinerary } from "../../../utils/tripModules";
+import { formatRangeId, toDateKey } from "../../../utils/tripDate";
 
-// Satu kartu = satu perjalanan (bukan satu lokasi). Agenda per harinya tampil
-// di dalam kartu. Form tambah memakai TripForm yang sama dengan edit.
 export default function ScheduleCard({
   trips,
   prefill,
@@ -70,9 +63,7 @@ export default function ScheduleCard({
     setPesan("");
   };
 
-  const daftar = [...trips].sort((a, b) =>
-    String(a.date).localeCompare(String(b.date))
-  );
+  const daftar = [...trips].sort((a, b) => String(a.date).localeCompare(String(b.date)));
 
   const kata = query.trim().toLowerCase();
   const tersaring = kata
@@ -88,22 +79,11 @@ export default function ScheduleCard({
           .filter(Boolean)
           .join(" ")
           .toLowerCase()
-          .includes(kata)
+          .includes(kata),
       )
     : daftar;
   const indexAman = Math.min(halaman, Math.max(0, tersaring.length - 1));
   const tampil = tersaring[indexAman] || null;
-
-  // Agenda diambil dari modul Itinerary yang baru, dengan fallback ke format
-  // lama chat. Jadi edit di workspace langsung terlihat di sini.
-  const grupAgenda = tampil
-    ? getItinerary(tampil)
-        .map((hari) => ({
-          label: `${hari.title} · ${formatDateId(hari.date)}`,
-          items: hari.activities,
-        }))
-        .filter((grup) => grup.items.length > 0)
-    : [];
 
   return (
     <div className="mt-8">
@@ -111,7 +91,7 @@ export default function ScheduleCard({
         <h2 className="flex items-center gap-2 text-xl font-jakarta font-bold text-grey-light">
           Schedule
           {daftar.length > 0 && (
-            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[#83ADD0] px-1.5 text-xs font-semibold text-white">
+            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-arctic-blue px-1.5 text-xs font-semibold text-white">
               {daftar.length}
             </span>
           )}
@@ -178,11 +158,7 @@ export default function ScheduleCard({
               </span>
               <button
                 type="button"
-                onClick={() =>
-                  setHalaman((prev) =>
-                    Math.min(tersaring.length - 1, prev + 1)
-                  )
-                }
+                onClick={() => setHalaman((prev) => Math.min(tersaring.length - 1, prev + 1))}
                 disabled={indexAman >= tersaring.length - 1}
                 aria-label="Perjalanan berikutnya"
                 className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-grey-label/20 disabled:opacity-30"
@@ -220,8 +196,7 @@ export default function ScheduleCard({
         )}
         {!loading && daftar.length === 0 && (
           <p className="rounded-2xl border-2 border-dashed border-grey-label/60 bg-white px-3 py-4 text-sm text-grey-light/60">
-            Belum ada perjalanan. Tambah jadwal atau minta AI menyusun rencana
-            dulu.
+            Belum ada perjalanan. Tambah jadwal atau minta AI menyusun rencana dulu.
           </p>
         )}
         {!loading && daftar.length > 0 && tersaring.length === 0 && (
@@ -230,18 +205,17 @@ export default function ScheduleCard({
           </p>
         )}
 
-        {/* Hanya satu perjalanan yang tampil; yang lain lewat panah / search. */}
         {!loading && !formInitial && tampil && (
           <div className="rounded-2xl border-2 border-grey-label/80 bg-white px-3 py-3">
             <div className="flex items-start gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#83ADD0] text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-arctic-blue text-white">
                 <i className="fi fi-rr-marker pt-1 text-sm leading-none"></i>
               </span>
 
               <div className="min-w-0 flex-1">
                 <Link
                   to={`/trip/${tampil.id}`}
-                  className="block truncate text-base font-jakarta font-semibold leading-tight text-grey-light hover:text-[#6f9abf]"
+                  className="block truncate text-base font-jakarta font-semibold leading-tight text-grey-light hover:text-steel-blue"
                 >
                   {tampil.title}
                 </Link>
@@ -257,7 +231,7 @@ export default function ScheduleCard({
                     type="button"
                     onClick={() => onEditTrip(tampil)}
                     title={`Edit ${tampil.title}`}
-                    className="rounded-lg p-1.5 text-grey-light/60 hover:bg-[#83ADD0]/15 hover:text-[#6f9abf]"
+                    className="rounded-lg p-1.5 text-grey-light/60 hover:bg-arctic-blue/15 hover:text-steel-blue"
                   >
                     <i className="fi fi-rr-pencil text-sm leading-none"></i>
                   </button>
@@ -272,25 +246,6 @@ export default function ScheduleCard({
                 </button>
               </div>
             </div>
-
-            {grupAgenda.length > 0 && (
-              <div className="mt-2 border-t border-grey-label/30 pt-2 pl-10">
-                {grupAgenda.map((grup, index) => (
-                  <div key={`${grup.label}-${index}`} className="mb-1 last:mb-0">
-                    <p className="text-[11px] font-semibold text-grey-light/50">
-                      {grup.label}
-                    </p>
-                    <ul className="ml-3 list-disc text-xs leading-snug text-grey-light/80">
-                      {grup.items.map((item, itemIndex) => (
-                        <li key={`${item}-${itemIndex}`} className="truncate">
-                          {item}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
           </div>
         )}
       </div>

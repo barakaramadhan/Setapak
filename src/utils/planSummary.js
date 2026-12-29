@@ -1,6 +1,3 @@
-// Ringkasan rencana untuk pesan chat. Menampilkan hal yang membuat plan terasa
-// "dipikirkan": jam mulai, alasan pilihan, jarak antar tempat, dan cuaca nyata.
-
 export function ringkasPlan(plan) {
   if (!plan || !Array.isArray(plan.days) || !plan.days.length) return "";
 
@@ -25,7 +22,7 @@ export function ringkasPlan(plan) {
       ? `, ${g.tempatDibuang} tempat yang tidak terbukti ada dibuang`
       : "";
     bagian.push(
-      `${g.tempatTerverifikasi} tempat sudah dicocokkan ke peta nyata (OpenStreetMap)${dibuang}. Jam buka dan harga tetap cek lagi sebelum berangkat.`
+      `${g.tempatTerverifikasi} tempat sudah dicocokkan ke peta nyata (OpenStreetMap)${dibuang}. Jam buka dan harga tetap cek lagi sebelum berangkat.`,
     );
   }
   return bagian.join("\n\n");

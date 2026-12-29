@@ -11,20 +11,39 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: "Clash Display Static";
+  src: url("./assets/fonts/ClashDisplay-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+}
+
 @theme {
   --font-clash: "Clash Display", sans-serif;
+  --font-clash-static: "Clash Display Static", sans-serif;
   --font-jakarta: "Plus Jakarta Sans", sans-serif;
 
-  --color-white-new: #F3EBDD;
-  --color-dark-brown-new: #29241F;
-  --color-brown-mid: #75604A;
-  --color-light-brown-new: #C8AA78;
-  --color-grey-new: #B9B1A3;
-  --color-new-bright: #FDFDFD;
-  --color-bright-white: #FAFAFA;
+  --color-white-new: #f3ebdd;
+  --color-dark-brown-new: #29241f;
+  --color-brown-mid: #75604a;
+  --color-light-brown-new: #c8aa78;
+  --color-grey-new: #b9b1a3;
+  --color-new-bright: #fdfdfd;
+  --color-bright-white: #fafafa;
   --color-grey-light: #292929;
   --color-grey-label: #969696;
-  --color-arctic-blue: #83ADD0;
+  --color-arctic-blue: #83add0;
+  --color-steel-blue: #6f9abf;
+  --color-cream: #fff8f4;
+  --color-line: #eeeeee;
+  --color-red-muted: #ba4b40;
+  --color-dark-description: #14202f;
+  --color-crimson-muted: #b8453a;
+  --color-badge-red: #ffe6dc;
+  --color-blue-muted: #2b4c73;
+  --color-brown-muted: #d2ad72;
+  --color-dark-blue: #1e3a5a;
+  --color-blue-dark: #14202f;
 }
 
 @layer base {
@@ -43,7 +62,53 @@
   }
 }
 
-/* Cetak / Simpan PDF dari workspace trip: hanya konten rencana yang keluar. */
+/* Tema gelap (area user). Hanya menimpa variabel warna + beberapa kelas tetap. */
+body.theme-dark {
+  color-scheme: dark;
+  --color-dark-brown-new: #f3ebdd;
+  --color-brown-mid: #c8aa78;
+  --color-bright-white: #121212;
+  --color-new-bright: #181818;
+  --color-grey-light: #ececec;
+  --color-grey-label: #8f8f8f;
+}
+body.theme-dark .bg-white {
+  background-color: #1c1c1c;
+}
+body.theme-dark .bg-grey-light {
+  background-color: #3a3a3a;
+}
+body.theme-dark .bg-gray-100,
+body.theme-dark .bg-gray-200,
+body.theme-dark .bg-neutral-100 {
+  background-color: #262626;
+}
+body.theme-dark .text-gray-400,
+body.theme-dark .text-gray-500,
+body.theme-dark .text-gray-600 {
+  color: #a3a3a3;
+}
+body.theme-dark .border-gray-300,
+body.theme-dark .border-gray-400 {
+  border-color: #4a4a4a;
+}
+body.theme-dark .hover\:bg-neutral-100:hover {
+  background-color: #2c2c2c;
+}
+body.theme-dark .leaflet-popup-content-wrapper,
+body.theme-dark .leaflet-popup-tip {
+  background: #1c1c1c;
+  color: #ececec;
+}
+body.theme-dark input,
+body.theme-dark textarea,
+body.theme-dark select {
+  color: #ececec;
+}
+body.theme-dark .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9);
+}
+
 @media print {
   nav[aria-label="Modul trip planner"] {
     display: none !important;
@@ -58,4 +123,12 @@
   a {
     text-decoration: none !important;
   }
+}
+/* Latar krem khas desain Baraka, hanya di area user (landing page tidak ikut) */
+body:not(.theme-dark) .area-user {
+  --color-bright-white: #fff8f4;
+  background: #fff8f4;
+}
+body.theme-dark .logo-setapak {
+  filter: invert(1);
 }

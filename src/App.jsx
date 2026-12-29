@@ -1,61 +1,76 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import SmoothScroll from "./components/layouts/SmoothScroll";
 import GuestLayout from "./components/layouts/GuestLayout";
 import AuthLayout from "./components/layouts/AuthLayout";
 import RequireAuth from "./components/layouts/RequireAuth";
-import LandingPage from "./pages/guest/LandingPage";
+import OfflineGate from "./components/layouts/OfflineGate";
+import AboutLayout from "./components/layouts/AboutLayout";
+const LandingPage = lazy(() => import("./pages/guest/LandingPage"));
 import UserLayout from "./components/layouts/UserLayout";
-import DashboardUser from "./pages/user/DashboardUser";
-import AiChat from "./pages/user/sections/AiChat";
-import YourPlan from "./pages/user/sections/YourPlan";
-import SignIn from "./pages/auth/SignIn";
-import SignUp from "./pages/auth/SignUp";
-import TripPage from "./pages/user/TripPage";
+const DashboardUser = lazy(() => import("./pages/user/DashboardUser"));
+const AiChat = lazy(() => import("./pages/user/sections/AiChat"));
+const YourPlan = lazy(() => import("./pages/user/sections/YourPlan"));
+const SignIn = lazy(() => import("./pages/auth/SignIn"));
+const SignUp = lazy(() => import("./pages/auth/SignUp"));
+const ResetPassword = lazy(() => import("./pages/auth/ResetPassword"));
+const TripPage = lazy(() => import("./pages/user/TripPage"));
+const Settings = lazy(() => import("./pages/user/sections/Settings"));
 
-// HALAMAN AWAL SAAT DEVELOPMENT
+const About = lazy(() => import("./pages/guest/About"));
+
 const START_PAGE = "";
 
 function App() {
   return (
     <BrowserRouter>
+      <OfflineGate />
       <SmoothScroll>
-        <Routes>
-          {/* Kalau START_PAGE diisi, "/" langsung diarahkan ke sana */}
-          {START_PAGE && (
-            <Route path="/" element={<Navigate to={START_PAGE} replace />} />
-          )}
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center font-jakarta text-sm text-grey-light/60">
+              Memuat…
+            </div>
+          }
+        >
+          <Routes>
+            {START_PAGE && <Route path="/" element={<Navigate to={START_PAGE} replace />} />}
 
-          {/* Halaman untuk pengunjung (belum login) */}
-          <Route element={<GuestLayout />}>
-            {!START_PAGE && <Route path="/" element={<LandingPage />} />}
-          </Route>
+            <Route element={<GuestLayout />}>
+              {!START_PAGE && <Route path="/" element={<LandingPage />} />}
+            </Route>
 
-          {/* Halaman sign in / sign up */}
-          <Route element={<AuthLayout />}>
-            <Route path="/sign-in" element={<SignIn />} />
-            <Route path="/sign-up" element={<SignUp />} />
-            <Route path="/login" element={<SignIn />} />
-            <Route path="/signup" element={<SignUp />} />
-          </Route>
+            <Route element={<AboutLayout />}>
+              <Route path="/about" element={<About />} />
+            </Route>
 
-          {/* Halaman user: hanya bisa diakses setelah login (backend/main logic) */}
-          <Route
-            element={
-              <RequireAuth>
-                <UserLayout />
-              </RequireAuth>
-            }
-          >
-            <Route path="/dashboard" element={<DashboardUser />} />
-            <Route path="/chats" element={<AiChat />} />
-            <Route path="/plan" element={<Navigate to="/trip" replace />} />
-            {/* Trip: baraka UI for listing, main logic/workspace for detail */}
-            <Route path="/trip" element={<YourPlan />} />
-            <Route path="/trip/:id" element={<TripPage />} />
-          </Route>
+            <Route element={<AuthLayout />}>
+              <Route path="/sign-in" element={<SignIn />} />
+              <Route path="/sign-up" element={<SignUp />} />
+              <Route path="/login" element={<SignIn />} />
+              <Route path="/signup" element={<SignUp />} />
+            </Route>
 
-          <Route path="*" element={<Navigate to={START_PAGE || "/"} replace />} />
-        </Routes>
+            <Route path="/reset-password" element={<ResetPassword />} />
+
+            <Route
+              element={
+                <RequireAuth>
+                  <UserLayout />
+                </RequireAuth>
+              }
+            >
+              <Route path="/dashboard" element={<DashboardUser />} />
+              <Route path="/chats" element={<AiChat />} />
+              <Route path="/plan" element={<Navigate to="/trip" replace />} />
+              <Route path="/trip" element={<YourPlan />} />
+              <Route path="/trip/:id" element={<TripPage />} />
+              <Route path="/settings" element={<Settings />} />
+            </Route>
+
+            <Route path="*" element={<Navigate to={START_PAGE || "/"} replace />} />
+          </Routes>
+        </Suspense>
       </SmoothScroll>
     </BrowserRouter>
   );

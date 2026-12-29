@@ -1,11 +1,3 @@
-// Pengetahuan dunia SETAPAK yang dikurasi manual.
-//
-// Kenapa tidak cuma bergantung pada AI? Karena model bisa "berhalusinasi":
-// Pondok Indah Mall disebut di Bekasi, Kebun Raya Cibodas disebut di Depok,
-// Taman Safari disebut di Bekasi. Untuk kota-kota populer, jawaban diambil
-// dari daftar ini sehingga tetap konkret, tapi lokasinya pasti benar.
-// AI tetap dipakai untuk pertanyaan di luar daftar ini (harga, cuaca, dll).
-
 export const WORLD_CITIES = {
   bekasi: {
     label: "Bekasi",
@@ -22,7 +14,8 @@ export const WORLD_CITIES = {
   depok: {
     label: "Depok",
     pusat: [-6.4, 106.82],
-    intro: "Depok punya ruang hijau, tempat bersejarah, dan pusat kuliner yang enak untuk jalan-jalan santai.",
+    intro:
+      "Depok punya ruang hijau, tempat bersejarah, dan pusat kuliner yang enak untuk jalan-jalan santai.",
     places: [
       { name: "Taman Wisata Kota Depok", area: "Jl. R. Soekarno", category: "nature" },
       { name: "Alun-alun Depok", area: "Jl. R. Soekarno", category: "nature" },
@@ -115,7 +108,8 @@ export const WORLD_CITIES = {
   singapura: {
     label: "Singapura",
     pusat: [1.28, 103.85],
-    intro: "Singapura punya ikon kota modern, taman, dan tempat wisata keluarga yang terkenal di dunia.",
+    intro:
+      "Singapura punya ikon kota modern, taman, dan tempat wisata keluarga yang terkenal di dunia.",
     places: [
       { name: "Marina Bay Sands", area: "Marina Bay", category: "adventure" },
       { name: "Gardens by the Bay", area: "Marina Bay", category: "nature" },
@@ -127,7 +121,8 @@ export const WORLD_CITIES = {
   jepang: {
     label: "Jepang",
     pusat: [35.68, 139.69],
-    intro: "Jepang memadukan kuil bersejarah, kota besar, dan kuliner yang terkenal di seluruh dunia.",
+    intro:
+      "Jepang memadukan kuil bersejarah, kota besar, dan kuliner yang terkenal di seluruh dunia.",
     places: [
       { name: "Senso-ji", area: "Asakusa, Tokyo", category: "culture" },
       { name: "Shibuya Crossing", area: "Shibuya, Tokyo", category: "culture" },
@@ -232,10 +227,6 @@ const ALIAS_KOTA = {
   banten: "tangerang",
 };
 
-/**
- * Fakta lokasi yang sering salah disebut AI. Dipakai untuk menjawab terus
- * terang kalau user menanyakan sebuah tempat di kota yang salah.
- */
 export const WORLD_FACTS = [
   {
     kata: "taman safari",
@@ -298,7 +289,7 @@ export function pusatDunia() {
   return Object.fromEntries(
     Object.entries(WORLD_CITIES)
       .filter(([, kota]) => Array.isArray(kota.pusat))
-      .map(([key, kota]) => [key, kota.pusat])
+      .map(([key, kota]) => [key, kota.pusat]),
   );
 }
 
@@ -306,15 +297,15 @@ function temukanKota(normalized) {
   for (const [alias, key] of Object.entries(ALIAS_KOTA)) {
     if (new RegExp(`(^|\\s)${alias}(\\s|$)`).test(normalized)) return key;
   }
-  return Object.keys(WORLD_CITIES).find((key) =>
-    new RegExp(`(^|\\s)${key}(\\s|$)`).test(normalized)
-  ) || null;
+  return (
+    Object.keys(WORLD_CITIES).find((key) => new RegExp(`(^|\\s)${key}(\\s|$)`).test(normalized)) ||
+    null
+  );
 }
 
-/** Hormati jumlah yang diminta, mis. "3 tempat alam". */
 export function batasJumlah(teks, maks = 5) {
   const cocok = String(teks || "").match(
-    /\b([1-9]|10)\s+(tempat|wisata|rekomendasi|pilihan|tempatnya)\b/
+    /\b([1-9]|10)\s+(tempat|wisata|rekomendasi|pilihan|tempatnya)\b/,
   );
   if (!cocok) return maks;
   return Math.max(1, Math.min(maks, Number(cocok[1])));
@@ -331,7 +322,7 @@ function daftarSesuai(places, normalized, batas = 5) {
     const cocok = hasil.filter((item) =>
       minat === "nature"
         ? ["nature", "adventure", "beach"].includes(item.category)
-        : item.category === minat
+        : item.category === minat,
     );
     if (cocok.length >= 2) hasil = [...cocok, ...hasil.filter((item) => !cocok.includes(item))];
   }
@@ -339,16 +330,9 @@ function daftarSesuai(places, normalized, batas = 5) {
 }
 
 function barisTempat(places) {
-  return places
-    .map((item) => `- **${item.name}** — ${item.area}.`)
-    .join("\n");
+  return places.map((item) => `- **${item.name}** — ${item.area}.`).join("\n");
 }
 
-/**
- * Jawaban deterministik untuk kota/negara yang tidak ada di data planner lokal.
- * Mengembalikan null kalau pesan bukan soal destinasi yang dikenal, supaya
- * handler bisa memanggil AI untuk pertanyaan umum.
- */
 export function jawabanDuniaDariPesan(normalized) {
   const teks = String(normalized || "");
   const kotaKey = temukanKota(teks);

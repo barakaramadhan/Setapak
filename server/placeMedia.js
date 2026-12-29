@@ -1,9 +1,3 @@
-// Foto + titik peta tempat, GRATIS tanpa API key:
-//  - Foto: Wikipedia (pageimages) -> Wikimedia Commons. Dicari dari NAMA tempat,
-//    jadi gambar selalu sesuai nama lokasinya (bukan URL karangan AI).
-//  - Titik peta: Nominatim (OpenStreetMap).
-// Hasil disimpan di memory server supaya tidak mengulang request.
-
 const UA = { "User-Agent": "SETAPAK/1.0 (travel planner)" };
 const memo = new Map();
 
@@ -13,15 +7,22 @@ async function getJson(url, ms = 4500) {
   return res.json();
 }
 
-// Kata umum yang tidak cukup untuk membuktikan bahwa hasil pencarian
-// benar-benar tempat. Tanpa ini, "Taman Kota" bisa kena artikel tentang
-// orang/kejadian dan fotonya malah wajah pejabat.
 const KATA_UMUM = new Set([
-  "taman", "kota", "wisata", "tempat", "pusat", "jalan", "daerah",
-  "indonesia", "sekitar", "tempat", "tempatnya", "object", "file",
+  "taman",
+  "kota",
+  "wisata",
+  "tempat",
+  "pusat",
+  "jalan",
+  "daerah",
+  "indonesia",
+  "sekitar",
+  "tempat",
+  "tempatnya",
+  "object",
+  "file",
 ]);
 
-// Judul yang jelas tentang orang/kejadian, bukan destinasi.
 const JUDUL_ORANG =
   /(anies|baswedan|gubernur|menteri|presiden|wakil|wali kota|bupati|politikus|tokoh|aktivis|pemilihan|pilpres|pilkada|kampanye|demo|kunjungan|rapat|wawancara|biografi|lahir|meninggal|portrait|potret|foto bersama)/i;
 
@@ -37,8 +38,6 @@ function fotoLayak(hit, nama, kota = "") {
   if (!hit?.image) return false;
   const judul = String(hit.title || "");
   if (JUDUL_ORANG.test(judul)) return false;
-  // Nama kota tidak boleh jadi satu-satunya bukti, kalau tidak artikel
-  // "Kota Bogor" akan dipakai untuk foto "Kebun Raya Bogor".
   const kotaToken = String(kota || "")
     .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
@@ -55,14 +54,12 @@ async function wikiImage(host, query, nama, kota) {
     `&piprop=thumbnail&pithumbsize=800&inprop=url`;
   const data = await getJson(url);
   const pages = Object.values(data?.query?.pages || {}).sort(
-    (a, b) => (a.index || 0) - (b.index || 0)
+    (a, b) => (a.index || 0) - (b.index || 0),
   );
   const hit = pages.find((p) =>
-    fotoLayak({ image: p.thumbnail?.source, title: p.title }, nama, kota)
+    fotoLayak({ image: p.thumbnail?.source, title: p.title }, nama, kota),
   );
-  return hit
-    ? { image: hit.thumbnail.source, link: hit.fullurl, title: hit.title }
-    : null;
+  return hit ? { image: hit.thumbnail.source, link: hit.fullurl, title: hit.title } : null;
 }
 
 async function commonsImage(query, nama, kota) {
@@ -72,10 +69,10 @@ async function commonsImage(query, nama, kota) {
     `&prop=imageinfo&iiprop=url&iiurlwidth=800`;
   const data = await getJson(url);
   const pages = Object.values(data?.query?.pages || {}).sort(
-    (a, b) => (a.index || 0) - (b.index || 0)
+    (a, b) => (a.index || 0) - (b.index || 0),
   );
   const page = pages.find((p) =>
-    fotoLayak({ image: p.imageinfo?.[0]?.thumburl, title: p.title }, nama, kota)
+    fotoLayak({ image: p.imageinfo?.[0]?.thumburl, title: p.title }, nama, kota),
   );
   const info = page?.imageinfo?.[0];
   return info?.thumburl
@@ -83,7 +80,6 @@ async function commonsImage(query, nama, kota) {
     : null;
 }
 
-/** Foto yang cocok dengan nama tempat. null kalau benar-benar tidak ketemu. */
 export async function fotoTempat(nama, kota = "") {
   const kunci = `${nama}|${kota}`.toLowerCase();
   if (memo.has(kunci)) return memo.get(kunci);
@@ -99,9 +95,7 @@ export async function fotoTempat(nama, kota = "") {
     try {
       hasil = await coba();
       if (hasil) break;
-    } catch {
-      // lanjut ke sumber berikutnya
-    }
+    } catch {}
   }
   memo.set(kunci, hasil);
   return hasil;
@@ -109,16 +103,15 @@ export async function fotoTempat(nama, kota = "") {
 
 export function linkMaps(nama, kota = "") {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    `${nama} ${kota}`.trim()
+    `${nama} ${kota}`.trim(),
   )}`;
 }
 
-/** Titik koordinat (OSM). Dibatasi sekitar pusat kota bila diberikan. */
 export async function titikTempat(nama, kota = "", pusat = null) {
   const q = `${nama}${kota ? `, ${kota}` : ""}, Indonesia`;
   try {
     const data = await getJson(
-      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`
+      `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=${encodeURIComponent(q)}`,
     );
     const lat = Number(data?.[0]?.lat);
     const lon = Number(data?.[0]?.lon);
@@ -132,7 +125,6 @@ export async function titikTempat(nama, kota = "", pusat = null) {
   }
 }
 
-/** Satu tempat lengkap: foto + link + titik peta (paralel). */
 export async function lengkapiTempat(nama, kota = "", pusat = null, denganTitik = true) {
   const [foto, titik] = await Promise.all([
     fotoTempat(nama, kota),

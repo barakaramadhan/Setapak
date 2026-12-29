@@ -1,11 +1,9 @@
-// Handler HTTP yang dipakai dua tempat:
-// 1. Vercel Function -> api/chat.js
-// 2. Vite dev server  -> vite.config.js
-// Jadi logic-nya cuma satu, mudah dibaca dan diubah.
-
 import { createHash } from "node:crypto";
 import {
   askAI,
+  askAISequential,
+  providerAktif,
+  alasanGagalTerakhir,
   RECOMMEND_SYSTEM_PROMPT,
   SEARCH_SYSTEM_PROMPT,
   SEARCH_DETAIL_SYSTEM_PROMPT,
@@ -15,14 +13,8 @@ import {
   DEFAULT_IMAGE_FOOD,
   DEFAULT_IMAGE_OUTDOOR,
 } from "./aiProviders.js";
+import { pusatDunia, batasJumlah, WORLD_CITIES } from "./worldKnowledge.js";
 import {
-  jawabanDuniaDariPesan,
-  pusatDunia,
-  batasJumlah,
-  WORLD_CITIES,
-} from "./worldKnowledge.js";
-import {
-  recommendPlaces,
   getRecommendationCandidates,
   mapsLinkFor,
   searchCityKey,
@@ -34,16 +26,7 @@ import { fotoTempat, linkMaps } from "./placeMedia.js";
 import { googleAktif, fotoGoogle, balasanDariGoogle } from "./googlePlaces.js";
 import { geoapifyAktif } from "./geoapify.js";
 import { MODULES } from "../src/utils/tripModules.js";
-import {
-  getSavedRecommendations,
-  saveRecommendations,
-} from "./plannerStore.js";
-import {
-  pertanyaanDobel,
-  terpotong,
-  rapikanAkhir,
-  catatanKoreksi,
-} from "./qualityGuard.js";
+import { pertanyaanDobel, terpotong, rapikanAkhir, catatanKoreksi } from "./qualityGuard.js";
 import {
   kumpulkanLapangan,
   perkuatRencana,
@@ -56,26 +39,25 @@ import {
   cariFaktaLokasiFilm,
 } from "./liveKnowledge.js";
 
-// Pesan yang layak diberi data lapangan (peta nyata). Obrolan ringan tidak.
 const TOPIK_PERJALANAN =
   /(wisata|tempat|places?\b|jalan-jalan|liburan|trip|itinerar|rute|makan|kuliner|restaurant|restoran|cafe|kafe|hotel|nginap|menginap|penginapan|cuaca|biaya|budget|rencana|rekomendasi|destinasi|kunjung|dekat|murah|gratis|umroh|umrah|ibadah|masjid|mosque|pantai|beach|waterfall|gunung|museum|taman|park|zoo|aquarium|mall|market|shopping|theme park|water ?park|amusement park|attraction|landmark|places to visit|things to see|things to do|where to|where is|where are|eat|stay|berapa hari|hari di|ada apa|mau ke|pergi ke|ke sana)/i;
 const PERTANYAAN_DAFTAR_TEMPAT =
   /\b(tempat|place|wisata|restaurant|restoran|cafe|kafe|hotel|taman|park|zoo|aquarium|museum|pantai|beach|mosque|masjid|mall|market|shopping|rekomendasi|attraction|landmark|places to visit|things to see|things to do|di mana|dimana|where is|where are)\b/i;
 
-// Permintaan tempat spesifik (makan, ibadah, belanja, menginap, dll). Kalau Google Maps
-// aktif, pertanyaan seperti ini WAJIB dijawab dari hasil Google, bukan dari ingatan AI.
 const MINTA_TEMPAT =
   /\b(tempat|place|wisata|restaurant|restoran|resto|rumah makan|warung|kedai|cafe|kafe|kopi|coffee|kuliner|makan|makanan|nasi|bakso|sate|soto|ayam|padang|minang|halal|hotel|penginapan|villa|hostel|masjid|mosque|musholla|mushola|surau|taman|park|zoo|aquarium|museum|pantai|beach|air terjun|waterfall|mall|market|pasar|toko|supermarket|oleh oleh|souvenir|atm|apotek|rumah sakit|bandara|stasiun|rekomendasi|attraction|landmark|places to visit|things to do|nongkrong|tongkrongan|dekat|terdekat|nearby)\b/i;
 
-/**
- * Ubah pesan user jadi kueri Google Maps. Kata basa-basi dibuang; kalau pesan tidak
- * menyebut lokasi, tujuan dari profil trip ditempel supaya pencarian tidak melenceng.
- */
 export function kueriGoogle(message = "", fakta = null) {
   let q = String(message || "")
     .replace(/[?!]+/g, " ")
-    .replace(/\b(bro|bang|brother|sis|kak|min|sih|dong|deh|nih|tuh|ya|yah|kan|gak|nggak|tolong|please|pls|plis|kira kira|kira-kira|bisa gak|bisa tidak|boleh tau|boleh tahu)\b/gi, " ")
-    .replace(/\b(kasih(?:\s?tahu|\s?tau)?|carikan|cariin|cari|sebutkan|sebutin|tunjukkan|tunjukin|rekomendasikan|rekomendasiin)\s+(?:aku|saya|gue|gw)?/gi, " ")
+    .replace(
+      /\b(bro|bang|brother|sis|kak|min|sih|dong|deh|nih|tuh|ya|yah|kan|gak|nggak|tolong|please|pls|plis|kira kira|kira-kira|bisa gak|bisa tidak|boleh tau|boleh tahu)\b/gi,
+      " ",
+    )
+    .replace(
+      /\b(kasih(?:\s?tahu|\s?tau)?|carikan|cariin|cari|sebutkan|sebutin|tunjukkan|tunjukin|rekomendasikan|rekomendasiin)\s+(?:aku|saya|gue|gw)?/gi,
+      " ",
+    )
     .replace(/\s+/g, " ")
     .trim()
     .slice(0, 150);
@@ -85,7 +67,6 @@ export function kueriGoogle(message = "", fakta = null) {
   return q;
 }
 
-/** Teks yang HANYA ditulis user (bukan jawaban AI), dipakai membaca kebutuhan. */
 function teksUser(history = [], message = "") {
   return [
     ...history.filter((h) => (h?.role || "user") === "user").map((h) => h?.text || ""),
@@ -96,8 +77,6 @@ function teksUser(history = [], message = "") {
 const RATE_WINDOW = 60 * 1000; // 1 menit
 const RATE_LIMIT = 10; // maksimal 10 request/menit per IP
 
-// Tidak ada cache jawaban: setiap prompt selalu diproses AI.
-// Data terverifikasi tetap dipakai, tetapi sebagai KONTEKS, bukan jawaban jadi.
 const requests = new Map(); // ip -> { count, resetAt }
 
 function send(res, status, payload) {
@@ -106,7 +85,6 @@ function send(res, status, payload) {
   res.end(JSON.stringify(payload));
 }
 
-// Vercel sudah mengurai body, Vite belum. Tangani keduanya.
 function readJson(req) {
   if (req.body && typeof req.body === "object") return Promise.resolve(req.body);
   if (typeof req.body === "string") return Promise.resolve(JSON.parse(req.body));
@@ -145,10 +123,8 @@ function fallbackReply() {
 }
 
 /* ------------------------------------------------------------------ */
-/* Mode Searching & Planning                                           */
 /* ------------------------------------------------------------------ */
 
-// AI kadang membungkus JSON array dengan ```json ... ``` atau kalimat pembuka.
 function bacaJsonArrayAI(text) {
   const mulai = String(text || "").indexOf("[");
   if (mulai === -1) return null;
@@ -168,7 +144,6 @@ const infoModul = (id) => {
   return m ? { id: m.id, no: m.no, name: m.name } : null;
 };
 
-// Fallback kalau AI sedang gagal: tetap 3 modul paling dasar, bukan teks acak.
 const FIELD_DEFAULT = [
   {
     key: "tema",
@@ -228,19 +203,23 @@ function parsePlanFields(text) {
   const bersih = raw
     .slice(0, 5)
     .map((item) => {
-      const key = String(item?.key || "").trim().slice(0, 24);
-      const label = String(item?.label || "").trim().slice(0, 90);
+      const key = String(item?.key || "")
+        .trim()
+        .slice(0, 24);
+      const label = String(item?.label || "")
+        .trim()
+        .slice(0, 90);
       return {
         key,
         module: bersihkanModul(item?.module, key, label),
         label,
-        type: ["text", "number", "date", "select"].includes(item?.type)
-          ? item.type
-          : "text",
-        reason: String(item?.reason || "").trim().slice(0, 60),
-        placeholder: String(item?.placeholder || "").trim().slice(0, 60),
-        // Pilihan cepat juga dari AI, untuk semua tipe field — bukan contoh
-        // hardcoded di browser.
+        type: ["text", "number", "date", "select"].includes(item?.type) ? item.type : "text",
+        reason: String(item?.reason || "")
+          .trim()
+          .slice(0, 60),
+        placeholder: String(item?.placeholder || "")
+          .trim()
+          .slice(0, 60),
         ...(Array.isArray(item.options) && item.options.length
           ? { options: item.options.slice(0, 6).map((o) => String(o).slice(0, 40)) }
           : {}),
@@ -251,18 +230,16 @@ function parsePlanFields(text) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Profil trip: satu-satunya "ingatan" tentang data yang sudah ada      */
 /* ------------------------------------------------------------------ */
-// Browser mengirim profil hasil extractTripFacts() dari SEMUA pesan user.
-// Server memakainya untuk menolak pertanyaan dobel dan memberi konteks ke AI.
-// Kalau client lama tidak mengirim profil, semua logika masih jalan seperti
-// sebelumnya lewat regex pada riwayat.
 
 function bersihkanFakta(raw = {}) {
   if (!raw || typeof raw !== "object") return null;
   const daftar = (nilai, batas = 8) =>
     Array.isArray(nilai)
-      ? nilai.slice(0, batas).map((item) => String(item).slice(0, 40)).filter(Boolean)
+      ? nilai
+          .slice(0, batas)
+          .map((item) => String(item).slice(0, 40))
+          .filter(Boolean)
       : [];
   const teks = (nilai, batas = 80) =>
     typeof nilai === "string" ? nilai.trim().slice(0, batas) : null;
@@ -274,7 +251,7 @@ function bersihkanFakta(raw = {}) {
           Object.entries(raw.daysByDestination)
             .filter(([nama]) => destinations.includes(nama))
             .map(([nama, hari]) => [String(nama).slice(0, 40), Number(hari)])
-            .filter(([, hari]) => Number.isInteger(hari) && hari > 0 && hari <= 30)
+            .filter(([, hari]) => Number.isInteger(hari) && hari > 0 && hari <= 30),
         )
       : {};
 
@@ -289,11 +266,16 @@ function bersihkanFakta(raw = {}) {
     budgetScope: ["per orang", "total perjalanan"].includes(raw.budgetScope)
       ? raw.budgetScope
       : null,
+    budgetTicket: ["tanpa tiket", "termasuk tiket"].includes(raw.budgetTicket)
+      ? raw.budgetTicket
+      : null,
     food: teks(raw.food, 60),
     purpose: teks(raw.purpose, 40),
     tema: teks(raw.tema, 40),
     companions: teks(raw.companions, 40),
     specialNeeds: teks(raw.specialNeeds, 120),
+    origin: teks(raw.origin, 60),
+    originSource: ["user", "home"].includes(raw.originSource) ? raw.originSource : null,
     knownKeys: daftar(raw.knownKeys),
     knownModules: daftar(raw.knownModules),
   };
@@ -314,6 +296,13 @@ function formatFakta(fakta) {
   const baris = [];
   const tujuan = fakta.destinationLabel || fakta.destinations.join(" + ");
   if (tujuan) baris.push(`- Tujuan: ${tujuan}`);
+  if (fakta.origin) {
+    baris.push(
+      fakta.originSource === "home"
+        ? `- Berangkat dari: ${fakta.origin} (lokasi rumah user yang tersimpan; user tidak menyebut asal lain). JANGAN tanya kota asal lagi. Hitung moda transport, waktu tempuh, dan biaya perjalanan dari ${fakta.origin}.`
+        : `- Berangkat dari: ${fakta.origin} (disebut user). Hitung transport dan waktu tempuh dari sana.`,
+    );
+  }
   if (fakta.days) baris.push(`- Durasi: ${fakta.days} hari`);
   const durasiTujuan = Object.entries(fakta.daysByDestination || {})
     .map(([nama, hari]) => `${nama} ${hari} hari`)
@@ -324,12 +313,18 @@ function formatFakta(fakta) {
   if (fakta.budget) {
     baris.push(`- Budget: ${fakta.budget}${fakta.budgetScope ? ` (${fakta.budgetScope})` : ""}`);
   }
+  if (fakta.budgetTicket) {
+    baris.push(
+      `- Cakupan budget: ${fakta.budgetTicket === "tanpa tiket" ? "TANPA tiket pesawat (jangan masukkan tiket pesawat ke total budget; tampilkan perkiraannya terpisah)" : "SUDAH termasuk tiket pesawat (masukkan tiket pergi-pulang ke total budget)"}`,
+    );
+  }
   if (fakta.food) baris.push(`- Makanan: ${fakta.food}`);
   if (fakta.purpose) baris.push(`- Karakter perjalanan: ${fakta.purpose}`);
   if (fakta.tema) baris.push(`- Tema/gaya: ${fakta.tema}`);
   if (fakta.companions) baris.push(`- Pendamping: ${fakta.companions}`);
   if (fakta.specialNeeds) baris.push(`- Kebutuhan khusus/kesehatan: ${fakta.specialNeeds}`);
-  if (fakta.knownKeys.length) baris.push(`- Topik yang sudah diketahui: ${fakta.knownKeys.join(", ")}`);
+  if (fakta.knownKeys.length)
+    baris.push(`- Topik yang sudah diketahui: ${fakta.knownKeys.join(", ")}`);
   if (!baris.length) return "";
 
   return (
@@ -358,35 +353,56 @@ function topikSudahAda(key = "", knownKeys = []) {
   return knownKeys.some((kunci) => KUNCI_TOPIK[kunci]?.test(nilai));
 }
 
-/** Searching yang sebenarnya minta riset rencana (bukan tanya fakta singkat). */
 function butuhRiset(normalized = "", fakta = null) {
   const teks = String(normalized || "");
   const durasi =
-    Boolean(fakta?.days && fakta.days >= 3) ||
-    /\b([3-9]|10)\s*(hari|days?|minggu)\b/.test(teks);
+    Boolean(fakta?.days && fakta.days >= 3) || /\b([3-9]|10)\s*(hari|days?|minggu)\b/.test(teks);
   const kataRencana =
-    /(rencanain|rencana|itinerary|bantu susun|bikin jadwal|kasih saran|sarankan|bantu atur)/.test(teks);
+    /(rencanain|rencana|itinerary|bantu susun|bikin jadwal|kasih saran|sarankan|bantu atur)/.test(
+      teks,
+    );
   const topikRencana =
     /(budget|anggaran|biaya|makan|kuliner|hotel|akomodasi|transport|tiket|hari)/.test(teks);
   return durasi && (kataRencana || topikRencana);
 }
 
 /* ------------------------------------------------------------------ */
-/* Verifikasi pilihan jawaban dari AI                                   */
 /* ------------------------------------------------------------------ */
-// AI bebas merangkai pertanyaan & pilihan, tapi pilihannya tetap dicek
-// terhadap data kurasi. Tujuannya: trip ke Jepang tidak boleh ditawari
-// Bogor/Jogja/Bandung/Bali, dan tidak boleh muncul nama tempat karangan.
 
 const KOTA_LOKAL = [
-  "bogor", "jogja", "yogyakarta", "bandung", "bali", "jakarta",
-  "depok", "bekasi", "malang", "semarang", "surabaya", "kuta",
+  "bogor",
+  "jogja",
+  "yogyakarta",
+  "bandung",
+  "bali",
+  "jakarta",
+  "depok",
+  "bekasi",
+  "malang",
+  "semarang",
+  "surabaya",
+  "kuta",
 ];
 
 const NEGERI_LUAR = [
-  "amerika", "usa", "palestina", "makkah", "mekah", "mecca", "arab",
-  "jepang", "japan", "singapura", "malaysia", "thailand", "korea",
-  "china", "eropa", "australia", "turki", "mesir",
+  "amerika",
+  "usa",
+  "palestina",
+  "makkah",
+  "mekah",
+  "mecca",
+  "arab",
+  "jepang",
+  "japan",
+  "singapura",
+  "malaysia",
+  "thailand",
+  "korea",
+  "china",
+  "eropa",
+  "australia",
+  "turki",
+  "mesir",
 ];
 
 export function konteksTujuan(history = [], message = "", fakta = null) {
@@ -398,7 +414,6 @@ export function konteksTujuan(history = [], message = "", fakta = null) {
     .toLowerCase();
   const tujuanFakta = Array.isArray(fakta?.destinations) ? fakta.destinations.join(" ") : "";
   const seluruhPesanUser = `${gabung} ${tujuanFakta}`.trim();
-  // Kota luar negeri (kunci worldKnowledge) lebih dulu.
   const luar = Object.keys(WORLD_CITIES).find((k) => seluruhPesanUser.includes(k));
   if (luar) return { key: luar, luarNegeri: !KOTA_LOKAL.includes(luar) };
   const negeri = NEGERI_LUAR.find((k) => seluruhPesanUser.includes(k));
@@ -419,8 +434,10 @@ function tokenTerverifikasi(kota) {
         .forEach((a) => tokens.add(normalizeText(a)));
     });
   }
-  [...getRecommendationCandidates("in", kota), ...getRecommendationCandidates("near", kota)]
-    .forEach((p) => tokens.add(normalizeText(p.name)));
+  [
+    ...getRecommendationCandidates("in", kota),
+    ...getRecommendationCandidates("near", kota),
+  ].forEach((p) => tokens.add(normalizeText(p.name)));
   return tokens;
 }
 
@@ -434,14 +451,11 @@ function verifikasiOpsi(options = [], tujuan = {}) {
     if (!teks || teks.length > 70) continue;
     const norm = normalizeText(teks);
 
-    // 1. Jangan tawarkan kota Indonesia kalau tujuannya luar negeri.
     if (luarNegeri && KOTA_LOKAL.some((k) => norm.includes(k))) continue;
 
-    // 2. Kalau opsi itu nama tempat/kota yang dikenal data kurasi tapi bukan
-    //    milik tujuan ini, tolak (anti halusinasi lintas destinasi).
     if (tokens) {
       const namaDikenal = Object.values(WORLD_CITIES).some((c) =>
-        c.places.some((p) => normalizeText(p.name) === norm)
+        c.places.some((p) => normalizeText(p.name) === norm),
       );
       const kotaDikenal = [...KOTA_LOKAL, ...Object.keys(WORLD_CITIES)].some((k) => norm === k);
       if ((namaDikenal || kotaDikenal) && !tokens.has(norm)) continue;
@@ -452,10 +466,7 @@ function verifikasiOpsi(options = [], tujuan = {}) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Jangan bertanya dua kali                                             */
 /* ------------------------------------------------------------------ */
-// Obrolan di mode Planning sudah mengumpulkan budget, waktu, dan tema.
-// Saat form 15 modul dibuka, data itu tidak boleh ditanyakan lagi.
 
 const BULAN =
   "januari|februari|maret|april|mei|juni|juli|agustus|september|oktober|november|desember";
@@ -468,21 +479,32 @@ function infoSudahDijawab(history = [], fakta = null) {
     .toLowerCase();
   const dariTeks = {
     budget: /budget|anggaran|rp\.?\s*\d|\d+\s*(juta|rb|ribu)|biaya|uang/.test(teks),
-    waktu: new RegExp(`\\d+\\s*(hari|malam|minggu)|${BULAN}|tanggal|kapan|mulai|durasi|akhir tahun|tahun baru|natal|lebaran`).test(teks),
-    tema: /santai|keluarga|petualangan|kuliner|budaya|romantis|bulan madu|honeymoon|berdua|istri|suami|pasangan|tema|menikmati/.test(teks),
-    safety: /kebutuhan khusus|kondisi kesehatan|alergi|hamil|disabilitas|kursi roda|lansia|medis|darurat/.test(teks),
+    waktu: new RegExp(
+      `\\d+\\s*(hari|malam|minggu)|${BULAN}|tanggal|kapan|mulai|durasi|akhir tahun|tahun baru|natal|lebaran`,
+    ).test(teks),
+    tema: /santai|keluarga|petualangan|kuliner|budaya|romantis|bulan madu|honeymoon|berdua|istri|suami|pasangan|tema|menikmati/.test(
+      teks,
+    ),
+    safety:
+      /kebutuhan khusus|kondisi kesehatan|alergi|hamil|disabilitas|kursi roda|lansia|medis|darurat/.test(
+        teks,
+      ),
   };
   if (!fakta) return dariTeks;
 
   const known = new Set(fakta.knownKeys || []);
   return {
     budget: dariTeks.budget || known.has("budget"),
-    waktu: dariTeks.waktu || Boolean(fakta.days || fakta.startDate || fakta.occasion) || known.has("durasi"),
+    waktu:
+      dariTeks.waktu ||
+      Boolean(fakta.days || fakta.startDate || fakta.occasion) ||
+      known.has("durasi"),
     tema: dariTeks.tema || known.has("tema"),
     makanan: known.has("makanan"),
     safety: dariTeks.safety || known.has("safety") || Boolean(fakta.specialNeeds),
     dokumen: known.has("dokumen"),
     transport: known.has("transport"),
+    asal: known.has("asal"),
     akomodasi: known.has("akomodasi"),
   };
 }
@@ -502,8 +524,6 @@ function fieldsTanpaPengulangan(fields = [], history = [], fakta = null) {
     accommodation: Boolean(sudah.akomodasi),
   };
 
-  // Satu modul hanya boleh ditanyakan sekali. Modul yang sudah ada di profil
-  // (atau kuncinya sudah disebut user) dibuang sebelum fallback dihitung.
   const unik = [];
   for (const field of fields) {
     const modul = field.module?.id;
@@ -517,23 +537,20 @@ function fieldsTanpaPengulangan(fields = [], history = [], fakta = null) {
   const hasil = [...unik];
   for (const field of fieldLanjutan(history, unik, fakta)) {
     if (hasil.length >= 5) break;
-    if (hasil.some((item) => item.module?.id === field.module?.id || item.key === field.key)) continue;
+    if (hasil.some((item) => item.module?.id === field.module?.id || item.key === field.key))
+      continue;
     hasil.push(field);
   }
   return hasil;
 }
 
-// Cadangan pintar: isi slot dengan modul yang MASIH kurang, bukan mengulang
-// tema/durasi/budget. Ikut menyesuaikan konteks (luar negeri -> dokumen).
 function fieldLanjutan(history = [], yangAda = [], fakta = null) {
   const tujuan = konteksTujuan(history, "", fakta);
   const sudah = infoSudahDijawab(history, fakta);
-  const dipakai = new Set([
-    ...yangAda.map((f) => f.module?.id),
-    ...(fakta?.knownModules || []),
-  ]);
+  const dipakai = new Set([...yangAda.map((f) => f.module?.id), ...(fakta?.knownModules || [])]);
   const knownKeys = fakta?.knownKeys || [];
-  const romantis = fakta?.tema === "romantis" || /romantis|honeymoon|bulan madu/.test(teksUser(history, ""));
+  const romantis =
+    fakta?.tema === "romantis" || /romantis|honeymoon|bulan madu/.test(teksUser(history, ""));
   const calon = [
     {
       key: "safety",
@@ -607,31 +624,25 @@ function parsePlanJson(text, fakta = null) {
   try {
     const raw = bacaJsonAI(text);
     if (!raw || !Array.isArray(raw.days) || raw.days.length === 0) return null;
-    // Trip 10 hari harus tetap 10 hari — batas lama 7 memotong rencana user.
     const batasHari = fakta?.days ? Math.min(14, fakta.days) : 14;
     return {
       city: String(raw.city || "").slice(0, 80),
       days: raw.days.slice(0, batasHari).map((hari, index) => ({
         title: String(hari?.title || `Hari ${index + 1}`).slice(0, 60),
-        places: (Array.isArray(hari?.places) ? hari.places : [])
-          .slice(0, 3)
-          .map((tempat) => ({
-            name: String(tempat?.name || "Tempat wisata").slice(0, 80),
-            category: String(tempat?.category || "lainnya").slice(0, 20),
-            cost: Math.max(0, Number(tempat?.cost) || 0),
-            durationHours: Math.max(1, Number(tempat?.durationHours) || 2),
-            address: String(tempat?.address || "").slice(0, 140),
-            ref: tempat?.ref ? String(tempat.ref).slice(0, 8) : null,
-            why: String(tempat?.why || "").slice(0, 100),
-            startTime: /^\d{1,2}:\d{2}$/.test(String(tempat?.startTime || ""))
-              ? String(tempat.startTime)
-              : "",
-          })),
+        places: (Array.isArray(hari?.places) ? hari.places : []).slice(0, 3).map((tempat) => ({
+          name: String(tempat?.name || "Tempat wisata").slice(0, 80),
+          category: String(tempat?.category || "lainnya").slice(0, 20),
+          cost: Math.max(0, Number(tempat?.cost) || 0),
+          durationHours: Math.max(1, Number(tempat?.durationHours) || 2),
+          address: String(tempat?.address || "").slice(0, 140),
+          ref: tempat?.ref ? String(tempat.ref).slice(0, 8) : null,
+          why: String(tempat?.why || "").slice(0, 100),
+          startTime: /^\d{1,2}:\d{2}$/.test(String(tempat?.startTime || ""))
+            ? String(tempat.startTime)
+            : "",
+        })),
       })),
       totalCost: Math.max(0, Number(raw.totalCost) || 0),
-      // Modul tambahan (transport/makanan/dokumen/budget) diteruskan ke
-      // normalizePlan() di browser supaya plan yang tersimpan tidak hanya
-      // berisi daftar tempat.
       ...(raw.modules && typeof raw.modules === "object" ? { modules: raw.modules } : {}),
       createdAt: new Date().toISOString(),
     };
@@ -641,6 +652,7 @@ function parsePlanJson(text, fakta = null) {
 }
 
 export function rencanaSesuaiPembagian(plan, fakta, lapangan) {
+  if (!rencanaSesuaiTujuan(plan, fakta)) return false;
   const pembagian = Object.entries(fakta?.daysByDestination || {});
   if (pembagian.length < 2) return true;
 
@@ -659,9 +671,7 @@ export function rencanaSesuaiPembagian(plan, fakta, lapangan) {
           const rujukan = item.ref ? lapangan.byId.get(String(item.ref).toUpperCase()) : null;
           return (
             rujukan &&
-            [rujukan.kota, rujukan.indukNegara].some(
-              (nama) => normalizeText(nama || "") === tujuan
-            )
+            [rujukan.kota, rujukan.indukNegara].some((nama) => normalizeText(nama || "") === tujuan)
           );
         });
       if (!semuaSesuai) return false;
@@ -669,6 +679,20 @@ export function rencanaSesuaiPembagian(plan, fakta, lapangan) {
     }
   }
   return true;
+}
+
+export function rencanaSesuaiTujuan(plan, fakta) {
+  const destinations = Array.isArray(fakta?.destinations) ? fakta.destinations : [];
+  if (!destinations.length) return true;
+
+  const city = normalizeText(plan?.city || "");
+  return Boolean(
+    city &&
+    destinations.every((destination) => {
+      const target = normalizeText(destination).replace(/^gunung\s+/, "");
+      return target && city.includes(target);
+    }),
+  );
 }
 
 function beriLabelPembagian(plan, fakta) {
@@ -690,22 +714,28 @@ function beriLabelPembagian(plan, fakta) {
     .map(([destinasi]) => destinasi)
     .filter((destinasi) => !normalizeText(plan.city).includes(normalizeText(destinasi)));
   if (hilang.length) {
-    plan.city = `${plan.city ? `${plan.city} (` : ""}${hilang.join(" & ")}${plan.city ? ")" : ""}`.slice(0, 80);
+    plan.city =
+      `${plan.city ? `${plan.city} (` : ""}${hilang.join(" & ")}${plan.city ? ")" : ""}`.slice(
+        0,
+        80,
+      );
   }
   return plan;
 }
 
-/**
- * Cadangan kalau AI lupa mengirim penanda <<SIAP>>: obrolan dianggap cukup
- * ketika tujuan + durasi/tanggal + (budget atau minat) sudah disebut user.
- */
+export const MINTA_BUAT_PLAN =
+  /\b(buat(?:kan|in)?|bikin(?:kan|in)?|susun(?:kan)?|rancang(?:kan)?|create|generate|make)\b[^.\n]{0,40}\b(plan(?:ning)?|rencana|itinerary|jadwal|trip)\b/i;
+
 function siapDariObrolan(history, message, fakta = null) {
+  if (MINTA_BUAT_PLAN.test(String(message || ""))) return true;
   if (fakta) {
     const adaTujuan = fakta.destinations.length > 0 || fakta.knownKeys.includes("kota");
     const adaWaktu = Boolean(fakta.days || fakta.startDate) || fakta.knownKeys.includes("durasi");
     const adaMinat = Boolean(
-      fakta.budget || fakta.food || fakta.tema ||
-      fakta.knownKeys.some((key) => ["budget", "makanan", "tema"].includes(key))
+      fakta.budget ||
+      fakta.food ||
+      fakta.tema ||
+      fakta.knownKeys.some((key) => ["budget", "makanan", "tema"].includes(key)),
     );
     if (adaTujuan && adaWaktu && adaMinat) return true;
   }
@@ -719,23 +749,17 @@ function siapDariObrolan(history, message, fakta = null) {
   const gabung = userText.join(" ").toLowerCase();
   const adaWaktu =
     /\b\d{1,2}\s*(hari|days?)\b|\b(besok|lusa|weekend)\b|\d{4}-\d{1,2}-\d{1,2}|\b(jan|feb|mar|apr|mei|jun|jul|agu|sep|okt|nov|des)[a-z]*\b/.test(
-      gabung
+      gabung,
     );
   const adaBudgetAtauMinat =
     /\b(rb|ribu|juta|budget|rp|alam|nature|kuliner|food|budaya|culture|pantai|beach|gunung|museum|candi)\b/.test(
-      gabung
+      gabung,
     );
   const adaTujuan =
-    /\b(kota|ke\s+[a-z]|[a-z]+\s+(kota|city)|trip|liburan|wisata|perjalanan)\b/.test(
-      gabung
-    );
+    /\b(kota|ke\s+[a-z]|[a-z]+\s+(kota|city)|trip|liburan|wisata|perjalanan)\b/.test(gabung);
   return adaWaktu && adaBudgetAtauMinat && adaTujuan;
 }
 
-/**
- * OpenStreetMap / Nominatim = geocoding GRATIS tanpa API key.
- * Dipakai supaya peta yang ditampilkan detail dan tidak butuh billing Google.
- */
 const PUSAT_KOTA = {
   bogor: [-6.6, 106.8],
   yogyakarta: [-7.8, 110.36],
@@ -754,7 +778,6 @@ function embedDenganMarker(lat, lon, lebar = 0.015) {
   return `https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&layer=mapnik&marker=${lat.toFixed(5)}%2C${lon.toFixed(5)}`;
 }
 
-/** Cari satu titik di Nominatim; tolak hasil yang jauh dari kota yang diminta. */
 async function cariTitik(query, pusat) {
   try {
     const response = await fetch(
@@ -765,7 +788,7 @@ async function cariTitik(query, pusat) {
           "Accept-Language": "id",
         },
         signal: AbortSignal.timeout(4000),
-      }
+      },
     );
     if (!response.ok) throw new Error(`Nominatim ${response.status}`);
     const data = await response.json();
@@ -782,7 +805,6 @@ async function cariTitik(query, pusat) {
   }
 }
 
-/** Lengkapi satu nama tempat dengan koordinat & embed peta OpenStreetMap. */
 async function petaUntuk(nama, label = "", pusat = null) {
   const konteks = [label, "Indonesia"].filter(Boolean).join(", ");
   const osmUrl = `https://www.openstreetmap.org/search?query=${encodeURIComponent(`${nama}, ${konteks}`)}`;
@@ -805,22 +827,10 @@ async function petaUntuk(nama, label = "", pusat = null) {
   };
 }
 
-/**
- * Nama yang jelas-jelas bukan destinasi wisata. Dipakai supaya jawaban AI
- * yang mengarang "Pegadaian", "bank", dll. tidak ikut masuk ke peta.
- */
 const NAMA_SAMPAH =
   /\b(pegadaian|bank|atm|kantor|sekolah|kampus|rumah sakit|apotek|spbu|pom bensin|pinjaman|kredit|promo|diskon|jasa|toko hardware|mall|plaza)\b/i;
 
-/**
- * AI tidak selalu patuh menulis baris LOKASI:. Kalau tidak ada, ambil nama
- * tempat dari daftar jawaban; kalau tetap kosong, pakai data planner lokal.
- * Dengan begini toggle "Peta" hampir pasti menampilkan peta.
- */
 function namaTempatFallback(reply, kota, diperbolehkan = null) {
-  // Hanya baris daftar (- / 1.) yang dianggap nama tempat. Judul, pertanyaan,
-  // dan catatan DILARANG masuk kartu peta — kalau tidak, tiap kalimat jadi
-  // kartu "Lihat tempat" seperti yang terjadi pada rencana Jepang.
   const dariJawaban = String(reply || "")
     .split("\n")
     .map((baris) => {
@@ -838,9 +848,9 @@ function namaTempatFallback(reply, kota, diperbolehkan = null) {
         !/\?$/.test(nama) &&
         !NAMA_SAMPAH.test(nama) &&
         !/^(LOKASI|Catatan|Tips|Kesimpulan|Perencanaan|Rencana|Ringkasan|Checklist|Kota|Tanggal|Budget)\b/i.test(
-          nama
+          nama,
         ) &&
-        (!diperbolehkan || diperbolehkan.includes(nama))
+        (!diperbolehkan || diperbolehkan.includes(nama)),
     )
     .slice(0, 4);
   if (dariJawaban.length) return dariJawaban;
@@ -871,14 +881,8 @@ function areaDariPesan(normalized) {
   return Object.keys(AREA_KOTA).find((area) => normalized.includes(area)) || null;
 }
 
-/**
- * Kandidat terverifikasi untuk satu kota. Diurutkan: sesuai area yang disebut
- * user (mis. Kuta), lalu yang paling relevan dengan minat, lalu rating tertinggi.
- */
 function kandidatTerverifikasi(kotaKey, normalized) {
-  const areaMode = /\b(sekitar|luar kota|near|sekitar kota)\b/.test(normalized)
-    ? "near"
-    : "in";
+  const areaMode = /\b(sekitar|luar kota|near|sekitar kota)\b/.test(normalized) ? "near" : "in";
   const gabung = [
     ...getRecommendationCandidates(areaMode, kotaKey),
     ...getRecommendationCandidates(areaMode === "in" ? "near" : "in", kotaKey),
@@ -889,7 +893,7 @@ function kandidatTerverifikasi(kotaKey, normalized) {
   let hasil = unik;
   if (area) {
     const sesuai = unik.filter((item) =>
-      `${item.name} ${item.address}`.toLowerCase().includes(area)
+      `${item.name} ${item.address}`.toLowerCase().includes(area),
     );
     if (sesuai.length) hasil = [...sesuai, ...unik.filter((item) => !sesuai.includes(item))];
   }
@@ -903,14 +907,13 @@ function kandidatTerverifikasi(kotaKey, normalized) {
     const cocok = hasil.filter((item) =>
       minat === "alam"
         ? ["nature", "adventure", "beach"].includes(item.category)
-        : item.category === minat
+        : item.category === minat,
     );
     if (cocok.length >= 2) hasil = [...cocok, ...hasil.filter((item) => !cocok.includes(item))];
   }
   return { daftar: hasil, area };
 }
 
-/** Jawaban Searching untuk kota yang datanya tersedia: 100% dari data lokal. */
 function balasanKotaTerverifikasi(kotaKey, normalized) {
   const label = cityLabels[kotaKey] || kotaKey;
   const { daftar, area } = kandidatTerverifikasi(kotaKey, normalized);
@@ -920,7 +923,7 @@ function balasanKotaTerverifikasi(kotaKey, normalized) {
   const baris = atas
     .map(
       (item) =>
-        `- **${item.name}** - ${item.address}. Rating **${Number(item.rating).toFixed(1)}/5**.`
+        `- **${item.name}** - ${item.address}. Rating **${Number(item.rating).toFixed(1)}/5**.`,
     )
     .join("\n");
 
@@ -933,11 +936,8 @@ function balasanKotaTerverifikasi(kotaKey, normalized) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Data kurasi = KONTEKS AI (bukan jawaban jadi)                        */
 /* ------------------------------------------------------------------ */
 
-// Ditempel ke system prompt. AI tetap yang merangkai kalimat, tetapi tidak
-// boleh mengarang nama tempat/lokasi di luar data yang dikirim server.
 const GROUND_ATURAN = `
 Untuk rekomendasi atau klaim tentang tempat wisata, restoran, hotel, atau POI lain, gunakan hanya nama dan lokasi yang tercantum di DATA LAPANGAN OpenStreetMap. Jangan mengambil nama tempat dari ingatan model atau daftar kurasi non-peta. Jika tempat tidak ditemukan di peta, katakan "belum terverifikasi di data peta"; jangan menyimpulkan bahwa tempat itu pasti tidak ada.
 DATA TERVERIFIKASI SETAPAK dan pengetahuan umum bukan sumber pengganti untuk nama POI. DATA SUMBER khusus (mis. sumber film) hanya boleh dipakai untuk fakta non-POI yang memang tertulis di sana.
@@ -945,23 +945,23 @@ Untuk fakta yang tidak bisa diberikan peta (mis. harga, visa, atau jam operasion
 Ikuti "CARA PAKAI DATA LAPANGAN" dan blok KEBUTUHAN bila ada.
 Tetap jawab ramah dan pakai format Markdown yang diminta system prompt. Ikuti panjang jawaban yang ditentukan system prompt (boleh panjang untuk riset rencana).`;
 
-// Cadangan saat data peta kosong: jangan menyerah, cari di web (Gemini/Groq punya search bawaan)
-// dan jawab dari hasil web yang benar-benar ada.
 const WEB_TEMPAT_PROMPT = `Kamu asisten perjalanan SETAPAK. Data peta untuk permintaan ini KOSONG, jadi CARI DI WEB sekarang dan jawab dari hasil pencarian.
 Beri sampai 5 tempat nyata (hotel/restoran/wisata sesuai permintaan) dengan format "- **Nama persis** — area/kota; info singkat dari sumber (kisaran harga bila ada)".
 ATURAN: nama harus benar-benar muncul di hasil web; jangan mengarang nama, alamat, harga, atau jam buka. Kelas bintang hotel hanya disebut jika sumber menyatakannya; kalau tidak, tulis "kelas bintang perlu dicek". Kalau yang terverifikasi kurang dari 5, tampilkan yang ada dan katakan jujur — jangan menolak mentah-mentah.
 Akhiri satu kalimat: harga & ketersediaan bisa berubah, cek lagi di Google Maps/situs resmi. Jangan menulis baris "LOKASI:". Bahasa sama dengan user, maksimal 200 kata, pakai "- " dan **tebal**, tanpa tabel dan tanpa "#".`;
 
-// Data peta dianggap KOSONG kalau tidak ada satu pun tempat yang sejenis dengan yang diminta
-// (mis. minta hotel tapi peta hanya mengembalikan masjid & jalan). Peta OSM tidak memuat hotel.
 const JENIS_DIMINTA = [
   {
-    minta: /\b(hotel|penginapan|villa|hostel|losmen|homestay|guest ?house|resort|menginap|nginap)\b/i,
-    cocok: /(penginapan|hotel|hostel|villa|resort|\binn\b|lodg|guest|homestay|apartment|apartemen|suite|motel)/i,
+    minta:
+      /\b(hotel|penginapan|villa|hostel|losmen|homestay|guest ?house|resort|menginap|nginap)\b/i,
+    cocok:
+      /(penginapan|hotel|hostel|villa|resort|\binn\b|lodg|guest|homestay|apartment|apartemen|suite|motel)/i,
   },
   {
-    minta: /\b(restoran|restaurant|resto|rumah makan|warung|kedai|cafe|kafe|kuliner|makan|makanan)\b/i,
-    cocok: /(kuliner|restoran|restaurant|resto|cafe|kafe|warung|rumah makan|kedai|food|coffee|kopi|bakery)/i,
+    minta:
+      /\b(restoran|restaurant|resto|rumah makan|warung|kedai|cafe|kafe|kuliner|makan|makanan)\b/i,
+    cocok:
+      /(kuliner|restoran|restaurant|resto|cafe|kafe|warung|rumah makan|kedai|food|coffee|kopi|bakery)/i,
   },
   { minta: /\b(masjid|mosque|musholla|mushola)\b/i, cocok: /(ibadah|masjid|mosque|mushola)/i },
 ];
@@ -970,7 +970,9 @@ export function lapanganRelevan(normalized, lapangan) {
   if (!places.length) return false;
   const aturan = JENIS_DIMINTA.find((a) => a.minta.test(normalized));
   if (!aturan) return true;
-  return places.some((p) => aturan.cocok.test(`${p.jenis || ""} ${p.name || ""} ${p.masakan || ""}`));
+  return places.some((p) =>
+    aturan.cocok.test(`${p.jenis || ""} ${p.name || ""} ${p.masakan || ""}`),
+  );
 }
 
 const GROUND_ATURAN_GOOGLE = `
@@ -988,9 +990,7 @@ function konteksTerverifikasi({ label, daftar = [], area = null, fakta = null, b
       return `${index + 1}. ${item.name} | ${areaTeks}${item.category ? ` | ${item.category}` : ""}`;
     })
     .join("\n");
-  const catatanArea = area
-    ? `\nArea yang diminta user: ${area}. Utamakan tempat di area ini.`
-    : "";
+  const catatanArea = area ? `\nArea yang diminta user: ${area}. Utamakan tempat di area ini.` : "";
   const catatanFakta = fakta
     ? `\nFAKTA LOKASI: ${fakta.nama} berada di ${fakta.lokasi}${fakta.jarak ? `, ${fakta.jarak}` : ""}. Jangan sebut ${fakta.nama} berada di ${label}.`
     : "";
@@ -1004,9 +1004,7 @@ function konteksTerverifikasi({ label, daftar = [], area = null, fakta = null, b
 }
 
 export function namaTempatTidakAdaDiPeta(reply, lapangan, fakta = null) {
-  const daftar = String(reply || "").matchAll(
-    /^\s*(?:[-*+]|\d+[.)])\s+\*\*([^*]{2,100})\*\*/gm
-  );
+  const daftar = String(reply || "").matchAll(/^\s*(?:[-*+]|\d+[.)])\s+\*\*([^*]{2,100})\*\*/gm);
   const tersedia = lapangan?.places || [];
   const tujuan = [
     ...(lapangan?.dests || []).flatMap((dest) => [dest.name, dest.display]),
@@ -1039,9 +1037,6 @@ export function namaTempatTidakAdaDiPeta(reply, lapangan, fakta = null) {
 const GROUP_KEYS = ["Coffe And Snacks", "Outdoor parks & Trials"];
 const FOOD_KEY = GROUP_KEYS[0];
 
-// URL Unsplash yang sudah dicek benar-benar mengembalikan image/jpeg (200).
-// Dipakai untuk tempat di luar data lokal SETAPAK: AI sering mengarang URL
-// Wikimedia yang ternyata 404/429, sehingga gambar tidak pernah tampil.
 const GAMBAR_MAKANAN = [
   "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=600",
   "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=600",
@@ -1054,10 +1049,6 @@ const GAMBAR_ALAM = [
   "https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=600",
 ];
 
-/**
- * Terima hanya URL langsung ke file gambar. AI kadang mengirim link artikel
- * atau string kosong; itu ditolak supaya <img> tidak rusak di browser.
- */
 function gambarValid(url) {
   const teks = String(url || "").trim();
   if (!/^https?:\/\//i.test(teks)) return false;
@@ -1065,11 +1056,6 @@ function gambarValid(url) {
   return /\.(jpe?g|png|webp|gif)$/i.test(bersih) || /wikimedia|unsplash|gstatic/i.test(teks);
 }
 
-/**
- * AI kadang terpotong di tengah URL gambar sehingga JSON tidak lengkap.
- * Tutup string dan kurung yang menggantung supaya kartu yang sudah jadi
- * tetap bisa dipakai (tidak perlu mengulang panggilan AI yang mahal).
- */
 function perbaikiJson(text) {
   let s = String(text);
   const mulai = s.indexOf("{");
@@ -1110,28 +1096,20 @@ function bacaJsonAI(text) {
 
   try {
     return JSON.parse(s);
-  } catch {
-    // buang kalimat penutup di luar JSON, lalu coba lagi
-  }
+  } catch {}
 
   const akhir = s.lastIndexOf("}");
   if (akhir > 0) {
     s = s.slice(0, akhir + 1);
     try {
       return JSON.parse(s);
-    } catch {
-      // lanjut ke perbaikan string yang terpotong
-    }
+    } catch {}
   }
 
   const diperbaiki = perbaikiJson(s);
   return diperbaiki ? JSON.parse(diperbaiki) : null;
 }
 
-/**
- * AI kadang membalas JSON dalam blok ```json ... ``` atau menyisipkan kalimat.
- * Fungsi ini mengambil bagian { ... } saja, lalu merapikan jadi kartu.
- */
 function parseRecommendations(text, minRating = 0) {
   try {
     const raw = bacaJsonAI(text);
@@ -1146,24 +1124,35 @@ function parseRecommendations(text, minRating = 0) {
           const image = String(item?.image || "");
           return {
             id: `${key}-${index}`,
-            name: String(item?.name || "Tempat wisata").trim().slice(0, 80),
-            rating: Number(item?.rating) || 4.5,
-            address: String(item?.address || "").trim().slice(0, 140),
-            // Setiap kartu pasti punya gambar, walaupun AI lupa mengirim URL.
+            name: String(item?.name || "Tempat wisata")
+              .trim()
+              .slice(0, 80),
+            rating: Number(item?.rating) || 0,
+            fact: String(item?.fact || "")
+              .replace(/\s+/g, " ")
+              .trim()
+              .slice(0, 140),
+            address: String(item?.address || "")
+              .trim()
+              .slice(0, 140),
             image: gambarValid(image) ? image.slice(0, 500) : cadangan,
             mapsUrl: mapsLinkFor(
               String(item?.name || "Tempat wisata").trim(),
-              String(item?.address || "").trim()
+              String(item?.address || "").trim(),
             ),
           };
         })
-        // Saring dulu sesuai bintang & nama sampah, baru urutkan, baru potong 4.
-        .filter((item) => item.rating >= minRating && !NAMA_SAMPAH.test(item.name))
+        .filter(
+          (item) =>
+            item.rating > 0 &&
+            item.rating >= minRating &&
+            !NAMA_SAMPAH.test(item.name) &&
+            item.name !== "Tempat wisata",
+        )
         .sort((a, b) => b.rating - a.rating)
         .slice(0, 4);
     }
 
-    // Kalau dua-duanya kosong, berarti AI tidak mengikuti format.
     if (GROUP_KEYS.every((key) => groups[key].length === 0)) return null;
     return groups;
   } catch {
@@ -1171,15 +1160,6 @@ function parseRecommendations(text, minRating = 0) {
   }
 }
 
-/** Fallback tanpa API: pakai data lokal SETAPAK untuk kunci kota ini. */
-function localRecommendations(cityKey, areaMode, minRating = 0) {
-  return recommendPlaces(areaMode, cityKey, minRating);
-}
-
-/**
- * Jaga-jaga kalau AI tetap menyelipkan nama lama saat reload. Nama itu dibuang,
- * lalu slot kosong diisi dari kandidat lokal yang belum pernah tampil.
- */
 function buangNamaLama(groups, namaLama, daftarLokal) {
   if (!namaLama.length || !groups) return groups;
 
@@ -1187,15 +1167,13 @@ function buangNamaLama(groups, namaLama, daftarLokal) {
   const hasil = {};
 
   for (const key of GROUP_KEYS) {
-    const items = (groups[key] || []).filter(
-      (item) => !dilarang.has(item.name.toLowerCase())
-    );
+    const items = (groups[key] || []).filter((item) => !dilarang.has(item.name.toLowerCase()));
     const kategori = key === FOOD_KEY ? "food" : "lainnya";
     const cadangan = daftarLokal.filter(
       (item) =>
         (kategori === "food" ? item.category === "food" : item.category !== "food") &&
         !dilarang.has(item.name.toLowerCase()) &&
-        !items.some((sudah) => sudah.name === item.name)
+        !items.some((sudah) => sudah.name === item.name),
     );
 
     for (const item of cadangan) {
@@ -1209,7 +1187,6 @@ function buangNamaLama(groups, namaLama, daftarLokal) {
   return hasil;
 }
 
-// Logging opsional ke Supabase. Kalau env kosong, fungsi ini tidak melakukan apa-apa.
 async function logToSupabase(env, row) {
   if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) return;
 
@@ -1235,11 +1212,99 @@ async function logToSupabase(env, row) {
   }
 }
 
-/**
- * @param {import('http').IncomingMessage} req
- * @param {import('http').ServerResponse} res
- * @param {NodeJS.ProcessEnv} env
- */
+const PROMPT_BANDING = `Kamu analis perjalanan SETAPAK. Bandingkan dua tujuan wisata secara jujur dengan harga terkini dalam Rupiah.
+Balas HANYA JSON: {"options":[{"city":"","total":0,"has":["","",""],"notHave":["",""]},{"city":"","total":0,"has":["","",""],"notHave":["",""]}],"pick":"","reason":""}
+Aturan: options[0] = Destinasi A, options[1] = Destinasi B. total = perkiraan biaya SELURUH rombongan untuk seluruh durasi, angka bulat Rupiah tanpa titik. Jika kota asal disebut, total sudah termasuk transport pulang-pergi; jika tidak, tanpa transport antarkota. Setiap poin has/notHave maksimal 6 kata, bahasa Indonesia. pick = salah satu nama kota. reason = satu kalimat. Kota atau daerah nyata selalu boleh dibandingkan. Jika data web tidak memuat harga, pakai kisaran harga yang wajar untuk daerah itu; jangan balas error karena data kurang. Balas {"error":"alasan singkat"} HANYA jika input bukan nama tempat.`;
+
+// AI kadang menulis "Rp 3.800.000" atau "3,8 juta", bukan angka polos.
+function bacaRupiah(v) {
+  if (typeof v === "number") return Math.round(v) || 0;
+  const t = String(v || "").toLowerCase();
+  const juta = t.match(/([\d.,]+)\s*(juta|jt)/);
+  if (juta) return Math.round(Number(juta[1].replace(",", ".")) * 1e6) || 0;
+  return Number((t.match(/\d[\d.,]*/)?.[0] || "").replace(/[.,]/g, "")) || 0;
+}
+
+export function parseBanding(teks) {
+  try {
+    const s = String(teks || "");
+    const data = JSON.parse(s.slice(s.indexOf("{"), s.lastIndexOf("}") + 1));
+    if (data.error) return { error: String(data.error).slice(0, 160) };
+    const daftar = (v) =>
+      Array.isArray(v) ? v.slice(0, 4).map((x) => String(x).slice(0, 80)) : [];
+    const options = (data.options || []).slice(0, 2).map((o) => ({
+      city: String(o?.city || "")
+        .trim()
+        .slice(0, 60),
+      total: bacaRupiah(o?.total),
+      has: daftar(o?.has),
+      notHave: daftar(o?.notHave),
+    }));
+    if (options.length !== 2 || options.some((o) => !o.city || o.total <= 0)) return null;
+    return {
+      options,
+      pick: String(data.pick || "").slice(0, 60),
+      reason: String(data.reason || "").slice(0, 240),
+    };
+  } catch {
+    return null;
+  }
+}
+
+async function bandingkanKota(input, env) {
+  const bersih = (v) =>
+    String(v || "")
+      .trim()
+      .slice(0, 60);
+  const a = bersih(input?.a);
+  const b = bersih(input?.b);
+  if (!a || !b) return { error: "Isi dua tujuan dulu." };
+  const orang = Math.min(50, Math.max(1, Number(input?.travelers) || 1));
+  const hari = Math.min(30, Math.max(1, Number(input?.days) || 3));
+  const budget = Math.max(0, Number(input?.budget) || 0);
+  const asal = bersih(input?.origin);
+  const message = `Harga hotel, transport, tiket wisata ${a} dan ${b} terbaru. Destinasi A: ${a}. Destinasi B: ${b}. ${orang} orang, ${hari} hari. Budget: ${budget ? `Rp${budget}` : "tidak disebut"}. Kota asal: ${asal || "tidak disebut"}. Tanggal hari ini: ${new Date().toISOString().slice(0, 10)}.`;
+  let result = null;
+  let hasil = null;
+  for (let coba = 0; coba < 2 && !hasil; coba += 1) {
+    result = await askAI({
+      message,
+      history: [],
+      env,
+      systemPrompt: PROMPT_BANDING,
+      maxTokens: 3000,
+      json: true,
+      webSearch: "riset",
+      wajibWeb: true,
+    });
+    if (!result) break;
+    hasil = parseBanding(result.reply);
+    if (!hasil)
+      console.warn(
+        `[setapak] compare: jawaban ${result.source} tidak terbaca:`,
+        result.reply.slice(0, 500),
+      );
+  }
+  if (!hasil) {
+    const sebab = result
+      ? `jawaban ${result.source} tidak terbaca`
+      : alasanGagalTerakhir() ||
+        (providerAktif(env).length
+          ? "data web tidak didapat atau AI sedang sibuk"
+          : "API key AI belum diisi di .env");
+    return { error: `AI belum bisa membandingkan. Coba tekan Compare lagi. [Detail: ${sebab}]` };
+  }
+  if (hasil.error) return hasil;
+  const foto = await Promise.all(hasil.options.map((o) => fotoTempat(o.city).catch(() => null)));
+  hasil.options.forEach((o, i) => {
+    o.image = foto[i]?.image || "";
+  });
+  return { ...hasil, withTransport: Boolean(asal), source: result.source };
+}
+
+import { cekKuota, HANYA_TRAVEL } from "./kuota.js";
+import { diLuarTopik, PESAN_LUAR_TOPIK } from "./topik.js";
+
 export async function handleChatRequest(req, res, env = process.env) {
   if (req.method !== "POST") {
     send(res, 405, { error: "Gunakan POST" });
@@ -1248,26 +1313,29 @@ export async function handleChatRequest(req, res, env = process.env) {
 
   try {
     const body = await readJson(req);
-    const modeValid = ["recommend", "search", "plan", "planFields", "createPlan"];
+    const modeValid = ["recommend", "search", "plan", "planFields", "createPlan", "compare"];
     const mode = modeValid.includes(body.mode) ? body.mode : "chat";
-    const message = String(body.message || "").trim().slice(0, 2000);
+    const message = String(body.message || "")
+      .trim()
+      .slice(0, 2000);
     const history = Array.isArray(body.history) ? body.history.slice(-8) : [];
     const showMap = body.showMap === true; // toggle peta gratis di mode Searching
     const areaMode = body.areaMode === "in" ? "in" : "near";
-    const city = String(body.city || "").trim().slice(0, 60);
+    const city = String(body.city || "")
+      .trim()
+      .slice(0, 60);
     const refresh = body.refresh === true; // tombol reload: cari hasil yang berbeda
-    // Nama yang sedang tampil di layar dikirim browser saat reload. Ini sumber
-    // kebenaran paling akurat (juga berlaku untuk kota hasil AI tanpa data lokal).
     const excludeNames = Array.isArray(body.excludeNames)
       ? body.excludeNames
-          .map((nama) => String(nama || "").trim().slice(0, 80))
+          .map((nama) =>
+            String(nama || "")
+              .trim()
+              .slice(0, 80),
+          )
           .filter(Boolean)
           .slice(0, 24)
       : [];
-    const minRating = Math.min(
-      5,
-      Math.max(0, Number(body.minRating) || 0)
-    );
+    const minRating = Math.min(5, Math.max(0, Number(body.minRating) || 0));
 
     if (!message) {
       send(res, 400, { error: "Pesan tidak boleh kosong" });
@@ -1287,36 +1355,32 @@ export async function handleChatRequest(req, res, env = process.env) {
       return;
     }
 
-    // "Kuta" tetap kuta, "Jepang" tetap jepang. Hanya sinonim asli yang digabung.
-    const cityKey = searchCityKey(city);
+    // Ditolak sebelum memanggil AI, jadi tidak memakan kuota.
+    if (["chat", "search", "plan"].includes(mode) && diLuarTopik(message)) {
+      send(res, 200, { reply: PESAN_LUAR_TOPIK, source: "sistem" });
+      return;
+    }
+
+    const kuota = await cekKuota(req, env, { mode, message, revisi: body.revisi === true });
+    if (kuota.blokir) {
+      send(res, 200, kuota.blokir);
+      return;
+    }
+    res.once?.("close", () => kuota.selesai?.());
+
     const fakta = bersihkanFakta(body.facts);
     const profil = formatFakta(fakta);
 
-    // Tidak ada cache jawaban. Setiap request lewat AI; planner data bersama
-    // tetap dipakai sebagai konteks/penyimpanan kartu "For you".
     let payload;
 
     if (mode === "recommend") {
-      // Mode ini dipakai tombol panah di "For you". AI balas JSON kartu.
-      // Kota/area baru hasil AI disimpan di planner data bersama, supaya orang
-      // lain yang mencari hal yang sama mendapat kartu yang identik.
-      const paramsPlanner = { cityKey, areaMode, minRating };
-      const tersimpan = await getSavedRecommendations(env, paramsPlanner);
+      const tersimpan = null;
 
-      // Tombol reload sengaja melewati hasil lama dan minta yang berbeda.
       if (tersimpan && !refresh) {
-        // Planner data bersama (bukan cache AI): hasil pencarian yang sama
-        // tetap identik untuk semua orang, sesuai permintaan SETAPAK.
         payload = { ...tersimpan, cached: true };
       } else {
-        const daftarLokal = getRecommendationCandidates(
-          areaMode,
-          cityKey,
-          minRating
-        );
+        const daftarLokal = []; // data lokal tidak dipakai untuk "For you"
 
-        // Saat reload, nama yang sedang tampil berasal dari browser. Kalau browser
-        // tidak mengirim (misal request lama), pakai nama dari planner data.
         const namaLama = refresh
           ? excludeNames.length
             ? excludeNames
@@ -1326,8 +1390,6 @@ export async function handleChatRequest(req, res, env = process.env) {
                 .filter(Boolean)
           : [];
 
-        // Tempat lokal yang belum tampil jadi prioritas saat reload. AI tetap
-        // boleh mengusulkan tempat nyata lain di area itu supaya ada variasi.
         const tersedia = refresh
           ? daftarLokal.filter((item) => !namaLama.includes(item.name))
           : daftarLokal;
@@ -1337,7 +1399,7 @@ export async function handleChatRequest(req, res, env = process.env) {
             .slice(0, 20)
             .map(
               (item) =>
-                `- ${item.name} | rating ${item.rating} | ${item.address} | kategori ${item.category}`
+                `- ${item.name} | rating ${item.rating} | ${item.address} | kategori ${item.category}`,
             )
             .join("\n");
 
@@ -1347,24 +1409,22 @@ export async function handleChatRequest(req, res, env = process.env) {
             ? `\n\nNama tempat yang BOLEH dipakai HANYA ini (salin alamatnya apa adanya):\n${barisLokal(daftarLokal)}\nJangan pakai nama atau alamat di luar daftar. Tempat kategori food masuk "Coffe And Snacks", sisanya masuk "Outdoor parks & Trials". Jangan mengulang tempat yang sama di dua kategori.`
             : "";
 
-        // Kota di luar data kurasi: nama tempat diambil dari peta nyata (bukan karangan AI).
         let kandidatLive = [];
         const googleOn = googleAktif(env);
         const geoOn = geoapifyAktif(env);
-        if (!daftarLokal.length && (areaMode === "in" || googleOn || geoOn)) {
+        if (!daftarLokal.length) {
           const lap = await kumpulkanLapangan({
             message: city,
             fakta: { destinations: [city] },
             pakaiPesan: false,
             ringan: true,
             batasMs: 7000,
-            env: (googleOn || geoOn) ? env : null,
+            env: googleOn || geoOn ? env : null,
           });
           kandidatLive = (lap?.places || []).filter(
             (item) =>
               !namaLama.includes(item.name) &&
-              // Google: hormati batas rating yang dipilih user (rating asli, bukan tebakan AI).
-              (item.sumber !== "google" || !item.rating || item.rating >= minRating)
+              (item.sumber !== "google" || !item.rating || item.rating >= minRating),
           );
         }
         const aturanLive = kandidatLive.length
@@ -1372,9 +1432,11 @@ export async function handleChatRequest(req, res, env = process.env) {
               .slice(0, 24)
               .map(
                 (item) =>
-                  `- ${item.name} | ${item.alamat || `${item.jarak.toFixed(1)} km dari pusat`}${item.rating ? ` | rating ${item.rating.toFixed(1)}` : ""} | kategori ${item.jenis === "kuliner" ? "food" : "outdoor"}`
+                  `- ${item.name} | ${item.alamat || `${item.jarak.toFixed(1)} km dari pusat`}${item.rating ? ` | rating ${item.rating.toFixed(1)}` : ""} | kategori ${item.jenis === "kuliner" ? "food" : "outdoor"}`,
               )
-              .join("\n")}\nTempat kategori food masuk "Coffe And Snacks", sisanya "Outdoor parks & Trials". Jangan mengulang tempat yang sama di dua kategori.`
+              .join(
+                "\n",
+              )}\nTempat kategori food masuk "Coffe And Snacks", sisanya "Outdoor parks & Trials". Jangan mengulang tempat yang sama di dua kategori.`
           : "";
 
         const aiMessage = `Beri rekomendasi tempat ${
@@ -1386,19 +1448,12 @@ export async function handleChatRequest(req, res, env = process.env) {
           history: [],
           env,
           systemPrompt: RECOMMEND_SYSTEM_PROMPT,
-          // 800 token sering terpotong karena URL gambar panjang -> JSON rusak.
-          maxTokens: 1600,
+          maxTokens: 2200,
         });
         let groups = result ? parseRecommendations(result.reply, minRating) : null;
 
-        // AI hanya menyusun/mengurutkan. Untuk nama yang ada di data lokal,
-        // pakai rating, alamat, dan foto aslinya (bukan karangan AI).
-        // Untuk nama di luar data lokal (mis. Makassar), URL gambar dari AI
-        // hampir selalu karangan yang 404 — ganti dengan URL terverifikasi.
         if (groups) {
-          const lokal = new Map(
-            (daftarLokal || []).map((item) => [item.name, item])
-          );
+          const lokal = new Map((daftarLokal || []).map((item) => [item.name, item]));
           for (const key of GROUP_KEYS) {
             const pool = key === FOOD_KEY ? GAMBAR_MAKANAN : GAMBAR_ALAM;
             groups[key] = groups[key].map((item, index) => {
@@ -1412,9 +1467,7 @@ export async function handleChatRequest(req, res, env = process.env) {
                   mapsUrl: asli.mapsUrl,
                 };
               }
-              const live = kandidatLive.length
-                ? cocokkanNama(item.name, kandidatLive)
-                : null;
+              const live = kandidatLive.length ? cocokkanNama(item.name, kandidatLive) : null;
               if (live) {
                 const google = live.sumber === "google";
                 return {
@@ -1432,7 +1485,6 @@ export async function handleChatRequest(req, res, env = process.env) {
               return { ...item, image: null, _pool: pool[index % pool.length] };
             });
           }
-          // Google aktif: nama karangan AI dibuang, slot diisi hasil Google yang belum dipakai.
           if (kandidatLive[0]?.sumber === "google") {
             const terpakai = new Set();
             for (const key of GROUP_KEYS) {
@@ -1465,7 +1517,6 @@ export async function handleChatRequest(req, res, env = process.env) {
           }
         }
 
-        // Foto dicari dari NAMA tempat (Wikipedia/Commons) supaya gambar = lokasi.
         if (groups) {
           for (const key of GROUP_KEYS) {
             groups[key] = await Promise.all(
@@ -1473,7 +1524,6 @@ export async function handleChatRequest(req, res, env = process.env) {
                 const { _pool, _gphoto, _cocok, ...bersih } = item;
                 void _cocok;
                 if (item.image) return bersih;
-                // Foto Google (URL publik tanpa key) lebih dulu, sama dengan tempat yang dipilih.
                 if (_gphoto) {
                   const fotoG = await fotoGoogle(_gphoto, env);
                   if (fotoG) return { ...bersih, image: fotoG };
@@ -1485,39 +1535,22 @@ export async function handleChatRequest(req, res, env = process.env) {
                   infoUrl: foto?.link || null,
                   mapsUrl: item.mapsUrl || linkMaps(item.name, city),
                 };
-              })
+              }),
             );
           }
         }
 
-        // Reload: nama lama harus benar-benar hilang. Kalau AI menyelipkannya,
-        // slotnya diisi otomatis dari kandidat lokal yang belum pernah tampil.
         if (groups && refresh) {
           groups = buangNamaLama(groups, namaLama, tersedia);
         }
 
-        // Kalau AI gagal saat reload, jangan sampai kartunya hilang.
-        const fallback = tersimpan?.groups
-          ? tersimpan.groups
-          : localRecommendations(cityKey, areaMode, minRating);
-
         payload = groups
           ? { groups, source: result.source }
-          : { groups: fallback, source: tersimpan ? "planner" : "engine" };
-
-        // Simpan hasil baru. Kota dengan data lokal tidak perlu disimpan,
-        // kecuali memang tombol reload yang minta variasi baru.
-        if (groups && (!daftarLokal.length || refresh)) {
-          await saveRecommendations(env, {
-            ...paramsPlanner,
-            cityLabel: city,
-            groups,
-            source: result.source,
-          });
-        }
+          : { groups: {}, source: "error", error: "AI belum memberi rekomendasi" };
       }
+    } else if (mode === "compare") {
+      payload = await bandingkanKota(body.compare, env);
     } else if (mode === "planFields") {
-      // AI yang menentukan data apa saja yang masih kurang untuk membuat plan.
       const result = await askAI({
         message,
         history,
@@ -1529,57 +1562,77 @@ export async function handleChatRequest(req, res, env = process.env) {
       const fields = fieldsTanpaPengulangan(parsePlanFields(result?.reply), history, fakta).map(
         (field) => ({
           ...field,
-          // Pertanyaan & pilihan tetap dari AI, lalu diverifikasi ke data kurasi.
           options: verifikasiOpsi(field.options, tujuan),
-        })
+        }),
       );
       payload = {
         fields,
         source: result?.source || "template",
       };
     } else if (mode === "createPlan") {
-      // Rencana 10–14 hari + modul butuh output JSON panjang.
-      // Data nyata dulu (peta, panduan, cuaca), baru AI menyusun dari data itu.
       const hariPlan = Math.min(14, Math.max(1, fakta?.days || 3));
       const lapangan = await kumpulkanLapangan({
         message,
         fakta,
         pakaiPesan: false,
         teksKota: message,
-        // rencana panjang butuh kandidat lebih banyak supaya tempat tidak berulang
         maksTempat: [Math.min(40, hariPlan * 3 + 6), Math.min(16, hariPlan + 6)],
         batasMs: 9000,
         env: googleAktif(env) ? env : null,
       });
-      const result = await askAI({
+      const mulaiPlan = Date.now();
+      const sisaMs = () => (Number(env.AI_MAX_SECONDS) || 230) * 1000 - (Date.now() - mulaiPlan);
+      const planValid = (teks) => {
+        const kandidat = parsePlanJson(teks, fakta);
+        return Boolean(kandidat && rencanaSesuaiTujuan(kandidat, fakta));
+      };
+      const result = await askAISequential({
         message: `${message}${lapangan?.blok || ""}${blokKebutuhan(message)}`,
         history: [],
         env,
         systemPrompt: CREATE_PLAN_SYSTEM_PROMPT + profil,
         maxTokens: 3600,
-        // Gemini/Groq riset harga & kondisi terkini, AI penulis menyusun JSON-nya.
         webSearch: "riset",
+        batasMs: Math.max(20000, Math.min(150000, sisaMs() - 8000)),
+        valid: planValid,
+        json: true, // structured output + temperature rendah
       });
       const normPlanDays = (p) => {
         if (!p || !Array.isArray(p.days)) return p;
         const target = Math.min(14, Math.max(1, Number(fakta?.days) || p.days.length || 1));
         if (p.days.length === target) return p;
         if (p.days.length > target) return { ...p, days: p.days.slice(0, target) };
-        // Kurang hari: isi hari tersisa dengan aktivitas ringan agar tidak mengurangi durasi user.
         const days = [...p.days];
         while (days.length < target) {
           const i = days.length;
-          const used = new Set(days.flatMap(d => (d.places||[]).map(pl=>String(pl?.name||"").toLowerCase())));
+          const used = new Set(
+            days.flatMap((d) => (d.places || []).map((pl) => String(pl?.name || "").toLowerCase())),
+          );
           const base = days[i % Math.max(1, days.length)] || { places: [] };
-          const pool = (base.places || []).filter(pl => !used.has(String(pl?.name||"").toLowerCase()));
-          const picks = (pool.length ? pool : [{ name: "Waktu bebas / eksplorasi sekitar", why: "Nikmati suasana kota dengan santai", startTime: "10:00" }]).slice(0,2);
+          const pool = (base.places || []).filter(
+            (pl) => !used.has(String(pl?.name || "").toLowerCase()),
+          );
+          const picks = (
+            pool.length
+              ? pool
+              : [
+                  {
+                    name: "Waktu bebas / eksplorasi sekitar",
+                    why: "Nikmati suasana kota dengan santai",
+                    startTime: "10:00",
+                  },
+                ]
+          ).slice(0, 2);
           days.push({
             title: `Hari ${i + 1}`,
             places: picks.map((pl, j) => ({
               ...pl,
-              name: String(pl?.name || "Waktu bebas / eksplorasi sekitar").slice(0,80),
-              why: String(pl?.why || (j===0 ? "Waktu fleksibel untuk menikmati suasana" : "Eksplorasi santai")).slice(0,100),
-              startTime: pl?.startTime || (j===0 ? "10:00" : "14:00"),
+              name: String(pl?.name || "Waktu bebas / eksplorasi sekitar").slice(0, 80),
+              why: String(
+                pl?.why ||
+                  (j === 0 ? "Waktu fleksibel untuk menikmati suasana" : "Eksplorasi santai"),
+              ).slice(0, 100),
+              startTime: pl?.startTime || (j === 0 ? "10:00" : "14:00"),
             })),
           });
         }
@@ -1588,25 +1641,34 @@ export async function handleChatRequest(req, res, env = process.env) {
       let plan = normPlanDays(parsePlanJson(result?.reply, fakta));
       let sumberPlan = result?.source;
       let alasanPlanGagal = null;
-      // JSON gagal/terpotong atau jumlah hari tidak sesuai: coba sekali lagi.
-      if (!plan || (fakta?.days && plan.days.length !== Math.min(14, fakta.days))) {
-        const ulang = await askAI({
+      if (
+        (!plan || (fakta?.days && plan.days.length !== Math.min(14, fakta.days))) &&
+        sisaMs() > 14000
+      ) {
+        const ulang = await askAISequential({
           message: `${message}${lapangan?.blok || ""}${blokKebutuhan(message)}\n\nKOREKSI WAJIB: balasan sebelumnya tidak valid/lengkap atau jumlah hari tidak sesuai. Buat tepat ${Math.min(14, fakta?.days || 3)} hari. Balas HANYA JSON valid dan LENGKAP. Boleh kosongkan "modules" dan singkatkan "why" supaya JSON pasti selesai.`,
           history: [],
           env,
           systemPrompt: CREATE_PLAN_SYSTEM_PROMPT + profil,
           maxTokens: 3600,
+          batasMs: Math.max(10000, sisaMs() - 8000),
+          valid: planValid,
         });
         const parsedUlang = normPlanDays(parsePlanJson(ulang?.reply, fakta));
-        if (parsedUlang) { plan = parsedUlang; sumberPlan = ulang?.source; }
+        if (parsedUlang) {
+          plan = parsedUlang;
+          sumberPlan = ulang?.source;
+        }
       }
-      if (plan && !rencanaSesuaiPembagian(plan, fakta, lapangan)) {
-        const ulang = await askAI({
+      if (plan && !rencanaSesuaiPembagian(plan, fakta, lapangan) && sisaMs() > 14000) {
+        const ulang = await askAISequential({
           message: `${message}${lapangan?.blok || ""}${blokKebutuhan(message)}\n\nKOREKSI WAJIB: rencana sebelumnya tidak memenuhi pembagian hari per destinasi. Buat tepat ${fakta.days} hari; setiap hari wajib berisi tempat dari destinasi yang sesuai urutan dan jumlah pada PROFIL TRIP. Gunakan hanya ref dari DATA LAPANGAN, dan jangan menghilangkan destinasi mana pun.`,
           history: [],
           env,
           systemPrompt: CREATE_PLAN_SYSTEM_PROMPT + profil,
           maxTokens: 3600,
+          batasMs: Math.max(10000, sisaMs() - 8000),
+          valid: planValid,
         });
         const rencanaUlang = parsePlanJson(ulang?.reply, fakta);
         if (rencanaSesuaiPembagian(rencanaUlang, fakta, lapangan)) {
@@ -1618,7 +1680,6 @@ export async function handleChatRequest(req, res, env = process.env) {
             "AI belum bisa memastikan semua hari dan tempat terbagi benar untuk setiap destinasi. Coba buat rencana lagi sebentar.";
         }
       }
-      // Tiap tempat dicocokkan ke peta nyata; yang tidak terbukti ada dibuang.
       if (plan && lapangan) {
         plan = await perkuatRencana(plan, lapangan, { env });
         if (!rencanaSesuaiPembagian(plan, fakta, lapangan)) {
@@ -1629,6 +1690,13 @@ export async function handleChatRequest(req, res, env = process.env) {
           plan = beriLabelPembagian(plan, fakta);
         }
       }
+      if (!plan && !alasanPlanGagal) {
+        alasanPlanGagal = result
+          ? "AI membalas, tapi rencananya belum utuh. Tekan Create Planning sekali lagi ya."
+          : providerAktif(env).length
+            ? `AI (${providerAktif(env).join(", ")}) belum merespons tepat waktu — kemungkinan kuota habis atau sedang sibuk. Coba lagi sebentar.${alasanGagalTerakhir() ? ` [Detail: ${alasanGagalTerakhir()}]` : ""}`
+            : "Server belum punya API key AI. Isi GROQ_API_KEY / GEMINI_API_KEY (dan HUNDREDMILLIONSEEK_API_KEY) di Vercel → Settings → Environment Variables, lalu Redeploy.";
+      }
       payload = {
         plan,
         ...(alasanPlanGagal ? { error: alasanPlanGagal } : {}),
@@ -1636,8 +1704,7 @@ export async function handleChatRequest(req, res, env = process.env) {
       };
     } else if (mode === "search" || mode === "plan") {
       const normalized = normalizeText(message);
-      const pertanyaanLokasiFilm =
-        mode === "search" && perluCekLokasiFilm(message);
+      const pertanyaanLokasiFilm = mode === "search" && perluCekLokasiFilm(message);
       let faktaFilm = null;
       if (pertanyaanLokasiFilm) {
         try {
@@ -1648,21 +1715,15 @@ export async function handleChatRequest(req, res, env = process.env) {
       }
       const butuhRisetDetail = mode === "search" && butuhRiset(normalized, fakta);
       const tanyaDaftarTempat =
-        mode === "search" &&
-        !pertanyaanLokasiFilm &&
-        PERTANYAAN_DAFTAR_TEMPAT.test(normalized);
+        mode === "search" && !pertanyaanLokasiFilm && PERTANYAAN_DAFTAR_TEMPAT.test(normalized);
       const kotaKey = mode === "search" ? resolveCity(normalized) : null;
       const terverifikasi = kotaKey
         ? kandidatTerverifikasi(kotaKey, normalized)
         : { daftar: [], area: null };
       const kandidat = terverifikasi.daftar;
       const jawabanLokal = mode === "search" && kotaKey && kandidat.length >= 2;
-      const jawabanDunia =
-        mode === "search" && !jawabanLokal
-          ? jawabanDuniaDariPesan(normalized)
-          : null;
+      const jawabanDunia = null; // tanpa data tempelan
 
-      // Google Maps aktif + user menanyakan tempat spesifik -> jawaban WAJIB dari hasil Google.
       const googleOn = googleAktif(env);
       const geoOn = geoapifyAktif(env);
       const tanyaTempatGoogle =
@@ -1690,44 +1751,46 @@ export async function handleChatRequest(req, res, env = process.env) {
             ? TOPIK_PERJALANAN.test(message)
             : butuhRisetDetail || TOPIK_PERJALANAN.test(message)));
 
-      // Data kurasi -> KONTEKS. AI yang tetap menulis jawabannya.
-      // Untuk pertanyaan perjalanan, tempat hanya boleh bersumber dari OSM.
       const konteks = gerbangLapangan
         ? ""
         : jawabanLokal
-        ? konteksTerverifikasi({
-            label: cityLabels[kotaKey] || kotaKey,
-            daftar: kandidat,
-            area: terverifikasi.area ? AREA_KOTA[terverifikasi.area] : null,
-            batas: batasJumlah(normalized, 5),
-          })
-        : jawabanDunia
           ? konteksTerverifikasi({
-              label: jawabanDunia.label,
-              daftar: jawabanDunia.places,
-              fakta: jawabanDunia.fakta,
-              batas: jawabanDunia.places.length,
+              label: cityLabels[kotaKey] || kotaKey,
+              daftar: kandidat,
+              area: terverifikasi.area ? AREA_KOTA[terverifikasi.area] : null,
+              batas: batasJumlah(normalized, 5),
             })
-          : "";
+          : jawabanDunia
+            ? konteksTerverifikasi({
+                label: jawabanDunia.label,
+                daftar: jawabanDunia.places,
+                fakta: jawabanDunia.fakta,
+                batas: jawabanDunia.places.length,
+              })
+            : "";
 
-      const mintaKartu = showMap || ((tanyaTempatGoogle || (geoOn && butuhLapanganSpesifik)) && mode === "search");
+      const mintaKartu =
+        showMap || ((tanyaTempatGoogle || (geoOn && butuhLapanganSpesifik)) && mode === "search");
       const tambahanPeta = mintaKartu
         ? "\n\nUser ingin melihat kartu tempat. Jika kamu menyebut nama tempat, WAJIB akhiri jawaban dengan satu baris: LOKASI: Nama 1 | Nama 2 | Nama 3 (maksimal 4 nama, dipisah ' | '). Nama itu harus berasal dari data terverifikasi di atas."
         : "";
 
-      // Data lapangan nyata untuk tujuan yang sedang dibahas (gagal jaringan -> null,
-      // alur lama tetap jalan). Obrolan ringan tidak memicu pengambilan data.
       let lapangan = null;
       if (gerbangLapangan) {
         lapangan = await kumpulkanLapangan({
           message,
           fakta,
           teksKota: teksUser(history, message),
-          env: (pakaiGoogleLapangan || butuhLapanganSpesifik || butuhRisetDetail || TOPIK_PERJALANAN.test(message)) ? env : null,
+          env:
+            pakaiGoogleLapangan ||
+            butuhLapanganSpesifik ||
+            butuhRisetDetail ||
+            TOPIK_PERJALANAN.test(message)
+              ? env
+              : null,
           kueri: kueriTempat,
         });
       } else if (mode === "plan" && fakta?.destinations?.length) {
-        // Hangatkan data supaya "Create Planning" nanti langsung cepat.
         kumpulkanLapangan({ message, fakta, pakaiPesan: false, env }).catch(() => {});
       }
       const blokLapangan = lapangan?.blok || "";
@@ -1759,27 +1822,18 @@ export async function handleChatRequest(req, res, env = process.env) {
       const opsiAI = {
         history,
         env,
-        systemPrompt,
+        systemPrompt: systemPrompt + HANYA_TRAVEL,
         maxTokens: butuhRisetDetail ? 2000 : mode === "search" ? 500 : 400,
-        // Urutan provider mengikuti prioritas global (AI_PROVIDER_ORDER / default).
-        // Kalau provider melaporkan jawaban terpotong, lanjutkan sekali (semua mode).
         allowContinue: true,
-        // Mode Searching boleh mengambil data online (cuaca, harga, jadwal, berita).
-        // Nama tempat spesifik tetap hanya dari DATA LAPANGAN (lihat prompt).
         webSearch: mode === "search",
       };
       const jawabanRekreasi =
-        mode === "search" && !googleOn
-          ? jawabanTempatRekreasi(message, lapangan, fakta)
-          : null;
+        mode === "search" && !googleOn ? jawabanTempatRekreasi(message, lapangan, fakta) : null;
 
-      // Pertanyaan tempat + Google aktif, tapi Google tak memberi hasil / tak terjangkau:
-      // jangan serahkan ke AI (rawan menebak). Jawab jujur, langsung dari status data.
       const googleTanpaData =
         tanyaTempatGoogle &&
         mode === "search" &&
         (!lapangan || (lapangan.sumber === "google" && lapangan.places.length === 0));
-      // Data peta kosong untuk pertanyaan tempat -> cari di web, bukan menolak.
       const tanyaTempatUmum =
         mode === "search" &&
         !pertanyaanLokasiFilm &&
@@ -1792,18 +1846,27 @@ export async function handleChatRequest(req, res, env = process.env) {
             message: `${message}${tujuan ? `\n\n(Konteks tujuan: ${tujuan})` : ""}`,
             history,
             env,
-            systemPrompt: WEB_TEMPAT_PROMPT,
+            systemPrompt: WEB_TEMPAT_PROMPT + HANYA_TRAVEL,
             maxTokens: 1200,
             allowContinue: true,
-            // AI dengan internet bawaan didahulukan; sisanya dibantu catatan riset.
-            providerOrder: ["gemini", "groq", "100milionseek", "openrouter", "ollama"],
+            providerOrder: [
+              "groq",
+              "gemini",
+              "100milionseek",
+              "cerebras",
+              "mistral",
+              "openrouter",
+              "ollama",
+            ],
             webSearch: true,
             wajibWeb: true,
           });
           const teks = String(hasil?.reply || "")
             .replace(/^LOKASI:.*$/gim, "")
             .trim();
-          console.log(`[setapak] jawab web: ${hasil ? hasil.source : "tidak ada provider"} (${teks.length} huruf)`);
+          console.log(
+            `[setapak] jawab web: ${hasil ? hasil.source : "tidak ada provider"} (${teks.length} huruf)`,
+          );
           if (teks.length < 40) return null;
           const cari = kueriTempat || kueriGoogle(message, fakta) || message;
           return {
@@ -1822,31 +1885,33 @@ export async function handleChatRequest(req, res, env = process.env) {
         result = await jawabWeb();
         dariWeb = Boolean(result);
       }
-      if (!result && tanyaTempatUmum && lapanganKosong && !jawabanRekreasi && !jawabanLokal && !jawabanDunia) {
-        // Web juga gagal: jujur soal penyebabnya, jangan pura-pura "tidak ada tempatnya".
+      if (
+        !result &&
+        tanyaTempatUmum &&
+        lapanganKosong &&
+        !jawabanRekreasi &&
+        !jawabanLokal &&
+        !jawabanDunia
+      ) {
         result = {
           reply:
             "Aku belum berhasil mencari di internet untuk pertanyaan ini (pencarian web sedang gagal atau belum diaktifkan), jadi aku tidak mau menebak nama tempat. Coba kirim ulang sebentar lagi. Untuk pemilik aplikasi: isi GEMINI_API_KEY atau GROQ_API_KEY di .env, lalu restart server.",
           source: "web-gagal",
         };
       }
-      if (result) {
-        // sudah dijawab (web / pesan jujur)
-      } else if (googleTanpaData) {
+      if (!result && googleTanpaData) {
         result = {
           reply: lapangan
             ? balasanDariGoogle([], { kueri: kueriTempat })
             : "Aku belum bisa mengambil data dari Google Maps saat ini, jadi aku tidak mau menebak nama tempat. Coba kirim ulang pertanyaannya sebentar lagi ya.",
           source: "google-maps",
         };
-      } else if (jawabanRekreasi) {
+      } else if (!result && jawabanRekreasi) {
         result = { reply: jawabanRekreasi, source: "openstreetmap" };
       } else {
-        result = await askAI({ message: pesanAI, ...opsiAI });
+        result ||= await askAI({ message: pesanAI, ...opsiAI });
       }
 
-      // Penjaga mutu: jangan menanyakan hal yang sudah diketahui / sudah pernah
-      // ditanya, dan jangan menyerahkan jawaban yang berhenti di tengah kalimat.
       if (result?.reply && !dariWeb) {
         const dobel = pertanyaanDobel(result.reply, fakta, history);
         const potong = terpotong(result.reply);
@@ -1856,23 +1921,20 @@ export async function handleChatRequest(req, res, env = process.env) {
             ...opsiAI,
             allowContinue: false,
           });
-          if (
-            ulang?.reply &&
-            !pertanyaanDobel(ulang.reply, fakta, history).length
-          ) {
+          if (ulang?.reply && !pertanyaanDobel(ulang.reply, fakta, history).length) {
             result = ulang;
           }
         }
-        // Masih menggantung? Rapikan ujungnya secara lokal.
         result = { ...result, reply: rapikanAkhir(result.reply) };
       }
-      if ((tanyaDaftarTempat || tanyaTempatGoogle) && result?.reply && !googleTanpaData && !dariWeb) {
+      if (
+        (tanyaDaftarTempat || tanyaTempatGoogle) &&
+        result?.reply &&
+        !googleTanpaData &&
+        !dariWeb
+      ) {
         const dariGoogle = lapangan?.sumber === "google";
-        const namaTidakTerverifikasi = namaTempatTidakAdaDiPeta(
-          result.reply,
-          lapangan,
-          fakta
-        );
+        const namaTidakTerverifikasi = namaTempatTidakAdaDiPeta(result.reply, lapangan, fakta);
         if (namaTidakTerverifikasi.length) {
           const ulang = await askAI({
             message: dariGoogle
@@ -1881,42 +1943,40 @@ export async function handleChatRequest(req, res, env = process.env) {
             ...opsiAI,
             allowContinue: false,
           });
-          if (
-            ulang?.reply &&
-            namaTempatTidakAdaDiPeta(ulang.reply, lapangan, fakta).length === 0
-          ) {
+          if (ulang?.reply && namaTempatTidakAdaDiPeta(ulang.reply, lapangan, fakta).length === 0) {
             result = ulang;
           } else if (dariGoogle) {
-            // Jaring pengaman: jawaban disusun langsung dari data Google, tanpa AI.
             result = {
               reply: balasanDariGoogle(lapangan.places, { kueri: kueriTempat }),
               source: "google-maps",
             };
-          } else if (await jawabWeb().then((w) => (w ? ((result = w), true) : false))) {
-            // Nama dari AI tidak ada di data OSM -> dijawab ulang dari hasil web nyata.
           } else {
-            const tujuan =
-              lapangan?.dests?.[0]?.display ||
-              fakta?.destinations?.[0] ||
-              "tujuan yang ditanyakan";
-            result = {
-              ...result,
-              reply: `Aku belum bisa memverifikasi nama tempat yang disebut dari OpenStreetMap untuk ${tujuan}. Data peta yang tersedia belum cukup untuk memastikan rekomendasinya, jadi aku tidak akan mengulang nama yang belum terverifikasi.`,
-              source: "openstreetmap",
-            };
+            const web = await jawabWeb();
+            if (web) {
+              result = web;
+            } else {
+              const tujuan =
+                lapangan?.dests?.[0]?.display ||
+                fakta?.destinations?.[0] ||
+                "tujuan yang ditanyakan";
+              result = {
+                ...result,
+                reply: `Aku belum bisa memverifikasi nama tempat yang disebut dari OpenStreetMap untuk ${tujuan}. Data peta yang tersedia belum cukup untuk memastikan rekomendasinya, jadi aku tidak akan mengulang nama yang belum terverifikasi.`,
+                source: "openstreetmap",
+              };
+            }
           }
         }
       }
       let reply =
         result?.reply ||
-        // Jaring pengaman terakhir kalau semua provider AI sedang gagal.
         (gerbangLapangan
           ? lapangan?.sumber === "google" && tanyaTempatGoogle && lapangan.places.length
             ? balasanDariGoogle(lapangan.places, { kueri: kueriTempat })
             : null
           : jawabanLokal
-          ? balasanKotaTerverifikasi(kotaKey, normalized)
-          : jawabanDunia?.reply) ||
+            ? balasanKotaTerverifikasi(kotaKey, normalized)
+            : jawabanDunia?.reply) ||
         fallbackReply();
       if (pertanyaanLokasiFilm) {
         if (!faktaFilm) {
@@ -1926,7 +1986,7 @@ export async function handleChatRequest(req, res, env = process.env) {
           const tautanSumber = faktaFilm.url;
           reply = reply
             .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, (tautan, label, url) =>
-              url === tautanSumber ? tautan : label
+              url === tautanSumber ? tautan : label,
             )
             .replace(/https?:\/\/\S+/g, (url) => (url === tautanSumber ? url : ""));
           reply += `\n\nSumber: [${faktaFilm.title}](${tautanSumber})`;
@@ -1944,14 +2004,15 @@ export async function handleChatRequest(req, res, env = process.env) {
       }
       if (butuhRisetDetail) detail.handoff = true;
 
-      // Pilihan jawaban juga harus dari AI, bukan contoh hardcoded di browser.
-      // Baris PILIHAN: disembunyikan dari teks, dikirim sebagai chip pilihan.
       const barisPilihan = reply.match(/^PILIHAN:\s*(.+)$/im);
       if (barisPilihan) {
         reply = reply.replace(/^PILIHAN:\s*.+$/im, "").trim();
         detail.options = verifikasiOpsi(
-          barisPilihan[1].split("|").map((item) => item.trim()).filter(Boolean),
-          konteksTujuan(history, message, fakta)
+          barisPilihan[1]
+            .split("|")
+            .map((item) => item.trim())
+            .filter(Boolean),
+          konteksTujuan(history, message, fakta),
         );
       }
 
@@ -1961,26 +2022,19 @@ export async function handleChatRequest(req, res, env = process.env) {
         if (!detail.ready) detail.ready = siapDariObrolan(history, message, fakta);
       }
 
-      // Selain kartu, jangan biarkan baris LOKASI: bocor ke teks jawaban.
       const kartuGoogle = lapangan?.sumber === "google" && tanyaTempatGoogle && mode === "search";
       if (showMap || kartuGoogle) {
         const livePlaces = lapangan?.places || [];
         const namaKurasi = gerbangLapangan
           ? []
           : jawabanLokal
-          ? kandidat.map((item) => item.name)
-          : jawabanDunia?.places.map((item) => item.name) || [];
+            ? kandidat.map((item) => item.name)
+            : jawabanDunia?.places.map((item) => item.name) || [];
         const diperbolehkan = [...namaKurasi, ...livePlaces.map((item) => item.name)];
 
-        // Destinasi di luar data kurasi (mis. USA, Palestina, Makkah) tidak
-        // punya nama tempat terverifikasi. Jangan ever bikin kartu "Lihat
-        // tempat" dari kalimat/opsi jawaban — itu bukan tempat, hasilnya
-        // kartu palsu seperti "USA: wisata sejarah".
         if (diperbolehkan.length) {
           const kotaPeta = jawabanLokal ? kotaKey : jawabanDunia?.kotaKey;
-          const labelPeta = jawabanLokal
-            ? cityLabels[kotaKey] || ""
-            : jawabanDunia?.label || "";
+          const labelPeta = jawabanLokal ? cityLabels[kotaKey] || "" : jawabanDunia?.label || "";
           const pusat = PUSAT_KOTA[kotaPeta] || null;
 
           const barisLokasi = reply.match(/^LOKASI:\s*(.+)$/im);
@@ -1993,19 +2047,14 @@ export async function handleChatRequest(req, res, env = process.env) {
               .filter(Boolean)
               .slice(0, 4);
           }
-          // Nama dari AI dicocokkan toleran ke daftar nyata (huruf/kata sedikit beda tetap kena).
           if (!nama.length && livePlaces.length) {
             nama = tempatDalamTeks(reply, livePlaces).map((p) => p.name);
           }
-          // Pertanyaan tempat + Google: kartu selalu muncul dari hasil teratas Google.
           if (!nama.length && kartuGoogle) nama = livePlaces.slice(0, 4).map((p) => p.name);
           if (!nama.length) nama = namaTempatFallback(reply, kotaPeta, diperbolehkan);
           nama = nama
-            .map((n) =>
-              diperbolehkan.includes(n) ? n : cocokkanNama(n, livePlaces)?.name || null
-            )
+            .map((n) => (diperbolehkan.includes(n) ? n : cocokkanNama(n, livePlaces)?.name || null))
             .filter(Boolean);
-          // Tanpa nama yang terbukti ada, jangan memunculkan peta sembarang (kecuali data kurasi).
           if (!nama.length && namaKurasi.length) nama = namaKurasi.slice(0, 4);
 
           if (nama.length) {
@@ -2013,17 +2062,15 @@ export async function handleChatRequest(req, res, env = process.env) {
               [...new Set(nama)]
                 .slice(0, Math.min(4, batasJumlah(normalized, 4)))
                 .map(async (n) => {
-                  // Tempat dari peta nyata sudah punya koordinat: tak perlu geocode lagi.
                   const live = livePlaces.find((p) => p.name === n);
                   if (!live) return petaUntuk(n, labelPeta, pusat);
                   const kartu = keKartuPeta(live, embedDenganMarker);
-                  // Foto resmi Google (URL publik tanpa API key).
                   if (live.sumber === "google" && live.photoName) {
                     const foto = await fotoGoogle(live.photoName, env);
                     if (foto) kartu.image = foto;
                   }
                   return kartu;
-                })
+                }),
             );
           }
         }
@@ -2032,20 +2079,26 @@ export async function handleChatRequest(req, res, env = process.env) {
 
       payload = { reply, ...detail };
     } else {
-      const result = await askAI({ message, history, env, maxTokens: 400 });
+      const result = await askAI({
+        message,
+        history,
+        env,
+        maxTokens: 400,
+        systemPrompt: "Kamu asisten perjalanan SETAPAK." + HANYA_TRAVEL,
+      });
       payload = result || { reply: fallbackReply(), source: "template" };
     }
 
-    // Tidak ada cache jawaban — log saja untuk riwayat/analitik.
     logToSupabase(env, {
       ...payload,
       reply:
-        payload.reply ||
-        JSON.stringify(payload.groups || payload.fields || payload.plan || ""),
+        payload.reply || JSON.stringify(payload.groups || payload.fields || payload.plan || ""),
       prompt: message,
       ipHash,
     });
 
+    await kuota.catat(payload);
+    kuota.selesai?.();
     send(res, 200, payload);
   } catch (error) {
     console.error("[setapak] chat handler error:", error);

@@ -1,7 +1,10 @@
 import { formatRupiah } from "./tripModules.js";
 
 const esc = (teks) =>
-  String(teks ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  String(teks ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c],
+  );
 
 const rp = (n) => (Number(n) > 0 ? formatRupiah(n).replace(/\s/g, " ") : "Free");
 
@@ -56,7 +59,8 @@ h1 { margin: 10px 0 4px; font-size: 30px; line-height: 1.12; font-weight: 800; l
 
 export function buildTripHtml(model, tanggalCetak = new Date()) {
   const b = model.budget;
-  const stat = (nilai, label) => `<div class="stat"><b>${esc(nilai)}</b><span>${esc(label)}</span></div>`;
+  const stat = (nilai, label) =>
+    `<div class="stat"><b>${esc(nilai)}</b><span>${esc(label)}</span></div>`;
 
   const hari = model.hari
     .map((h) => {
@@ -76,7 +80,7 @@ export function buildTripHtml(model, tanggalCetak = new Date()) {
             </div>
             <div class="price">${it.cost > 0 ? esc(rp(it.cost)) : ""}</div>
           </div>
-        </div>`
+        </div>`,
             )
             .join("")
         : `<div class="empty">Belum ada jadwal untuk hari ini.</div>`;
@@ -99,7 +103,7 @@ export function buildTripHtml(model, tanggalCetak = new Date()) {
             <div><span class="chip" style="background:${it.category.bg};color:${it.category.fg}">${esc(it.category.label)}</span>
             <div class="name">${esc(it.name)}</div>
             ${it.place || it.day || it.note ? `<div class="meta">${esc([it.place, it.day, it.note].filter(Boolean).join(" · "))}</div>` : ""}</div>
-            <div class="price">${it.cost > 0 ? esc(rp(it.cost)) : ""}</div></div>`
+            <div class="price">${it.cost > 0 ? esc(rp(it.cost)) : ""}</div></div>`,
         )
         .join("")}`
     : "";
@@ -132,11 +136,13 @@ export function buildTripHtml(model, tanggalCetak = new Date()) {
     <h3>Budget</h3>
     <div class="big">${b.used > 0 ? esc(rp(b.used)) : "Rp 0"}</div>
     <div class="muted">${
-      b.planned > 0 ? `planned of ${esc(rp(b.planned))} · ${esc(rp(b.left))} left` : "Budget belum diatur"
+      b.planned > 0
+        ? `planned of ${esc(rp(b.planned))} · ${esc(rp(b.left))} left`
+        : "Budget belum diatur"
     }</div>
     <div class="bar"><i style="width:${b.percent.toFixed(1)}%"></i></div>
     ${rincian}
-    <div class="muted" style="margin-top:10px">Estimates only. Lodging is not included.</div>
+    <div class="muted" style="margin-top:10px">${b.scopeLabel ? `${esc(b.scopeLabel)}<br>` : ""}Estimates only. Lodging is not included.<br>Harap dicek di situs resmi. AI dapat melakukan kesalahan.</div>
   </section>
 
   <div class="foot">
@@ -146,13 +152,12 @@ export function buildTripHtml(model, tanggalCetak = new Date()) {
 </body></html>`;
 }
 
-// Membuka dialog cetak browser; pilih "Save as PDF" untuk menyimpan.
-// Teks tetap vektor (tajam & bisa dicopy), tanpa library tambahan.
 export function printTripPdf(model) {
   const html = buildTripHtml(model);
   const iframe = document.createElement("iframe");
   iframe.setAttribute("aria-hidden", "true");
-  iframe.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none";
+  iframe.style.cssText =
+    "position:fixed;right:0;bottom:0;width:0;height:0;border:0;opacity:0;pointer-events:none";
   let selesai = false;
   const bersihkan = () => {
     if (selesai) return;
@@ -163,9 +168,7 @@ export function printTripPdf(model) {
     const win = iframe.contentWindow;
     try {
       await Promise.race([win.document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
-    } catch {
-      /* font gagal dimuat: pakai font cadangan */
-    }
+    } catch {}
     win.addEventListener("afterprint", bersihkan);
     win.focus();
     win.print();

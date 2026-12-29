@@ -2,9 +2,11 @@ export default function PlaceCard({ place }) {
   return (
     <div className="flex flex-col">
       <img
+        loading="lazy"
+        decoding="async"
         src={place.image}
         alt={place.name}
-        className="w-full aspect-[4/3] object-cover rounded-2xl bg-gray-200"
+        className="w-full aspect-4/3 object-cover rounded-2xl bg-gray-200"
       />
 
       <div className="flex items-center justify-between gap-2 mt-2">

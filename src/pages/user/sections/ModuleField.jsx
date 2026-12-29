@@ -1,11 +1,8 @@
 import InputAll from "../../../components/ui/InputAll";
 
-const inputClass =
-  "w-full rounded-xl border-grey-label/60 bg-grey-label/15 py-2 text-sm";
+const inputClass = "w-full rounded-xl border-grey-label/60 bg-grey-label/15 py-2 text-sm";
 const labelClass = "block text-xs font-semibold text-grey-light/70";
 
-// Satu field generik untuk seluruh 15 modul. Input memakai InputAll supaya
-// tampilannya konsisten dengan form lain di aplikasi.
 export default function ModuleField({ field, value, onChange, id }) {
   const teks = {
     id,
@@ -23,7 +20,7 @@ export default function ModuleField({ field, value, onChange, id }) {
           type="checkbox"
           checked={Boolean(value)}
           onChange={(event) => onChange(event.target.checked)}
-          className="h-4 w-4 rounded border-grey-label/60 accent-[#83ADD0]"
+          className="h-4 w-4 rounded border-grey-label/60 accent-arctic-blue"
         />
         {field.label}
       </label>

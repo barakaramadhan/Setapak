@@ -13,7 +13,6 @@ function FillButton({
   const fillRef = useRef(null);
   const circle = useRef({ r: 0, x: 0, y: 0 });
 
-  // Fungsi untuk cek apakah layar saat ini mobile atau tablet (sesuai max-lg Tailwind)
   const isMobile = () => window.innerWidth < 1024;
 
   const renderFill = () => {
@@ -32,11 +31,10 @@ function FillButton({
     };
   };
 
-  const maxRadius = (x, y, w, h) =>
-    Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
+  const maxRadius = (x, y, w, h) => Math.hypot(Math.max(x, w - x), Math.max(y, h - y));
 
   const handleEnter = (e) => {
-    if (isMobile()) return; // Hentikan eksekusi jika di mobile
+    if (isMobile() || props.disabled) return; // Hentikan eksekusi jika di mobile / tombol nonaktif
 
     const { x, y, w, h } = getPos(e);
     circle.current.x = x;
@@ -80,25 +78,28 @@ function FillButton({
       className={twMerge(
         "relative cursor-pointer overflow-hidden rounded-2xl px-8 py-3 font-jakarta font-extrabold",
         baseClassName,
-        className
+        className,
       )}
       {...props}
     >
       <span className="relative z-0 block whitespace-nowrap">{children}</span>
 
-      <span
-        ref={fillRef}
-        aria-hidden="true"
-        style={{ clipPath: "circle(0px at 0px 0px)" }}
-        className={twMerge(
-          "pointer-events-none absolute inset-0 z-10 flex items-center justify-center whitespace-nowrap rounded-2xl font-jakarta font-extrabold",
-          // max-lg:hidden: layer fill tidak tampil di tablet dan mobile
-          "max-lg:hidden", 
-          fillClassName
-        )}
-      >
-        {children}
-      </span>
+      {/* Layer fill menggandakan isi tombol. Saat tombol nonaktif (mis. loading)
+          layer ini dilepas supaya ikon spinner tidak tampil dobel. */}
+      {!props.disabled && (
+        <span
+          ref={fillRef}
+          aria-hidden="true"
+          style={{ clipPath: "circle(0px at 0px 0px)" }}
+          className={twMerge(
+            "pointer-events-none absolute inset-0 z-10 flex items-center justify-center whitespace-nowrap rounded-2xl font-jakarta font-extrabold",
+            "max-lg:hidden",
+            fillClassName,
+          )}
+        >
+          {children}
+        </span>
+      )}
     </button>
   );
 }

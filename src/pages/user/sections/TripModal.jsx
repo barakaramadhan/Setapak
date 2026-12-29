@@ -1,7 +1,6 @@
 import { useState } from "react";
 import TripForm from "./TripForm";
 
-// Modal edit perjalanan. Dipakai dari kalender, Schedule, dan halaman Trip.
 export default function TripModal({ trip, onClose, onSave }) {
   const [busy, setBusy] = useState(false);
 
@@ -25,9 +24,7 @@ export default function TripModal({ trip, onClose, onSave }) {
       <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl">
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-bold text-grey-light">
-              Edit perjalanan
-            </h2>
+            <h2 className="text-xl font-bold text-grey-light">Edit perjalanan</h2>
             <p className="text-xs text-grey-light/60">{trip.title}</p>
           </div>
           <button
