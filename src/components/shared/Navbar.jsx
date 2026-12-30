@@ -7,7 +7,7 @@ import { getSectionTop } from "../../utils/scroll";
 import FillButton from "../ui/FillButton";
 
 const navLinks = [
-  { label: "About", href: "/about" },
+  { label: "About", href: "/home" },
   { label: "How It Works", href: "#how-it-works" },
   { label: "Compare", href: "#compare" },
   { label: "FAQ", href: "#faq" },
