@@ -264,15 +264,14 @@ function Settings() {
         </FillButton>
       </div>
     ) : (
-      <FillButton
+      <button
         type="button"
         onClick={() => mulaiEdit(jenis, nilaiAwal)}
-        className={smallBtn}
-        baseClassName={smallBase}
-        fillClassName={smallFill}
+        aria-label={`Edit ${jenis}`}
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-grey-label bg-white text-grey-light hover:bg-grey-label/10"
       >
-        Edit
-      </FillButton>
+        <i className="fi fi-rr-pencil flex text-sm leading-none" />
+      </button>
     );
 
   return (
