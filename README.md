@@ -1,48 +1,55 @@
 # SETAPAK
 
-Website AI trip planner untuk **IDN IT FEST**. Setapak membantu pengguna merencanakan perjalanan ke beberapa destinasi dalam satu rute.
+> "Plan smarter, Travel better"
 
-Demo: https://setapak-id.vercel.app
+Website **AI trip planner** karya tim **The Rijalz** (SMA Plus Abudzar) untuk **IDN International Festival 2026 — Web Design and Development Competition** (Subtema: *Technology*). SETAPAK menyatukan referensi wisata, jadwal, peta, dan estimasi budget sejak awal dengan prinsip **AI membuat draf, pengguna yang memutuskan**.
 
-## Fitur
+- Live Demo: https://setapak-id.vercel.app
+- Repository: https://github.com/barakaramadhan/Setapak
+- Video Pitching: https://www.youtube.com/watch?v=v9QMA2BkkxA
 
-- **AI trip planning**: rencana perjalanan disusun otomatis oleh AI.
-- **Plan trip manual**: 15 modul kebutuhan planner (itinerary, budget, transport, dokumen, packing list, safety, dll).
-- **AI Chat** dengan 2 mode: *Searching* (cari data) dan *Planning* (susun trip).
-- **Kalender & Schedule** untuk data trip.
-- **Download PDF** rencana trip.
-- **Login & Sign up**, data tersimpan di setiap akun.
-- **Peta** sederhana di chat dan itinerary.
+## Fitur Utama
 
-## Teknologi
+- Autentikasi & Profil: Daftar, login, reset password, serta kelola profil/pengaturan melalui Supabase Auth & RLS
+- AI Chat: Mode *Searching* dan *Planning*, riwayat chat, pin, hapus, serta tautan ke trip
+- AI Trip Planner: Penyusunan itinerary harian dan perkiraan biaya dari tujuan, tanggal, dan budget
+- User Planning (15 Modul): Ringkasan, destinasi, tanggal, jadwal, transportasi, akomodasi, anggaran, kuliner, aktivitas, dokumen, barang, keamanan, reservasi, logistik, dan dokumentasi
+- Compare Destinasi: Perbandingan dua destinasi berbasis budget, jumlah orang, dan durasi hari
+- Peta & Dashboard: Peta interaktif (Leaflet/OpenStreetMap), kalender, *schedule*, dan minat perjalanan
+- Ekspor PDF & Mode Offline: Unduh rencana trip sebagai PDF dan buka rencana tersimpan saat offline
+- Keandalan & Batas Sistem: Fallback multi-AI di sisi server, pemeriksaan kualitas jawaban, serta kuota harian per akun (4 chat AI, 1 trip baru, dan 3 Compare; reset 00.00 WIB)
 
-React 19, Vite, Tailwind CSS v4, React Router, GSAP, Lenis, Leaflet, Supabase (Auth + Postgres), beberapa provider AI dengan fallback. Deploy di Vercel.
+## Halaman & Akses
 
-## Menjalankan
+- Landing page (Publik)
+- About (Publik)
+- Sign up (Publik)
+- Sign in, termasuk reset password (Publik)
+- Dashboard: kalender, schedule, minat, compare (Login)
+- AI chat (Login)
+- Daftar trip (Login)
+- Detail trip & 15 modul (Login)
+- Pengaturan akun & preferensi (Login)
 
-```bash
+Alur utama: **Landing page → Sign up / Sign in → Dashboard** (akses data dibatasi kepemilikan per akun).
+
+## Teknologi yang Digunakan
+
+- Frontend: React 19, Vite, React Router, Tailwind CSS 4
+- Animasi: GSAP, Framer Motion, Lenis
+- Backend: Node.js, Vercel Functions untuk endpoint chat
+- Database & Auth: Supabase (Postgres + RLS, Auth, Storage)
+- AI: Groq, Gemini, OpenRouter, 100MilionSeek (lihat catatan arsitektur/lampiran proposal untuk opsi cadangan)
+- Peta & Data: Leaflet, OpenStreetMap, Geoapify, Wikivoyage, Open-Meteo
+- Alat Bantu: Git, ESLint, Flaticon UIcons
+
+## Cara Menjalankan
+
+```text
+Menjalankan
 npm install
 cp .env.example .env   # isi key Supabase & AI
 npm run dev
-```
+Perintah lain: npm run build, npm run preview, npm run lint.
 
-Perintah lain: `npm run build`, `npm run preview`, `npm run lint`.
-
-Jalankan `supabase/schema.sql` di Supabase SQL Editor untuk membuat tabel.
-
-## Struktur
-
-```
-src/       # aplikasi React (pages, components, api, data)
-server/    # handler chat & provider AI
-api/       # entry point Vercel
-supabase/  # skema database
-```
-
-## Settings (`/settings`)
-
-Menu **Settings** ada di sidebar user. Pengaturan tersimpan per akun: di cloud (Supabase tabel `user_settings`, foto di bucket `avatars`) dan disalin ke browser (`localStorage`, kunci `setapak:settings:v1:<id-user>`) untuk mode offline. Tanpa Supabase (mode demo) hanya di browser. Jalankan `supabase/schema.sql` (atau `supabase/user_settings.sql` untuk database lama) agar tabel & bucket ada.
-
-- **Profile**: ganti foto (dikecilkan 256px, diunggah ke Supabase Storage), ganti username, ganti email dan password (butuh Supabase aktif; di mode demo hanya username).
-- **Appearance**: Light / Dark / System (System mengikuti tema perangkat). Tema gelap berlaku di area user saja.
-- **Location**: *Home city* dipakai sebagai kota awal "For you" di Home. *Location access* meminta izin lokasi browser; kalau aktif muncul tombol **Gunakan lokasi saya** yang mengisi Home city lewat Nominatim (OpenStreetMap).
+Jalankan supabase/schema.sql di Supabase SQL Editor untuk membuat tabel.
