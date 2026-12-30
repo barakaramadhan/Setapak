@@ -22,7 +22,7 @@ function readStorage(key, fallback) {
 function writeStorage(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
-  } catch {}
+  } catch { /* sengaja diabaikan */ }
 }
 
 // Kota rumah user (dari Settings). Dipakai sebagai kota berangkat kalau user tidak menyebut asal.

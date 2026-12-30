@@ -21,7 +21,7 @@ function readLocal(userId) {
 function writeLocal(userId, trips) {
   try {
     localStorage.setItem(localKey(userId), JSON.stringify(trips));
-  } catch {}
+  } catch { /* sengaja diabaikan */ }
 }
 
 function fromRow(row) {

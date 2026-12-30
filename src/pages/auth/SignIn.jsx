@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { authIntro } from "../../animations/AuthAnimation";
 import FillButton from "../../components/ui/FillButton";
 import InputAll from "../../components/ui/InputAll";
-import ImageSignIn from "../../assets/images/imageloginpage.png";
+import ImageSignIn from "../../assets/images/imageloginpage.webp";
 import { useAuth } from "../../store/useAuth";
 
 export default function SignIn() {

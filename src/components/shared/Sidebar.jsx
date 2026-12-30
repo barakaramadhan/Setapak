@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { useState } from "react";
 import { NavLink, useLocation, useNavigate } from "react-router-dom";
 import { useAuth, displayName } from "../../store/useAuth";
@@ -118,18 +119,24 @@ function Sidebar() {
               key={m.to}
               to={m.to}
               className={({ isActive }) =>
-                `flex items-center gap-3 overflow-hidden rounded-xl px-3.5 py-2.5 text-base font-jakarta font-medium ${isActive ? "bg-dark-blue text-white" : "text-grey-light hover:bg-grey-label/15"}`
+                `relative flex items-center gap-3 overflow-hidden rounded-xl px-3.5 py-2.5 text-base font-jakarta font-medium transition-colors duration-300 ${isActive ? "text-white" : "text-grey-light hover:bg-grey-label/15"}`
               }
             >
               {({ isActive }) => (
                 <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="menu-aktif"
+                      className="absolute inset-0 rounded-xl bg-dark-blue"
+                    />
+                  )}
                   <i
                     className={`${
                       isActive ? m.icon.replace("fi-rr-", "fi-sr-") : m.icon
-                    } shrink-0 text-xl leading-none`}
+                    } relative shrink-0 text-xl leading-none`}
                   />
                   <span
-                    className={`whitespace-nowrap transition-opacity duration-300 ${
+                    className={`relative whitespace-nowrap transition-opacity duration-300 ${
                       isOpen ? "opacity-100" : "opacity-0"
                     }`}
                   >

@@ -2,8 +2,29 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useState } from "react";
 import FillButton from "../ui/FillButton";
-import ImageFooter from "../../assets/images/footer/imagefooter.webp";
-import LogoSetapakFooter from "../../assets/images/footer/logosetapakfooter.png";
+import ImageFooter from "../../assets/images/footer/footer-bg.webp";
+import LogoSetapakFooter from "../../assets/images/logo/logo-setapak-dark.webp";
+
+const socialRows = [
+  [
+    { label: "Setapak", icon: "fi fi-brands-youtube pt-2" },
+    { label: "SetapakGo", icon: "fi fi-brands-instagram pt-1" },
+    { label: "Setapak", icon: "fi fi-brands-facebook pt-1" },
+  ],
+  [
+    { label: "fawwazRN", href: "https://github.com/fawwazRN", icon: "fi fi-brands-github pt-1" },
+    {
+      label: "barakaramadhan",
+      href: "https://github.com/barakaramadhan",
+      icon: "fi fi-brands-github pt-1",
+    },
+    {
+      label: "Izzamnuddin",
+      href: "https://github.com/Izzamnuddin",
+      icon: "fi fi-brands-github pt-1",
+    },
+  ],
+];
 
 function Footer() {
   const navigate = useNavigate();
@@ -12,49 +33,55 @@ function Footer() {
   return (
     <footer
       id="footer"
-      className="relative w-full overflow-hidden bg-black font-sans text-grey-light rounded-t-4xl"
+      className="relative w-full overflow-hidden bg-black font-sans text-grey-light"
     >
+      {/* Foto latar (img, paling belakang) */}
       <img
         src={ImageFooter}
         alt=""
         className="absolute inset-0 z-0 h-full w-full object-cover object-center"
       />
 
+      {/* Overlay gelap supaya teks tetap terbaca */}
       <div className="absolute inset-0 z-0 bg-black/30" />
 
+      {/* Kurva putih DESKTOP (disembunyikan di mobile) */}
       <svg
-        className="absolute bottom-0 left-0 z-0 h-90 w-full max-lg:h-100 max-sm:hidden"
+        className="absolute bottom-0 left-0 z-0 h-[360px] w-full max-lg:h-[330px] max-sm:hidden"
         viewBox="0 0 1272 500"
         preserveAspectRatio="none"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
         <path
+          className="fill-cream"
           d="M-8 15.7433C93.5339 -11.6046 151.26 2.21836 250 15.7433C432.108 40.6876 497.94 120.478 649 190.606C765.861 227.599 842.801 227.471 1005.5 180.647C1099.36 155.303 1159.87 179.455 1272 243.034V500H-8V15.7433Z"
-          fill="#FFF8F4"
         />
       </svg>
 
+      {/* Kurva putih MOBILE (hanya tampil di mobile) */}
       <svg
-        className="hidden max-sm:block absolute bottom-0 left-0 z-0 h-120 w-full"
+        className="hidden max-sm:block absolute bottom-0 left-0 z-0 h-[480px] w-full"
         viewBox="0 0 390 358"
         preserveAspectRatio="none"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
       >
         <path
-          d="M166.5 53.3065C103.615 21.9189 67.0897 -5.05619 8.5 0.806517C-1.09627 2.30805 -6.16513 4.30453 -14 12.3065V357.807H404V71.3065L326 51C295.539 43.0698 292.343 47.121 257 53.3065C221.657 59.4921 201.844 68.7477 166.5 53.3065Z"
+          d="M0 20C50 -5 100 5 160 40C220 75 260 80 310 62C340 51 365 54 390 66V358H0Z"
           fill="white"
         />
       </svg>
 
-      <section className="relative mb-10 z-10 flex items-center justify-between gap-8 px-20 pt-7 pb-10 text-white max-lg:mb-0 max-lg:px-8 max-lg:pt-6 max-lg:pb-16 max-sm:mb-10 max-sm:flex-col max-sm:gap-4 max-sm:px-5 max-sm:pt-20 max-sm:pb-10">
+      {/* 1. CTA: Start Exploring */}
+      {/* TABLET: pb ditambah jadi 16 supaya jarak ke SVG lebih lega (mobile tetap max-sm:pb-10) */}
+      <section className="relative mb-10 z-10 flex items-center justify-between gap-8 px-20 pt-7 pb-10 text-white max-lg:mb-4 max-lg:px-10 max-lg:pt-5 max-lg:pb-12 max-sm:mb-10 max-sm:flex-col max-sm:gap-4 max-sm:px-5 max-sm:pt-56 max-sm:pb-10">
         <motion.h2
           initial="hidden"
           onViewportEnter={() => setShowText(true)}
           viewport={{ once: true, amount: 0.5 }}
           animate={showText ? "show" : "hidden"}
-          className="relative top-6 text-8xl font-bold leading-none font-clash text-bright-white max-lg:text-6xl max-sm:text-5xl"
+          className="relative top-6 text-8xl font-bold leading-none font-clash text-bright-white max-lg:top-2 max-lg:text-6xl max-md:text-[52px] max-md:leading-[1.03] max-sm:top-4 max-sm:text-4xl max-sm:self-start"
         >
           <span className="block overflow-hidden pb-3 -mb-3">
             <motion.span
@@ -67,14 +94,16 @@ function Footer() {
           </span>
         </motion.h2>
 
-        <div className="relative top-20 flex max-w-101.5 flex-col items-end gap-6 text-right max-lg:top-14 max-lg:max-w-65 max-lg:gap-4 max-sm:top-0 max-sm:max-w-101.5 max-sm:items-start max-sm:text-left">
+        {/* Blok kanan: pakai relative + top, bukan mt */}
+        <div className="relative top-20 flex max-w-[406px] flex-col items-end gap-6 text-right max-lg:top-8 max-lg:max-w-[300px] max-lg:gap-4 max-sm:top-0 max-sm:self-start max-sm:max-w-[406px] max-sm:items-start max-sm:text-left">
+          {/* Ikon pin + tangan (disembunyikan di mobile) */}
           <svg
             width="383"
             height="344"
             viewBox="0 0 383 344"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className="h-auto w-100 max-lg:w-65 object-contain max-sm:hidden"
+            className="h-auto w-[400px] max-lg:w-[240px] object-contain max-sm:hidden"
           >
             <path
               d="M239.493 180.378L266.001 123.83C271.303 112.521 284.669 118.786 279.367 130.096L262.498 166.081C266.354 157.856 278.691 163.639 274.354 172.892C277.727 165.695 290.065 171.479 285.245 181.76C287.655 176.62 298.483 182.95 293.663 193.231L284.024 213.794C276.071 230.758 261.211 235.705 249.002 234.998L241.772 250.42"
@@ -170,7 +199,7 @@ function Footer() {
             initial={{ opacity: 0, y: 20 }}
             animate={showText ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.5, delay: 0.1, ease: "easeOut" }}
-            className="text-lg font-jakarta font-normal leading-relaxed text-bright-white -mt-14 max-lg:-mt-10 max-lg:text-base max-sm:mt-0 max-sm:text-sm"
+            className="text-lg font-jakarta font-normal leading-relaxed text-bright-white -mt-14 max-lg:-mt-6 max-lg:text-sm max-sm:mt-0 max-sm:text-sm"
           >
             Discover new places, explore local experiences, and create meaningful journeys filled
             with unforgettable moments with Setapak.
@@ -193,87 +222,50 @@ function Footer() {
         </div>
       </section>
 
-      <section className="relative z-10 flex items-start justify-between gap-10 px-11 pt-0 pb-28 max-sm:flex-col max-sm:gap-8 max-sm:px-5 max-sm:pt-24 max-sm:pb-0">
-        <div className="flex max-w-85 flex-col gap-2 max-sm:max-w-xs">
-          <img src={LogoSetapakFooter} alt="" className="w-62 max-sm:w-full" />
+      {/* 2. Brand + Social (di atas area putih) */}
+      <section className="relative z-10 flex items-start justify-between gap-10 px-11 pt-0 pb-28 max-lg:px-10 max-lg:pb-12 max-sm:flex-col max-sm:gap-8 max-sm:px-5 max-sm:pt-24 max-sm:pb-0">
+        {/* Brand */}
+        <div className="flex max-w-[340px] flex-col gap-2 max-lg:max-w-[300px] max-sm:max-w-xs">
+          <img src={LogoSetapakFooter} alt="" className="w-62 max-lg:w-48 max-sm:w-56" />
 
-          <p className="text-base font-jakarta font-normal leading-tight text-grey-light max-sm:text-sm max-sm:leading-snug max-sm:text-black">
+          <p className="text-base font-jakarta font-normal leading-tight text-grey-light max-lg:text-sm max-sm:text-sm max-sm:leading-snug max-sm:text-black">
             Discover new places, explore local experiences, and create meaningful journeys filled
             with unforgettable moments with Setapak.
           </p>
         </div>
 
-        <nav className="relative top-35 flex flex-col items-end gap-0 max-sm:top-0 max-sm:items-start max-sm:gap-3">
-          <h3 className="text-3xl font-bold font-clash text-grey-light max-sm:text-xl max-sm:text-black">
+        {/* Social */}
+        <nav className="relative top-35 flex flex-col items-end gap-0 max-lg:top-16 max-sm:top-0 max-sm:items-start max-sm:gap-3">
+          <h3 className="text-3xl font-bold font-clash text-grey-light max-lg:text-2xl max-sm:text-xl max-sm:text-black">
             Social
           </h3>
 
           <div className="flex flex-col items-end gap-0.5 text-xs font-medium text-grey-light sm:[&_i]:pt-0.5 sm:[&_i]:text-xl sm:[&_i]:leading-none max-sm:items-start max-sm:-mt-4 max-sm:gap-0">
-            <ul className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 max-sm:justify-start max-sm:gap-x-2">
-              <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-youtube text-2xl pt-2 max-lg:text-xl max-sm:text-xl" />
-                  Setapak
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-instagram text-2xl pt-1 max-lg:text-xl max-sm:text-xl" />
-                  SetapakGo
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-facebook text-2xl pt-1 max-lg:text-xl max-sm:text-xl" />
-                  Setapak
-                </a>
-              </li>
-            </ul>
+            {socialRows.map((row, index) => (
+              <ul
+                key={index}
+                className={`flex flex-wrap items-center justify-end gap-x-3 gap-y-2 max-sm:justify-start ${index === 0 ? "max-sm:gap-x-2" : ""}`}
+              >
+                {row.map((item) => (
+                  <li key={item.icon + item.label}>
+                    <a
+                      href={item.href ?? "#"}
+                      className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-lg:text-sm max-sm:text-sm max-sm:text-black"
+                    >
+                      <i className={`${item.icon} text-2xl max-lg:text-xl max-sm:text-xl`} />
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ))}
 
-            <ul className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 max-sm:justify-start">
-              <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-github text-2xl pt-1 max-lg:text-xl max-sm:text-xl" />
-                  fawwazRN
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-github text-2xl pt-1 max-lg:text-xl max-sm:text-xl" />
-                  barakaramadhan
-                </a>
-              </li>
-              <li>
-                <a
-                  href="#"
-                  className="flex items-center gap-2 hover:opacity-75 font-jakarta font-normal text-base text-grey-light max-sm:text-sm max-sm:text-black"
-                >
-                  <i className="fi fi-brands-github text-2xl pt-1 max-lg:text-xl max-sm:text-xl" />
-                  Izzamnuddin
-                </a>
-              </li>
-            </ul>
-
+            {/* Baris 3 */}
             <ul className="flex items-center justify-end max-sm:justify-start">
               <li>
                 <a
                   href="mailto:setapakinfo@gmail.com"
-                  className="flex items-center gap-2 font-jakarta font-semibold text-base text-grey-light hover:opacity-75 max-sm:text-sm max-sm:text-black"
+                  className="flex items-center gap-2 font-jakarta font-semibold text-base text-grey-light hover:opacity-75 max-lg:text-sm max-sm:text-sm max-sm:text-black"
                 >
                   <i className="fi fi-sr-envelope text-xl pt-1 max-lg:text-xl max-sm:text-lg" />
                   setapakinfo@gmail.com
@@ -284,8 +276,9 @@ function Footer() {
         </nav>
       </section>
 
-      <div className="relative z-10 px-11 pt-1.5 pb-7 max-sm:px-5 max-sm:pt-6 max-sm:pb-6">
-        <small className="block text-base font-jakarta font-bold text-grey-light max-sm:text-sm max-sm:font-normal max-sm:text-black">
+      {/* 3. Copyright */}
+      <div className="relative z-10 px-11 pt-1.5 pb-7 max-lg:px-10 max-lg:pt-0 max-lg:pb-6 max-sm:px-5 max-sm:pt-6 max-sm:pb-6">
+        <small className="block text-base font-jakarta font-bold text-grey-light max-lg:text-sm max-sm:text-sm max-sm:font-normal max-sm:text-black">
           © 2026 Setapak. Crafted by The Rijalz.
         </small>
       </div>

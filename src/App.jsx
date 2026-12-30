@@ -1,5 +1,7 @@
-import { lazy, Suspense } from "react";
+import { AnimatePresence } from "framer-motion";
+import { lazy, Suspense, useCallback, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import SplashScreen from "./components/shared/SplashScreen";
 import SmoothScroll from "./components/layouts/SmoothScroll";
 import GuestLayout from "./components/layouts/GuestLayout";
 import AuthLayout from "./components/layouts/AuthLayout";
@@ -21,7 +23,36 @@ const About = lazy(() => import("./pages/guest/About"));
 
 const START_PAGE = "";
 
+// Splash hanya sekali per sesi, di beranda, dan tidak menghalangi mode offline
+function perluSplash() {
+  if (window.location.pathname !== "/" || !navigator.onLine) return false;
+  try {
+    return !sessionStorage.getItem("setapak-splash");
+  } catch {
+    return false;
+  }
+}
+
 function App() {
+  const [showSplash, setShowSplash] = useState(perluSplash);
+  const hideSplash = useCallback(() => {
+    try {
+      sessionStorage.setItem("setapak-splash", "1");
+    } catch {
+      /* penyimpanan diblokir: splash boleh muncul lagi */
+    }
+    setShowSplash(false);
+  }, []);
+
+  return (
+    <>
+      <AnimatePresence>{showSplash && <SplashScreen onFinish={hideSplash} />}</AnimatePresence>
+      {!showSplash && <Halaman />}
+    </>
+  );
+}
+
+function Halaman() {
   return (
     <BrowserRouter>
       <OfflineGate />

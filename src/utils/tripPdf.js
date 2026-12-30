@@ -168,7 +168,7 @@ export function printTripPdf(model) {
     const win = iframe.contentWindow;
     try {
       await Promise.race([win.document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
-    } catch {}
+    } catch { /* sengaja diabaikan */ }
     win.addEventListener("afterprint", bersihkan);
     win.focus();
     win.print();

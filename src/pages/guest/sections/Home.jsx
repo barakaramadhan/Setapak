@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import ImageFull from "../../../assets/images/fullimagehero.webp";
-import ImageGapura from "../../../assets/images/gapuraimage.webp";
+import ImageFull from "../../../assets/images/home/hero-bg.webp";
+import ImageGapura from "../../../assets/images/home/hero-gapura.webp";
 import SwapButton from "../../../components/ui/SwapButton";
 
 function Letters() {
@@ -35,7 +35,8 @@ function Home() {
         className="absolute -inset-px size-[calc(100%+2px)] max-w-none object-cover object-bottom"
       />
 
-      <h1 className="absolute inset-0 z-10 flex items-center justify-center font-clash-static font-bold text-[180px] max-lg:text-[120px] max-sm:text-[64px] text-white/79">
+      {/* text full color */}
+      <h1 className="absolute inset-0 z-10 flex items-center justify-center font-clash-static font-bold text-[180px] max-lg:text-[140px] text-white/79 max-md:text-[118px] max-sm:text-[74px]">
         <Letters />
       </h1>
 
@@ -48,19 +49,21 @@ function Home() {
         className="absolute -inset-px z-20 size-[calc(100%+2px)] max-w-none object-cover object-bottom"
       />
 
+      {/* text border doang */}
       <h1
         aria-hidden="true"
-        className="absolute inset-0 z-30 flex items-center justify-center font-clash-static font-bold text-[180px] max-lg:text-[120px] max-sm:text-[64px] text-transparent [-webkit-text-stroke:1.5px_white]"
+        className="absolute inset-0 z-30 flex items-center justify-center font-clash-static font-bold text-[180px] max-lg:text-[140px] text-transparent [-webkit-text-stroke:1.5px_white] max-md:text-[118px] max-sm:text-[74px]"
       >
         <Letters />
       </h1>
 
-      <div className="absolute bottom-12 left-0 right-0 z-40 flex items-center justify-between px-14 max-sm:flex-col max-sm:items-start max-sm:gap-5 max-sm:px-5 max-sm:bottom-6">
+      {/* desc and button */}
+      <div className="absolute bottom-12 left-0 right-0 z-40 flex items-center justify-between px-14 max-md:bottom-8 max-md:px-6 max-md:gap-5 max-sm:bottom-7 max-sm:px-5 max-sm:flex-col max-sm:items-stretch max-sm:gap-4">
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 0.9, ease: "easeOut" }}
-          className="max-w-125 text-base font-jakarta font-semibold text-white"
+          className="max-w-[500px] text-base font-jakarta font-semibold text-white max-md:max-w-[400px] max-md:text-sm max-sm:max-w-none max-sm:font-bold max-sm:text-center"
         >
           Every journey starts with a plan. Let SETAPAK turn your travel ideas into personalized
           itineraries, tailored to your budget and preferences.
@@ -71,8 +74,20 @@ function Home() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.7, delay: 1.1, ease: "easeOut" }}
           whileHover={{ scale: 1.03, transition: { duration: 0.2 } }}
+          className="shrink-0 max-sm:w-full max-sm:flex max-sm:justify-center"
         >
-          <SwapButton onClick={() => navigate("/chats")}>Let's Go</SwapButton>
+          <div className="max-md:hidden">
+            <SwapButton onClick={() => navigate("/chats")}>Let's Go</SwapButton>
+          </div>
+
+          <button
+            onClick={() => navigate("/chats")}
+            type="button"
+            className="hidden max-md:inline-flex items-center gap-4 rounded-full bg-[#CFA766] px-6 py-3 font-jakarta text-base font-bold text-[#1F1B16] shadow-lg transition-transform active:scale-95 max-sm:flex max-sm:w-[92%] max-sm:justify-center max-sm:gap-2 max-sm:rounded-2xl max-sm:py-3.5"
+          >
+            <span>Let's Go</span>
+            <i aria-hidden="true" className="fi fi-br-angle-right text-sm leading-none pt-1" />
+          </button>
         </motion.div>
       </div>
     </section>
