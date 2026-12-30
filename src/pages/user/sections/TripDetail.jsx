@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import TripDisclaimer from "../../../components/ui/TripDisclaimer";
 import { useMemo, useState } from "react";
 import OutlineButton from "../../../components/ui/OutlineButton";
@@ -54,13 +55,16 @@ export default function TripDetail({ trip, onOpenDetail }) {
   };
 
   return (
-    <div className="min-h-screen w-full px-5 py-6 font-jakarta text-grey-light sm:px-10 sm:py-9">
+    <div className="px-10 py-9 w-full min-h-screen font-jakarta text-grey-light max-lg:px-6 max-lg:py-7 max-md:px-5 max-md:py-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="font-jakarta text-2xl font-bold text-grey-light sm:text-4xl">
+          <h1 className="flex items-center gap-3 font-jakarta font-bold text-4xl text-grey-light max-lg:text-3xl max-sm:text-2xl">
+            <Link to="/trip" aria-label="Back to Your Plan" className="flex shrink-0">
+              <i className="fi fi-br-angle-left text-2xl leading-none max-md:text-xl" />
+            </Link>
             {model.title}
           </h1>
-          <p className="mt-1 font-jakarta text-base font-normal text-grey-light/80">
+          <p className="mt-1 font-jakarta text-base font-normal text-grey-light/80 max-lg:text-sm">
             {model.subtitle}
           </p>
         </div>
@@ -81,27 +85,27 @@ export default function TripDetail({ trip, onOpenDetail }) {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 mt-4 max-md:gap-1.5 max-md:mt-3">
         {model.tags.map((tag) => (
           <OutlineButton
             key={tag}
             title={tag}
-            className="border border-grey-light/50 px-6 py-2 font-jakarta text-base font-semibold text-grey-light"
+            className="border border-grey-light/50 text-black px-6 py-2 font-jakarta font-normal text-base max-lg:px-4 max-lg:py-1.5 max-lg:text-sm max-md:px-3.5 max-md:text-xs"
           />
         ))}
       </div>
 
       {model.hari.length > 0 && (
-        <div className="mb-8 mt-6 flex flex-wrap gap-2.5">
+        <div className="flex flex-wrap gap-2.5 mt-6 mb-8 max-lg:gap-2 max-lg:mt-5 max-lg:mb-6 max-md:gap-1.5 max-md:mt-4 max-md:mb-5">
           {model.hari.map((h, i) => (
             <OutlineButton
               key={i}
               title={`Day ${i + 1}`}
               onClick={() => setAktif(i)}
-              className={`cursor-pointer px-6 py-2 font-jakarta text-base font-semibold transition-colors ${
+              className={`cursor-pointer px-6 py-2 font-jakarta text-base font-semibold transition-colors max-lg:px-5 max-lg:py-1.5 max-lg:text-sm max-md:px-4 max-md:text-xs ${
                 i === idx
-                  ? "border border-grey-light bg-grey-light text-white"
-                  : "border-2 border-dark-brown-new text-grey-light hover:bg-grey-label/20"
+                  ? "bg-dark-blue text-white border border-dark-blue"
+                  : "border border-dark-blue text-dark-blue hover:bg-dark-blue/20"
               }`}
             />
           ))}
@@ -119,8 +123,8 @@ export default function TripDetail({ trip, onOpenDetail }) {
           Belum ada jadwal. Buat plan lewat Chats, atau isi itinerary di Detail 15 pilar.
         </div>
       ) : (
-        <div className="flex flex-col items-start gap-8 lg:flex-row">
-          <div className="w-full flex-1">
+        <div className="flex flex-col lg:flex-row gap-8 items-start max-lg:gap-6 max-sm:gap-5">
+          <div className="flex-1 w-full min-w-0">
             <div className="mb-6 flex items-start justify-between">
               <div>
                 <h2 className="font-jakarta text-2xl font-bold text-grey-light">
@@ -149,20 +153,20 @@ export default function TripDetail({ trip, onOpenDetail }) {
               {hariAktif.items.map((it, n) => {
                 const last = n === hariAktif.items.length - 1;
                 return (
-                  <div key={`${it.name}-${n}`} className="flex gap-5">
-                    <div className="flex items-start gap-3.5 pt-4">
-                      <span className="w-10 text-right font-jakarta text-sm font-bold text-grey-light">
+                  <div key={`${it.name}-${n}`} className="flex gap-5 max-lg:gap-3 max-md:gap-2 max-sm:flex-col max-sm:gap-1.5">
+                    <div className="flex items-start gap-3.5 pt-4 max-lg:gap-2 max-lg:pt-3 max-sm:flex-row-reverse max-sm:justify-end max-sm:items-center max-sm:pt-0">
+                      <span className="w-10 text-right font-jakarta text-sm font-bold text-black max-lg:text-xs max-sm:w-auto">
                         {it.time}
                       </span>
-                      <div className="flex h-full flex-col items-center">
-                        <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-grey-light" />
-                        {!last && <div className="my-1.5 w-[1.5px] flex-1 bg-grey-label/50" />}
+                      <div className="flex h-full flex-col items-center max-sm:h-auto">
+                        <div className="mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full bg-dark-blue max-sm:mt-0" />
+                        {!last && <div className="my-1.5 w-[1.5px] flex-1 bg-grey-label/50 max-sm:hidden" />}
                       </div>
                     </div>
 
-                    <div className="mb-5 flex flex-1 items-center justify-center gap-4 rounded-2xl border border-grey-label/70 bg-white p-3.5">
-                      <div className="h-24 w-24 shrink-0 overflow-hidden rounded-xl bg-grey-label/40 max-sm:hidden" />
-                      <div className="flex flex-1 flex-col justify-center">
+                    <div className="flex-1 min-w-0 border border-grey-label/70 rounded-2xl p-3.5 mb-5 bg-white flex gap-4 items-center justify-center max-lg:p-2.5 max-lg:gap-2.5 max-lg:mb-3 max-sm:flex-wrap max-sm:p-3">
+                      <div className="w-24 h-24 rounded-xl bg-grey-label/40 shrink-0 overflow-hidden max-lg:w-16 max-lg:h-16" />
+                      <div className="flex flex-1 min-w-0 flex-col justify-center">
                         <div>
                           <span
                             style={{ background: it.category.bg, color: it.category.fg }}
@@ -196,20 +200,20 @@ export default function TripDetail({ trip, onOpenDetail }) {
                           </p>
                         )}
                       </div>
-                      <div className="flex shrink-0 flex-col items-center justify-center gap-2 pr-1">
+                      <div className="flex flex-col items-center justify-center gap-2 shrink-0 pr-1 max-lg:pr-0 max-sm:w-full max-sm:flex-row max-sm:justify-end">
                         <OutlineButton
                           title={
                             <i className="fi fi-rr-pencil flex items-center justify-center text-xs"></i>
                           }
                           onClick={onOpenDetail}
-                          className="flex h-8 w-8 min-w-0 cursor-pointer items-center justify-center rounded-xl border border-grey-label/50 p-0 text-grey-light/70 hover:bg-grey-label/10"
+                          className="flex h-8 w-8 max-sm:h-11 max-sm:w-11 min-w-0 cursor-pointer items-center justify-center rounded-xl border border-grey-label/50 p-0 text-grey-light/70 hover:bg-grey-label/10"
                         />
                         <OutlineButton
                           title={
                             <i className="fi fi-rr-trash flex items-center justify-center text-xs"></i>
                           }
                           onClick={() => hapus(it.index)}
-                          className="flex h-8 w-8 min-w-0 cursor-pointer items-center justify-center rounded-xl border border-grey-label/50 p-0 text-grey-light/70 hover:bg-red-50 hover:text-red-500"
+                          className="flex h-8 w-8 max-sm:h-11 max-sm:w-11 min-w-0 cursor-pointer items-center justify-center rounded-xl border border-grey-label/50 p-0 text-grey-light/70 hover:bg-red-50 hover:text-red-500"
                         />
                       </div>
                     </div>
@@ -217,7 +221,7 @@ export default function TripDetail({ trip, onOpenDetail }) {
                 );
               })}
 
-              <div className="mt-1 pl-17">
+              <div className="mt-1 pl-17 max-lg:pl-[52px] max-sm:pl-0">
                 {tambah ? (
                   <form onSubmit={tambahTempat} className="flex flex-wrap gap-2">
                     <input
@@ -240,8 +244,8 @@ export default function TripDetail({ trip, onOpenDetail }) {
                   <FillButton
                     type="button"
                     onClick={() => setTambah(true)}
-                    baseClassName="ring-1 ring-inset ring-grey-label text-grey-light bg-white"
-                    fillClassName="bg-grey-light text-white font-semibold"
+                    baseClassName="bg-dark-blue text-white"
+                    fillClassName="bg-dark-blue text-white font-semibold"
                     className="rounded-2xl px-5 py-2 text-sm font-semibold"
                   >
                     + Add place
@@ -250,7 +254,7 @@ export default function TripDetail({ trip, onOpenDetail }) {
               </div>
 
               {model.belumDijadwalkan.length > 0 && (
-                <div className="mt-8 pl-17">
+                <div className="mt-8 pl-17 max-lg:pl-[52px] max-sm:pl-0">
                   <h3 className="mb-3 font-jakarta text-base font-bold text-grey-light">
                     Other activities
                   </h3>
@@ -287,16 +291,16 @@ export default function TripDetail({ trip, onOpenDetail }) {
             </div>
           </div>
 
-          <div className="flex w-full shrink-0 flex-col gap-6 lg:w-90">
+          <div className="w-full lg:w-[360px] flex flex-col gap-6 shrink-0 max-sm:order-first">
             <TripDisclaimer />
-            <div className="relative h-60 overflow-hidden rounded-2xl border border-grey-label/60 bg-gray-100">
+            <div className="relative h-60 max-sm:h-40 overflow-hidden rounded-2xl border border-grey-label/60 bg-gray-100">
               <MapPane
                 places={titikHari.length ? titikHari : titikPeta}
                 className="h-full w-full"
               />
             </div>
 
-            <div className="rounded-4xl border border-grey-label/70 bg-white p-6">
+            <div className="rounded-4xl border border-grey-label/70 bg-white p-6 max-lg:p-5">
               <h3 className="mb-2 font-jakarta text-base font-bold text-grey-light">Budget</h3>
               <p className="font-jakarta text-2xl font-bold">
                 {b.used > 0 ? formatRupiah(b.used) : "Rp 0"}
@@ -308,7 +312,7 @@ export default function TripDetail({ trip, onOpenDetail }) {
               </p>
               <div className="my-4 h-2 w-full rounded-full bg-gray-200">
                 <div
-                  className="h-2 rounded-full bg-arctic-blue"
+                  className="h-2 rounded-full bg-dark-blue"
                   style={{ width: `${b.percent}%` }}
                 ></div>
               </div>

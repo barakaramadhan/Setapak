@@ -42,7 +42,9 @@ function FaqSection() {
         className="max-lg:w-[370px] max-lg:shrink-0 max-md:contents"
       >
         <div className="max-md:order-1">
-          <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">FAQ</h3>
+          <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">
+            FAQ
+          </h3>
           <h1 className="font-clash font-bold text-5xl text-blue-dark max-w-[451px] max-lg:text-[40px] max-lg:leading-[1.06] max-md:max-w-none max-md:text-[40px] max-md:leading-[1.05]">
             Questions people often ask.
           </h1>
@@ -59,11 +61,13 @@ function FaqSection() {
               Still have questions?
             </h3>
             <p className="font-jakarta font-normal text-lg text-dark-description max-w-[360px] leading-snug mb-6 max-lg:text-sm max-lg:max-w-[310px] max-lg:mb-5 max-md:text-sm max-md:max-w-[380px] max-md:mb-5">
-              Can’t find your answer here? Send us a message about your budget or itinerary, and
-              we’ll help you sort out your trip.
+              Can’t find your answer here? Send us a message about your budget
+              or itinerary, and we’ll help you sort out your trip.
             </p>
             <button
-              onClick={() => (window.location.href = "mailto:setapakinfo@gmail.com")}
+              onClick={() =>
+                (window.location.href = "mailto:setapakinfo@gmail.com")
+              }
               className="bg-white font-jakarta font-semibold text-base text-[#5D5454] px-7 py-3.5 rounded-full text-center max-lg:text-sm max-lg:px-5 max-lg:py-2.5"
             >
               Email us

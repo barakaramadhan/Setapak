@@ -958,9 +958,15 @@ function AiChatInner() {
   const petaTampil = showMap;
 
   return (
-    <section className="font-jakarta flex min-h-screen w-full max-lg:flex-col">
-      <div className="mx-auto flex min-h-screen w-full min-w-0 max-w-4xl flex-1 flex-col px-4 pt-4 sm:px-10">
-        <div className="flex items-center justify-between gap-2 border-b border-grey-label/40 pb-3">
+    <section className="font-jakarta flex min-h-screen w-full max-lg:flex-col max-sm:min-h-[calc(100dvh-4rem)]">
+      <div
+        className={`flex min-h-screen w-full min-w-0 flex-1 flex-col pt-4 max-sm:min-h-[calc(100dvh-4rem)] max-sm:px-5 ${
+          petaTampil ? "px-6" : "px-44 max-xl:px-20 max-lg:px-10"
+        }`}
+      >
+        <div
+          className={`flex items-center justify-between gap-2 border-b border-grey-label/40 pb-3 ${isEmpty ? "hidden" : ""}`}
+        >
           <div className="min-w-0">
             <h2 className="truncate text-sm font-bold text-grey-light">
               {activeChat?.title || "Chat baru"}
@@ -1034,29 +1040,13 @@ function AiChatInner() {
 
         <div className="flex-1 pt-6">
           {isEmpty ? (
-            <div className="flex flex-col pb-24 pt-10">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-grey-light text-white">
+            <div className="flex flex-col pt-10 max-lg:pt-6 max-sm:pt-4">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-dark-blue text-2xl text-white max-sm:h-11 max-sm:w-11 max-sm:text-xl">
                 <i className="fi fi-rr-sparkles leading-none pt-1"></i>
               </span>
-              <h1 className="mt-4 text-2xl font-bold text-grey-light max-sm:text-xl">
+              <h1 className="pt-4 text-2xl font-bold text-grey-light max-sm:leading-snug max-sm:pt-3">
                 {salam()}, {displayName(user)}! Where are we heading next?
               </h1>
-              <p className="mt-2 text-sm text-grey-light/60">
-                Boleh ngobrol apa dulu juga. Kalau mau disusun jadi rencana, ketik <b>/</b> atau
-                pilih mode Planning.
-              </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {suggestions.map((item) => (
-                  <button
-                    key={item}
-                    type="button"
-                    onClick={() => sendMessage(item)}
-                    className="rounded-2xl border border-grey-label/80 px-3 py-2 text-sm font-medium text-grey-light hover:bg-grey-label/15"
-                  >
-                    {item}
-                  </button>
-                ))}
-              </div>
             </div>
           ) : (
             <div className="flex flex-col gap-5 pb-4">
@@ -1235,7 +1225,21 @@ function AiChatInner() {
           )}
         </div>
 
-        <div className="sticky bottom-0 z-10 bg-bright-white pb-2 pt-2">
+        <div className="sticky bottom-0 z-10 bg-bright-white pb-4 pt-2">
+          {isEmpty && slashQuery === null && (
+              <div className="mb-4 flex flex-wrap gap-3 max-sm:flex-col max-sm:items-start max-sm:gap-1.5 max-sm:mb-2">
+                {suggestions.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => sendMessage(item)}
+                    className="rounded-full border border-grey-label px-3 py-2 text-base max-sm:px-3.5 max-sm:py-1.5 max-sm:text-sm text-grey-light hover:bg-grey-label/15"
+                  >
+                    {item}
+                  </button>
+                ))}
+              </div>
+          )}
           {slashQuery !== null && (
             <div className="mb-2 overflow-hidden rounded-2xl border border-grey-label/40 bg-white shadow-lg">
               <p className="px-4 pt-2 text-[11px] font-semibold text-grey-light/60">
@@ -1282,7 +1286,7 @@ function AiChatInner() {
               })}
             </div>
           )}
-          <div className="rounded-2xl bg-grey-light px-4 pb-3 pt-2 shadow-lg">
+          <div className="rounded-2xl border border-grey-label bg-white px-5 pb-3 pt-2 max-sm:px-4">
             <InputAll
               type="text"
               value={input}
@@ -1296,7 +1300,7 @@ function AiChatInner() {
                     ? "Ceritakan rencanamu..."
                     : "Ask Setapak"
               }
-              className="w-full px-0! border-none text-white placeholder:font-jakarta placeholder:text-white/80 placeholder:text-base placeholder:font-medium focus:border-none focus:ring-0"
+              className="w-full px-0! border-none text-grey-light placeholder:text-grey-label placeholder:font-normal focus:border-none focus:ring-0 max-sm:text-[15px]"
             />
             <div className="mt-3 flex items-center justify-end gap-2">
               <button
@@ -1305,8 +1309,8 @@ function AiChatInner() {
                 onClick={() => setShowMap((v) => !v)}
                 className={`flex h-8 w-8 items-center justify-center rounded-full text-sm ${
                   showMap
-                    ? "bg-white text-grey-light"
-                    : "bg-white/20 text-white/90 hover:bg-white/30"
+                    ? "bg-dark-blue text-white"
+                    : "bg-grey-label/20 text-grey-light hover:bg-grey-label/30"
                 }`}
               >
                 <i className="fi fi-rr-map-marker leading-none pt-0.5"></i>
@@ -1321,8 +1325,8 @@ function AiChatInner() {
                   onClick={() => gantiMode(key)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-colors ${
                     mode === key
-                      ? "bg-white text-grey-light"
-                      : "bg-white/20 text-white/90 hover:bg-white/30"
+                      ? "bg-dark-blue text-white"
+                      : "bg-grey-label/20 text-grey-light hover:bg-grey-label/30"
                   }`}
                 >
                   <i className={`fi ${icon} text-xs leading-none`}></i>
@@ -1334,7 +1338,7 @@ function AiChatInner() {
                 onClick={() => sendMessage(input)}
                 disabled={isLoading || !input.trim()}
                 aria-label="Kirim"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-arctic-blue text-white disabled:opacity-50"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-arctic-blue text-white disabled:opacity-50 max-sm:h-10 max-sm:w-10 max-sm:rounded-xl"
               >
                 <i className="fi fi-rr-arrow-small-up text-xl leading-none pt-1"></i>
               </button>

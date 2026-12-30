@@ -89,13 +89,13 @@ export default function YourPlan() {
     });
 
   return (
-    <div className="min-h-screen w-full px-5 py-6 sm:px-10 sm:py-9">
-      <h1 className="font-jakarta text-3xl font-bold text-grey-light sm:text-4xl">Your Plan</h1>
-      <p className="mt-1 font-jakarta text-base font-normal text-grey-light">
+    <div className="px-10 py-9 w-full min-h-screen max-md:px-6 max-md:py-7 max-sm:px-5 max-sm:pt-4 max-sm:pb-8">
+      <h1 className="font-jakarta text-4xl font-bold text-grey-light max-sm:text-3xl">Your Plan</h1>
+      <p className="mt-1 font-jakarta text-base font-normal text-grey-light max-sm:text-sm">
         All your travel ideas and itineraries, organized in one place.
       </p>
 
-      <div className="flex flex-wrap gap-3 pt-7">
+      <div className="flex flex-wrap gap-3 pt-7 max-md:gap-2.5 max-md:pt-6 max-sm:flex-nowrap max-sm:overflow-x-auto hide-scrollbar max-sm:gap-2 max-sm:pt-4 max-sm:pb-1">
         {FILTERS.map((name) => (
           <OutlineButton
             key={name}
@@ -103,8 +103,8 @@ export default function YourPlan() {
             onClick={() => setFilter(name)}
             className={
               filter === name
-                ? "border-grey-light bg-grey-light px-5 py-2 sm:px-8 text-base font-semibold text-white"
-                : "border-2 border-grey-light px-5 py-2 sm:px-8 text-base font-semibold text-grey-light"
+                ? "border-none bg-dark-blue px-8 py-2 text-base font-semibold text-white max-md:px-6 max-sm:shrink-0 max-sm:px-5 max-sm:py-1.5 max-sm:text-sm"
+                : "border-2 border-dark-blue px-8 py-2 text-base font-semibold text-dark-blue max-md:px-6 max-sm:shrink-0 max-sm:px-5 max-sm:py-1.5 max-sm:text-sm"
             }
           />
         ))}
@@ -117,7 +117,7 @@ export default function YourPlan() {
       )}
       {loading && <p className="mt-10 text-sm text-grey-light/70">Memuat perjalanan...</p>}
 
-      <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4 max-md:gap-4 max-md:mt-7 max-sm:grid-cols-1 max-sm:mt-5">
         {cards.map((trip) => {
           const isDraft = trip.status === "Draft";
           return (
@@ -126,7 +126,7 @@ export default function YourPlan() {
               key={trip.id}
               className="flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-grey-label/60 font-jakarta transition-shadow duration-200 hover:shadow-md"
             >
-              <div className="relative h-40 w-full">
+              <div className="relative h-40 w-full max-md:h-36 max-sm:h-44">
                 <img
                   loading="lazy"
                   decoding="async"
@@ -139,7 +139,7 @@ export default function YourPlan() {
                 </span>
               </div>
 
-              <div className="flex flex-1 flex-col bg-white p-5">
+              <div className="flex flex-1 flex-col bg-white p-5 max-md:p-4">
                 <h3 className="font-jakarta text-xl font-bold text-grey-light">{trip.title}</h3>
                 <p className="mb-4 font-jakarta text-sm font-normal text-grey-light/80">
                   {trip.location} - {trip.dateLabel}
@@ -154,7 +154,11 @@ export default function YourPlan() {
 
                 <div className="mt-auto">
                   {isDraft ? (
-                    <FillButton className="w-full">Continue Planing</FillButton>
+                    <FillButton
+                      className="w-full max-sm:py-2.5 max-sm:text-sm"
+                      baseClassName="ring-1 ring-inset ring-dark-blue text-dark-blue"
+                      fillClassName="bg-dark-blue text-white"
+                    >Continue Planing</FillButton>
                   ) : (
                     <div>
                       <div className="mb-2 flex justify-between text-xs font-medium text-gray-500">
@@ -165,7 +169,7 @@ export default function YourPlan() {
                       </div>
                       <div className="h-1.5 w-full rounded-full bg-gray-200">
                         <div
-                          className="h-1.5 rounded-full bg-blue-400"
+                          className="h-1.5 rounded-full bg-dark-blue"
                           style={{ width: `${trip.percent}%` }}
                         />
                       </div>
@@ -180,15 +184,17 @@ export default function YourPlan() {
         <button
           type="button"
           onClick={() => navigate("/chats")}
-          className="flex min-h-87.5 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-grey-label/70 p-6 text-center font-jakarta transition-colors hover:bg-grey-label/20"
+          className="flex min-h-[350px] max-md:min-h-[300px] max-sm:min-h-0 max-sm:flex-row max-sm:gap-3 max-sm:p-4 max-sm:text-left cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-grey-label/70 p-6 text-center font-jakarta transition-colors hover:bg-grey-label/20"
         >
-          <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-full bg-arctic-blue/30">
+          <div className="mb-4 max-sm:mb-0 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-arctic-blue/30">
             <i className="fi fi-rr-plus-small flex items-center justify-center text-2xl"></i>
           </div>
-          <h3 className="mb-1 font-jakarta text-xl font-bold text-grey-light">Start a new trip</h3>
+          <span>
+          <h3 className="mb-1 font-jakarta text-xl font-bold text-grey-light max-sm:mb-0 max-sm:text-sm">Start a new trip</h3>
           <p className="w-44 font-jakarta text-sm font-normal text-grey-light/70">
             Tell Setapak where you want to go.
           </p>
+          </span>
         </button>
       </div>
     </div>

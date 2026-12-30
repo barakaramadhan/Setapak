@@ -4,24 +4,6 @@ import ImageFull from "../../../assets/images/home/hero-bg.webp";
 import ImageGapura from "../../../assets/images/home/hero-gapura.webp";
 import SwapButton from "../../../components/ui/SwapButton";
 
-function Letters() {
-  return (
-    <span className="flex overflow-hidden">
-      {[..."SETAPAK"].map((huruf, i) => (
-        <motion.span
-          key={i}
-          className="inline-block"
-          initial={{ y: "110%", rotate: i % 2 ? 14 : -14 }}
-          animate={{ y: 0, rotate: 0 }}
-          transition={{ type: "spring", bounce: 0.45, duration: 1.1, delay: 0.3 + i * 0.14 }}
-        >
-          {huruf}
-        </motion.span>
-      ))}
-    </span>
-  );
-}
-
 function Home() {
   const navigate = useNavigate();
   return (
@@ -37,7 +19,16 @@ function Home() {
 
       {/* text full color */}
       <h1 className="absolute inset-0 z-10 flex items-center justify-center font-clash-static font-bold text-[180px] max-lg:text-[140px] text-white/79 max-md:text-[118px] max-sm:text-[74px]">
-        <Letters />
+        <span className="block overflow-hidden">
+          <motion.span
+            className="block"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            transition={{ duration: 1.1, delay: 0.2, ease: "easeOut" }}
+          >
+            SETAPAK
+          </motion.span>
+        </span>
       </h1>
 
       <motion.img
@@ -54,7 +45,16 @@ function Home() {
         aria-hidden="true"
         className="absolute inset-0 z-30 flex items-center justify-center font-clash-static font-bold text-[180px] max-lg:text-[140px] text-transparent [-webkit-text-stroke:1.5px_white] max-md:text-[118px] max-sm:text-[74px]"
       >
-        <Letters />
+        <span className="block overflow-hidden">
+          <motion.span
+            className="block"
+            initial={{ y: "100%" }}
+            animate={{ y: 0 }}
+            transition={{ duration: 1.1, delay: 0.2, ease: "easeOut" }}
+          >
+            SETAPAK
+          </motion.span>
+        </span>
       </h1>
 
       {/* desc and button */}
@@ -65,8 +65,9 @@ function Home() {
           transition={{ duration: 0.7, delay: 0.9, ease: "easeOut" }}
           className="max-w-[500px] text-base font-jakarta font-semibold text-white max-md:max-w-[400px] max-md:text-sm max-sm:max-w-none max-sm:font-bold max-sm:text-center"
         >
-          Every journey starts with a plan. Let SETAPAK turn your travel ideas into personalized
-          itineraries, tailored to your budget and preferences.
+          Every journey starts with a plan. Let SETAPAK turn your travel ideas
+          into personalized itineraries, tailored to your budget and
+          preferences.
         </motion.p>
 
         <motion.div
@@ -77,7 +78,9 @@ function Home() {
           className="shrink-0 max-sm:w-full max-sm:flex max-sm:justify-center"
         >
           <div className="max-md:hidden">
-            <SwapButton onClick={() => navigate("/chats")}>Let's Go</SwapButton>
+            <SwapButton onClick={() => navigate("/chats")}>
+              Let's Go
+            </SwapButton>
           </div>
 
           <button
@@ -86,7 +89,10 @@ function Home() {
             className="hidden max-md:inline-flex items-center gap-4 rounded-full bg-[#CFA766] px-6 py-3 font-jakarta text-base font-bold text-[#1F1B16] shadow-lg transition-transform active:scale-95 max-sm:flex max-sm:w-[92%] max-sm:justify-center max-sm:gap-2 max-sm:rounded-2xl max-sm:py-3.5"
           >
             <span>Let's Go</span>
-            <i aria-hidden="true" className="fi fi-br-angle-right text-sm leading-none pt-1" />
+            <i
+              aria-hidden="true"
+              className="fi fi-br-angle-right text-sm leading-none pt-1"
+            />
           </button>
         </motion.div>
       </div>

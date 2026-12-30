@@ -74,7 +74,7 @@ export default function CalendarCard({
   };
 
   return (
-    <div className="rounded-4xl border-2 border-grey-label/50 bg-white p-4">
+    <div className="rounded-4xl border-2 border-grey-label/50 bg-white p-4 max-lg:p-3">
       <div className="flex items-center justify-between">
         <button
           type="button"
@@ -140,7 +140,7 @@ export default function CalendarCard({
                       ? "Hari ini"
                       : formatDateId(key)
                 }
-                className={`relative flex h-9 w-9 items-center justify-center rounded-full text-base font-jakarta font-medium transition-colors ${
+                className={`relative flex h-9 w-9 max-lg:h-8 max-lg:w-8 max-lg:text-sm items-center justify-center rounded-full text-base font-jakarta font-medium transition-colors ${
                   isSelected
                     ? "bg-[#F4A289] text-white"
                     : "text-grey-light/80 hover:bg-grey-label/30"

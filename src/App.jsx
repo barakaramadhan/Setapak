@@ -23,26 +23,10 @@ const About = lazy(() => import("./pages/guest/About"));
 
 const START_PAGE = "";
 
-// Splash hanya sekali per sesi, di beranda, dan tidak menghalangi mode offline
-function perluSplash() {
-  if (window.location.pathname !== "/" || !navigator.onLine) return false;
-  try {
-    return !sessionStorage.getItem("setapak-splash");
-  } catch {
-    return false;
-  }
-}
-
 function App() {
-  const [showSplash, setShowSplash] = useState(perluSplash);
-  const hideSplash = useCallback(() => {
-    try {
-      sessionStorage.setItem("setapak-splash", "1");
-    } catch {
-      /* penyimpanan diblokir: splash boleh muncul lagi */
-    }
-    setShowSplash(false);
-  }, []);
+  // Loading tampil setiap web dibuka; dilewati saat offline supaya rencana langsung terbuka
+  const [showSplash, setShowSplash] = useState(() => navigator.onLine);
+  const hideSplash = useCallback(() => setShowSplash(false), []);
 
   return (
     <>

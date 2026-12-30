@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { authIntro } from "../../animations/AuthAnimation";
 import FillButton from "../../components/ui/FillButton";
 import InputAll from "../../components/ui/InputAll";
-import ImageSignIn from "../../assets/images/imageloginpage.webp";
+import ImageSignIn from "../../assets/images/auth/auth-cover.webp";
 import { useAuth } from "../../store/useAuth";
 
 export default function SignUp() {
@@ -53,12 +53,12 @@ export default function SignUp() {
         </Link>
 
         <div className="flex w-full flex-col items-center py-8">
-          <h2 className="text-center font-jakarta text-3xl font-bold text-grey-light sm:text-4xl">
+          <h2 className="text-center font-jakarta text-4xl font-bold text-grey-light">
             Create an Account
           </h2>
           <p className="mt-2 text-center font-jakarta text-base">Start your journey with us.</p>
 
-          <form onSubmit={kirim} className="mt-6 flex w-full max-w-100 flex-col gap-3">
+          <form onSubmit={kirim} className="mt-6 flex w-full max-w-[400px] flex-col gap-3">
             <div>
               <p className={label}>Full name</p>
               <InputAll
@@ -144,7 +144,7 @@ export default function SignUp() {
         </p>
       </div>
 
-      <div className="hidden flex-1 lg:block">
+      <div className="hidden flex-1 md:block">
         <img src={ImageSignIn} alt="City view" className="h-full w-full object-cover" />
       </div>
     </div>

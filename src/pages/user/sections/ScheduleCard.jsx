@@ -86,7 +86,7 @@ export default function ScheduleCard({
   const tampil = tersaring[indexAman] || null;
 
   return (
-    <div className="mt-8">
+    <div className="mt-8 max-lg:mt-6 max-md:mt-0 max-sm:mt-8">
       <div className="flex items-center justify-between gap-3">
         <h2 className="flex items-center gap-2 text-xl font-jakarta font-bold text-grey-light">
           Schedule
@@ -208,7 +208,7 @@ export default function ScheduleCard({
         {!loading && !formInitial && tampil && (
           <div className="rounded-2xl border-2 border-grey-label/80 bg-white px-3 py-3">
             <div className="flex items-start gap-2">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-arctic-blue text-white">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-dark-blue text-white">
                 <i className="fi fi-rr-marker pt-1 text-sm leading-none"></i>
               </span>
 

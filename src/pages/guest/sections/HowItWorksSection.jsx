@@ -6,13 +6,15 @@ const steps = [
   {
     number: "01",
     title: "Enter the basics",
-    description: "Destination, dates, and budget. That's all we need to get started.",
+    description:
+      "Destination, dates, and budget. That's all we need to get started.",
     maxW: "",
   },
   {
     number: "02",
     title: "Get your itinerary",
-    description: "Setapak plans each day for you, complete with cost estimates.",
+    description:
+      "Setapak plans each day for you, complete with cost estimates.",
     maxW: "",
   },
   {
@@ -30,7 +32,9 @@ function HowItWorksSection() {
   return (
     <section className="bg-cream px-16 py-28 flex items-center justify-between gap-12 rounded-t-4xl max-lg:px-8 max-lg:py-16 max-lg:gap-6 max-md:px-6 max-md:py-16 max-md:gap-12 max-md:items-center max-sm:flex-col max-sm:items-stretch max-sm:gap-8 max-sm:px-5 max-sm:py-12">
       <div className="min-w-0 flex-1">
-        <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">HOW IT WORKS</h3>
+        <h3 className="font-jakarta font-bold text-sm pb-2.5 text-red-muted">
+          HOW IT WORKS
+        </h3>
         <h1 className="font-clash font-bold text-5xl text-blue-dark max-w-[451px] max-lg:text-[42px] max-lg:leading-[1.05] max-md:text-[42px] max-md:leading-[1.03] max-md:max-w-[360px] max-sm:text-[38px] max-sm:leading-[1.02] max-sm:max-w-none">
           Three steps to your trip
         </h1>
@@ -79,12 +83,12 @@ function HowItWorksSection() {
         <img
           src={ImageStep1}
           alt="Step 1"
-          className={`absolute top-0 left-4 w-64 h-96 object-cover rounded-3xl shadow-xl max-lg:left-2 max-lg:w-52 max-lg:h-80 max-lg:rounded-2xl max-md:top-2 max-md:left-0 max-md:w-44 max-md:h-68 max-md:rounded-3xl max-sm:top-2 max-sm:left-0 max-sm:w-[56%] max-sm:h-56 max-sm:rounded-2xl transition-all duration-700 ${activeIndex !== 1 ? "z-20 scale-105 -rotate-3" : "z-10 scale-95 -rotate-12"}`}
+          className="absolute top-0 left-4 w-64 h-96 object-cover rounded-3xl shadow-xl -rotate-12 z-10 max-lg:left-2 max-lg:w-52 max-lg:h-80 max-lg:rounded-2xl max-md:top-2 max-md:left-0 max-md:w-44 max-md:h-68 max-md:rounded-3xl max-md:-rotate-6 max-sm:top-2 max-sm:left-0 max-sm:w-[56%] max-sm:h-56 max-sm:rounded-2xl max-sm:-rotate-6"
         />
         <img
           src={ImageStep2}
           alt="Step 2"
-          className={`absolute bottom-2 right-12 w-56 h-80 object-cover rounded-3xl shadow-2xl max-lg:bottom-1 max-lg:right-3 max-lg:w-48 max-lg:h-68 max-lg:rounded-2xl max-md:bottom-2 max-md:right-0 max-md:w-40 max-md:h-60 max-md:rounded-3xl max-sm:bottom-1 max-sm:right-0 max-sm:w-[52%] max-sm:h-48 max-sm:rounded-2xl transition-all duration-700 ${activeIndex === 1 ? "z-20 scale-105 rotate-12" : "z-10 scale-95 rotate-6"}`}
+          className="absolute bottom-2 right-12 w-56 h-80 object-cover rounded-3xl shadow-2xl rotate-6 z-20 max-lg:bottom-1 max-lg:right-3 max-lg:w-48 max-lg:h-68 max-lg:rounded-2xl max-md:bottom-2 max-md:right-0 max-md:w-40 max-md:h-60 max-md:rounded-3xl max-md:rotate-6 max-sm:bottom-1 max-sm:right-0 max-sm:w-[52%] max-sm:h-48 max-sm:rounded-2xl max-sm:rotate-6"
         />
       </div>
     </section>

@@ -36,7 +36,7 @@ export default function TripPage() {
           </p>
           <Link
             to="/trip"
-            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-arctic-blue px-4 py-2 text-sm font-semibold text-white"
+            className="mt-5 inline-flex items-center gap-2 rounded-xl bg-dark-blue px-4 py-2 text-sm font-semibold text-white"
           >
             <i className="fi fi-rr-angle-small-left text-lg leading-none"></i>
             Kembali ke daftar trip

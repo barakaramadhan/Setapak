@@ -1,4 +1,3 @@
-import CountUp from "../../../components/ui/CountUp";
 import { motion } from "framer-motion";
 import ImageBali from "../../../assets/images/compare/bali.webp";
 import ImageLombok from "../../../assets/images/compare/lombok.webp";
@@ -8,7 +7,9 @@ function CompareSection() {
     <section className="bg-badge-red px-16 py-28 max-lg:px-8 max-lg:py-16 max-md:px-6 max-md:pt-14 max-md:pb-20 max-md:h-auto max-md:overflow-x-clip max-sm:px-5 max-sm:py-12 max-sm:mb-20">
       <div className="flex items-center gap-9 max-lg:gap-6 max-md:flex-row max-md:items-center max-md:justify-between max-md:gap-6 max-sm:flex-col max-sm:items-start max-sm:gap-6">
         <div className="min-w-0 flex-1 max-md:w-full">
-          <h3 className="text-red-muted font-jakarta font-bold text-sm pb-2.5">COMPARE</h3>
+          <h3 className="text-red-muted font-jakarta font-bold text-sm pb-2.5">
+            COMPARE
+          </h3>
           <motion.h1
             initial={{ opacity: 0, y: 35 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -25,8 +26,8 @@ function CompareSection() {
             transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
             className="font-jakarta font-normal text-base text-dark-description max-w-[617px] pt-6 max-lg:text-sm max-lg:pt-4 max-lg:max-w-[420px] max-md:max-w-none max-md:text-[15px] max-md:pt-3 max-sm:text-sm max-sm:pt-4"
           >
-            Pick two destinations and enter your budget. Setapak compares costs and atmosphere, then
-            tells you which one fits.
+            Pick two destinations and enter your budget. Setapak compares costs
+            and atmosphere, then tells you which one fits.
           </motion.p>
         </div>
 
@@ -81,14 +82,9 @@ function CompareSection() {
               Your budget
             </p>
             <h2 className="font-clash font-bold text-3xl text-blue-dark pb-3 max-lg:text-2xl max-lg:pb-2">
-              IDR <CountUp to={3} decimals={1} />M
+              IDR 3.0M
             </h2>
-            <motion.div
-              initial={{ scaleX: 0 }}
-              whileInView={{ scaleX: 1 }}
-              transition={{ duration: 1.4, delay: 0.4, ease: "easeOut" }}
-              className="bg-red-muted w-[148px] h-[10px] origin-left rounded-full max-lg:w-[122px] max-lg:h-[8px]"
-            />
+            <div className="bg-red-muted w-[148px] h-[10px] rounded-full max-lg:w-[122px] max-lg:h-[8px]"></div>
           </div>
         </div>
       </div>
@@ -96,12 +92,11 @@ function CompareSection() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-16 max-lg:gap-6 max-lg:pt-12 max-md:grid-cols-2 max-md:gap-5 max-md:pt-10 max-md:max-w-[660px] max-md:mx-auto max-sm:grid-cols-1 max-sm:max-w-none max-sm:gap-6 max-sm:pt-8">
         {/* compare bali to lombok */}
         <motion.div
-          initial={{ opacity: 0, x: -80, rotate: -6 }}
-          whileInView={{ opacity: 1, x: 0, rotate: 0 }}
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ type: "spring", bounce: 0.35, duration: 1.1 }}
-          whileHover={{ y: -12, scale: 1.03, rotate: -1.5 }}
-          whileTap={{ scale: 0.98 }}
+          transition={{ duration: 0.7, delay: 0.3, ease: "easeOut" }}
+          whileHover={{ y: -6, transition: { duration: 0.3 } }}
           className="bg-blue-dark rounded-2xl overflow-hidden shadow-md"
         >
           <img
@@ -114,28 +109,39 @@ function CompareSection() {
               Bali
             </h2>
             <div className="flex items-center justify-between max-sm:pb-3 max-sm:border-b max-sm:border-white/15">
-              <h3 className="font-jakarta font-normal text-sm text-white">Estimated total</h3>
-              <p className="font-jakarta font-bold text-sm text-white">IDR 3.8M</p>
+              <h3 className="font-jakarta font-normal text-sm text-white">
+                Estimated total
+              </h3>
+              <p className="font-jakarta font-bold text-sm text-white">
+                IDR 3.8M
+              </p>
             </div>
             <div className="flex items-center justify-between py-2 max-sm:py-3 max-sm:border-b max-sm:border-white/15">
-              <h3 className="font-jakarta font-normal text-sm text-white">Stay per night</h3>
-              <p className="font-jakarta font-bold text-sm text-white">IDR 450K</p>
+              <h3 className="font-jakarta font-normal text-sm text-white">
+                Stay per night
+              </h3>
+              <p className="font-jakarta font-bold text-sm text-white">
+                IDR 450K
+              </p>
             </div>
             <div className="flex items-center justify-between py-2 max-sm:pt-3 max-sm:pb-0">
-              <h3 className="font-jakarta font-normal text-sm text-white">Vibe</h3>
-              <p className="font-jakarta font-bold text-sm text-white">Lively, crowded</p>
+              <h3 className="font-jakarta font-normal text-sm text-white">
+                Vibe
+              </h3>
+              <p className="font-jakarta font-bold text-sm text-white">
+                Lively, crowded
+              </p>
             </div>
           </div>
         </motion.div>
 
         {/* Hanya bagian ini yang diubah */}
         <motion.div
-          initial={{ opacity: 0, x: 80, rotate: 6 }}
-          whileInView={{ opacity: 1, x: 0, rotate: 0 }}
+          initial={{ opacity: 0, y: 35 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ type: "spring", bounce: 0.35, duration: 1.1 }}
-          whileHover={{ y: -12, scale: 1.03, rotate: 1.5 }}
-          whileTap={{ scale: 0.98 }}
+          transition={{ duration: 0.7, delay: 0.45, ease: "easeOut" }}
+          whileHover={{ y: -6, transition: { duration: 0.3 } }}
           className="relative bg-brown-muted rounded-2xl shadow-md"
         >
           <div className="bg-red-muted px-6 py-2 rounded-full absolute -top-4 right-8 z-10 max-lg:px-4 max-lg:py-1.5 max-lg:right-5 max-md:px-4 max-md:py-1.5 max-md:right-4 max-sm:top-4 max-sm:right-4 max-sm:px-3.5 max-sm:py-1">
@@ -155,16 +161,28 @@ function CompareSection() {
               Lombok
             </h2>
             <div className="flex items-center justify-between max-sm:pb-3 max-sm:border-b max-sm:border-blue-dark/15">
-              <h3 className="font-jakarta font-normal text-sm text-blue-dark">Estimated total</h3>
-              <p className="font-jakarta font-bold text-sm text-blue-dark">IDR 2.9M</p>
+              <h3 className="font-jakarta font-normal text-sm text-blue-dark">
+                Estimated total
+              </h3>
+              <p className="font-jakarta font-bold text-sm text-blue-dark">
+                IDR 2.9M
+              </p>
             </div>
             <div className="flex items-center justify-between py-2 max-sm:py-3 max-sm:border-b max-sm:border-blue-dark/15">
-              <h3 className="font-jakarta font-normal text-sm text-blue-dark">Stay per night</h3>
-              <p className="font-jakarta font-bold text-sm text-blue-dark">IDR 320K</p>
+              <h3 className="font-jakarta font-normal text-sm text-blue-dark">
+                Stay per night
+              </h3>
+              <p className="font-jakarta font-bold text-sm text-blue-dark">
+                IDR 320K
+              </p>
             </div>
             <div className="flex items-center justify-between py-2 max-sm:pt-3 max-sm:pb-0">
-              <h3 className="font-jakarta font-normal text-sm text-blue-dark">Vibe</h3>
-              <p className="font-jakarta font-bold text-sm text-blue-dark">Calm, scenic</p>
+              <h3 className="font-jakarta font-normal text-sm text-blue-dark">
+                Vibe
+              </h3>
+              <p className="font-jakarta font-bold text-sm text-blue-dark">
+                Calm, scenic
+              </p>
             </div>
           </div>
         </motion.div>

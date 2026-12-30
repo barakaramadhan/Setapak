@@ -64,38 +64,51 @@ function Compare({ homeCity }) {
       },
     });
 
+  const isian = (k, kelas = "max-sm:w-full") => (
+    <label key={k.key} className={`min-w-0 flex-1 ${kelas}`}>
+      <span className="mb-2 block text-base font-semibold text-grey-light max-md:text-xs max-sm:text-sm">
+        {k.label}
+      </span>
+      <InputAll
+        type={k.angka ? "number" : "text"}
+        min={k.angka ? 1 : undefined}
+        maxLength={60}
+        value={form[k.key]}
+        onChange={(e) => setForm((f) => ({ ...f, [k.key]: e.target.value }))}
+        placeholder={k.placeholder}
+        className={`${kelasInput} h-[46px] w-full max-md:px-2.5 max-md:text-xs max-sm:h-[48px] max-sm:text-sm`}
+      />
+    </label>
+  );
+
   return (
-    <div className="px-5 pt-6 sm:px-10">
-      <h2 className="font-clash text-3xl font-semibold text-grey-light">Compare</h2>
+    <div className="px-10 pt-10 pb-10 max-lg:px-6 max-lg:pt-8 max-md:pt-4 max-sm:px-5">
+      <h2 className="font-clash text-3xl font-semibold text-grey-light max-md:text-2xl">Compare</h2>
       <p className="max-w-115 text-base text-grey-light/80">
         Torn between two places? Put them head to head and let the data decide.
       </p>
 
       <form
         onSubmit={kirim}
-        className="mt-6 grid grid-cols-1 gap-4 rounded-3xl border border-grey-label/60 bg-white p-5 sm:grid-cols-6 sm:px-8 sm:py-6"
+        className="mt-6 mb-6 flex flex-col gap-5 rounded-3xl border border-grey-label bg-white px-8 py-6 max-lg:px-5 max-lg:py-5 max-md:px-4 max-md:py-4 max-sm:px-5 max-sm:py-6 max-sm:gap-4"
       >
-        {kolom.map((k) => (
-          <label key={k.key} className={`min-w-0 ${k.lebar}`}>
-            <span className="mb-2 block text-base font-semibold text-grey-light">{k.label}</span>
-            <InputAll
-              type={k.angka ? "number" : "text"}
-              min={k.angka ? 1 : undefined}
-              maxLength={60}
-              value={form[k.key]}
-              onChange={(e) => setForm((f) => ({ ...f, [k.key]: e.target.value }))}
-              placeholder={k.placeholder}
-              className={kelasInput}
-            />
-          </label>
-        ))}
-        <button
-          type="submit"
-          disabled={busy}
-          className="h-11.5 rounded-full bg-grey-light px-8 font-medium text-bright-white disabled:opacity-60 sm:col-span-6 sm:justify-self-end"
-        >
-          {busy ? "Membandingkan..." : "Compare"}
-        </button>
+        <div className="flex items-end gap-4 max-lg:gap-3 max-md:gap-2 max-sm:flex-col max-sm:items-center max-sm:gap-3">
+          {isian(kolom[0])}
+          <div className="mb-[3px] flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-xs font-bold text-white">
+            VS
+          </div>
+          {isian(kolom[1])}
+        </div>
+        <div className="flex items-end gap-4 max-lg:gap-3 max-md:gap-2 max-sm:flex-wrap max-sm:gap-3">
+          {kolom.slice(2).map((k, i) => isian(k, i === 0 ? "max-sm:basis-full" : "max-sm:basis-[calc(50%-0.375rem)]"))}
+          <button
+            type="submit"
+            disabled={busy}
+            className="h-[46px] shrink-0 rounded-full bg-dark-description px-6 text-base font-medium text-white transition-colors hover:bg-dark-description/90 disabled:opacity-60 max-md:px-4 max-md:text-sm max-sm:h-[50px] max-sm:basis-full"
+          >
+            {busy ? "Membandingkan..." : "Compare"}
+          </button>
+        </div>
       </form>
 
       {error && (
@@ -105,9 +118,18 @@ function Compare({ homeCity }) {
       )}
 
       {!hasil && !error && (
-        <p className="py-10 text-center text-base text-grey-light/70">
-          {busy ? "AI sedang menghitung biaya kedua tujuan..." : "Your comparison will appear here"}
-        </p>
+        <div className="flex flex-col items-center py-12 text-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#CFE0F4] text-neutral-900">
+            <i className="fi fi-rr-exchange text-xl leading-none" />
+          </div>
+          <h3 className="mt-5 text-2xl font-bold text-grey-light max-md:text-lg">
+            {busy ? "AI sedang menghitung biaya..." : "Your comparison will appear here"}
+          </h3>
+          <p className="mt-2 max-w-md text-base leading-relaxed text-grey-light/80 max-md:text-xs">
+            Pick two destinations and a budget, then press Compare. You&apos;ll see costs side by
+            side, what each place has, and Setapak&apos;s pick.
+          </p>
+        </div>
       )}
 
       {hasil && (

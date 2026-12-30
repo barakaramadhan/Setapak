@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { authIntro } from "../../animations/AuthAnimation";
 import FillButton from "../../components/ui/FillButton";
 import InputAll from "../../components/ui/InputAll";
-import ImageSignIn from "../../assets/images/imageloginpage.webp";
+import ImageSignIn from "../../assets/images/auth/auth-cover.webp";
 import { useAuth } from "../../store/useAuth";
 
 export default function SignIn() {
@@ -39,14 +39,14 @@ export default function SignIn() {
         </Link>
 
         <div className="flex w-full flex-col items-center py-8">
-          <h2 className="text-center font-jakarta text-3xl font-bold text-grey-light sm:text-4xl">
+          <h2 className="text-center font-jakarta text-4xl font-bold text-grey-light">
             Welcome Back!
           </h2>
           <p className="mt-2 text-center font-jakarta text-base">
             Let&apos;s get you signed in securely
           </p>
 
-          <form onSubmit={kirim} className="mt-10 flex w-full max-w-100 flex-col gap-5">
+          <form onSubmit={kirim} className="mt-10 flex w-full max-w-[400px] flex-col gap-5">
             <div>
               <p className="mb-2 font-jakarta text-base text-grey-light">Email</p>
               <InputAll
@@ -64,7 +64,7 @@ export default function SignIn() {
               <div className="mb-2 flex items-center justify-between">
                 <p className="font-jakarta text-base text-grey-light">Password</p>
                 <Link to="/reset-password" className="text-sm text-arctic-blue">
-                  Lupa password?
+                  Forgot your password?
                 </Link>
               </div>
               <InputAll
@@ -114,7 +114,7 @@ export default function SignIn() {
         </p>
       </div>
 
-      <div className="hidden flex-1 lg:block">
+      <div className="hidden flex-1 md:block">
         <img src={ImageSignIn} alt="City view" className="h-full w-full object-cover" />
       </div>
     </div>

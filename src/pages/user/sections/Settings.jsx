@@ -15,13 +15,13 @@ const THEMES = [
 ];
 
 const card =
-  "flex flex-col gap-6 w-full rounded-2xl border-2 border-grey-label bg-white p-6 max-sm:p-4 scroll-mt-20";
-const rowCls = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2";
-const labelCls = "font-jakarta font-bold text-base text-grey-light";
-const valueCls = "font-jakarta font-semibold text-base text-grey-light break-all";
-const smallBtn = "px-4 py-1 rounded-lg font-semibold text-sm";
-const smallBase = "ring-grey-light ring-1 ring-inset text-grey-light";
-const smallFill = "bg-grey-light rounded-lg text-white font-semibold";
+  "flex flex-col gap-6 w-full rounded-2xl border-2 border-grey-label bg-white p-6 max-lg:gap-5 max-lg:p-5 max-sm:rounded-3xl scroll-mt-20";
+const rowCls = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 max-sm:gap-x-2";
+const labelCls = "font-jakarta font-bold text-base text-grey-light max-lg:text-sm max-sm:text-xs max-sm:font-normal max-sm:text-grey-label";
+const valueCls = "font-jakarta font-semibold text-base text-grey-light break-all max-lg:text-sm";
+const smallBtn = "px-4 py-2 rounded-xl font-semibold text-xs";
+const smallBase = "ring-grey-label ring-1 ring-inset text-grey-light max-sm:bg-dark-blue max-sm:text-white max-sm:ring-dark-blue";
+const smallFill = "bg-dark-blue rounded-xl text-white font-semibold";
 
 function Notice({ note }) {
   if (!note?.text) return null;
@@ -248,7 +248,7 @@ function Settings() {
           onClick={simpanProfil}
           disabled={saving}
           className={smallBtn}
-          baseClassName="bg-grey-light text-white"
+          baseClassName="bg-dark-blue text-white"
           fillClassName="bg-transparent text-white"
         >
           {saving ? "Saving…" : "Save"}
@@ -276,7 +276,7 @@ function Settings() {
     );
 
   return (
-    <section className="px-20 max-sm:px-5 max-lg:px-8 py-10 max-sm:py-6">
+    <section className="px-20 py-10 max-lg:px-8 max-lg:py-8 max-sm:px-5 max-sm:pt-3 max-sm:pb-8">
       <div>
         <h1 className="font-jakarta font-bold text-grey-light max-sm:text-3xl text-4xl">
           Settings
@@ -296,8 +296,8 @@ function Settings() {
         )}
       </div>
 
-      <div className="flex max-lg:flex-col gap-24 max-lg:gap-6 max-xl:gap-12 mt-11 max-lg:mt-8">
-        <ul className="lg:top-10 max-lg:top-14 max-lg:z-10 lg:sticky max-lg:sticky flex max-lg:flex-row flex-col lg:self-start gap-6 max-lg:gap-2 max-lg:bg-bright-white max-lg:-mx-1 max-lg:px-1 max-lg:py-2 max-lg:overflow-x-auto shrink-0">
+      <div className="flex gap-24 mt-11 max-xl:gap-12 max-lg:gap-8 max-lg:mt-8 max-sm:flex-col max-sm:gap-5 max-sm:mt-6">
+        <ul className="flex shrink-0 flex-col gap-6 self-start sticky top-10 max-lg:w-28 max-lg:gap-5 max-sm:static max-sm:w-full max-sm:flex-row">
           {[
             ["profile", "Profile"],
             ["appearance", "Appearance"],
@@ -307,7 +307,7 @@ function Settings() {
               <button
                 type="button"
                 onClick={() => ke(id)}
-                className="max-lg:px-4 max-lg:py-1.5 max-lg:border max-lg:border-grey-label max-lg:rounded-full font-jakarta font-normal text-grey-light max-lg:text-sm text-base hover:underline"
+                className="font-jakarta font-normal text-base text-grey-light hover:underline max-sm:text-sm"
               >
                 {label}
               </button>
@@ -335,7 +335,7 @@ function Settings() {
               <FillButton
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                baseClassName="bg-grey-light text-white"
+                baseClassName="bg-dark-blue text-white"
                 fillClassName="bg-transparent text-white"
                 className="px-3 py-2 rounded-lg text-sm"
               >
@@ -410,7 +410,7 @@ function Settings() {
               </p>
             </div>
             <div
-              className="gap-4 grid grid-cols-3 max-sm:grid-cols-1 mt-3"
+              className="grid grid-cols-3 gap-4 mt-3 max-lg:gap-3 max-sm:gap-2.5 max-sm:mt-4"
               role="radiogroup"
               aria-label="Theme"
             >
@@ -423,7 +423,7 @@ function Settings() {
                     role="radio"
                     aria-checked={aktif}
                     onClick={() => update({ theme: t.id })}
-                    className={`flex cursor-pointer flex-col gap-3 rounded-xl border-2 p-3 text-left transition-colors ${
+                    className={`flex cursor-pointer flex-col gap-3 rounded-xl border-2 p-3 text-left transition-colors max-sm:gap-2 max-sm:p-2 ${
                       aktif
                         ? "border-arctic-blue ring-2 ring-arctic-blue/40"
                         : "border-grey-label hover:border-grey-light"
@@ -433,7 +433,7 @@ function Settings() {
                       src={t.img}
                       alt={`${t.label} mode`}
                       loading="lazy"
-                      className="rounded-lg w-full h-24 object-cover"
+                      className="rounded-lg w-full h-24 object-cover max-sm:h-16"
                     />
                     <p className="font-jakarta font-medium text-grey-light text-sm">
                       {t.label}
