@@ -13,6 +13,7 @@ const navigasiMenu = [
   { label: "Chats", to: "/chats", icon: "fi fi-rr-beacon" },
   { label: "Trip", to: "/trip", icon: "fi fi-rr-briefcase-blank" },
   { label: "Settings", to: "/settings", icon: "fi fi-rr-settings" }, // <--- BENAR
+  { label: "About", to: "/about", icon: "fi fi-rr-info" },
 ];
 
 // posisi kotak aktif, urutannya sama dengan menu di atas
@@ -21,6 +22,7 @@ const posisiKotak = [
   "translate-y-12 max-md:translate-y-14 max-sm:translate-y-14",
   "translate-y-24 max-md:translate-y-28 max-sm:translate-y-28",
   "translate-y-36 max-md:translate-y-42 max-sm:translate-y-42",
+  "translate-y-48 max-md:translate-y-56 max-sm:translate-y-56",
 ];
 
 function Sidebar() {
