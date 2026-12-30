@@ -2,17 +2,18 @@ import { motion } from "framer-motion";
 
 function WhySection() {
   return (
-    <section className="relative bg-dark-blue px-16 py-28 max-md:px-5 max-md:py-16">
-      <div className="flex items-center gap-28 max-xl:flex-col max-xl:items-start max-xl:gap-12">
-        <div>
-          <h3 className="font-jakarta font-bold text-sm pb-2.5 text-brown-muted">WHY SETAPAK</h3>
+    <section className="relative bg-dark-blue px-16 max-md:px-6 max-lg:px-8 py-28 max-md:py-14 max-lg:py-16">
+      <div className="flex max-md:flex-col items-center max-md:items-start gap-28 max-md:gap-10">
+        <div className="max-md:w-full max-lg:w-[32%] min-w-0 max-lg:shrink-0">
+          <h3 className="pb-2.5 font-jakarta font-bold text-brown-muted text-sm">
+            WHY SETAPAK
+          </h3>
           <motion.h1
             initial={{ opacity: 0, y: 35 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.8, ease: "easeOut" }}
-            className="font-clash font-bold text-5xl max-sm:text-4xl text-white max-w-141.25"
-          >
+            className="max-w-141.25 max-md:max-w-130 font-clash font-bold text-white max-sm:text-[38px] max-md:text-[42px] max-lg:text-[38px] text-5xl max-md:leading-[1.02] max-lg:leading-[1.03]">
             Start with your budget, not a mess of open tabs.
           </motion.h1>
           <motion.p
@@ -20,13 +21,12 @@ function WhySection() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
-            className="text-white font-jakarta font-normal text-base pt-6"
-          >
+            className="pt-6 max-md:pt-3 max-lg:pt-4 font-jakarta font-normal text-white max-md:text-[15px] max-lg:text-xs text-base max-lg:leading-relaxed">
             Setapak pulls it all together into one itinerary.
           </motion.p>
         </div>
 
-        <div className="flex gap-9 shrink-0 max-sm:hidden">
+        <div className="max-sm:hidden flex max-lg:flex-1 max-md:justify-center max-lg:items-center gap-9 max-md:gap-6 max-md:w-full max-lg:min-w-0 shrink-0">
           <motion.svg
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -37,7 +37,7 @@ function WhySection() {
             viewBox="0 0 195 262"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-          >
+            className="max-md:w-31.5 max-lg:w-33 max-lg:h-auto max-lg:shrink-0">
             <motion.g
               className="cursor-pointer"
               initial={{ opacity: 0, scale: 0 }}
@@ -45,8 +45,7 @@ function WhySection() {
               viewport={{ once: true }}
               whileHover={{ scale: 1.15, rotate: 8 }}
               whileTap={{ scale: 0.9 }}
-              transition={{ type: "spring", bounce: 0.55, delay: 0.25 }}
-            >
+              transition={{ type: "spring", bounce: 0.55, delay: 0.25 }}>
               <rect
                 x="5.06445"
                 y="11.6904"
@@ -78,8 +77,7 @@ function WhySection() {
               viewport={{ once: true }}
               whileHover={{ scale: 1.15, rotate: 8 }}
               whileTap={{ scale: 0.9 }}
-              transition={{ type: "spring", bounce: 0.55, delay: 0.4 }}
-            >
+              transition={{ type: "spring", bounce: 0.55, delay: 0.4 }}>
               <rect
                 x="110.933"
                 y="56.6311"
@@ -111,8 +109,7 @@ function WhySection() {
               viewport={{ once: true }}
               whileHover={{ scale: 1.15, rotate: 8 }}
               whileTap={{ scale: 0.9 }}
-              transition={{ type: "spring", bounce: 0.55, delay: 0.55 }}
-            >
+              transition={{ type: "spring", bounce: 0.55, delay: 0.55 }}>
               <rect
                 x="7.32129"
                 y="119.936"
@@ -137,8 +134,7 @@ function WhySection() {
               viewport={{ once: true }}
               whileHover={{ scale: 1.15, rotate: 8 }}
               whileTap={{ scale: 0.9 }}
-              transition={{ type: "spring", bounce: 0.55, delay: 0.7 }}
-            >
+              transition={{ type: "spring", bounce: 0.55, delay: 0.7 }}>
               <rect
                 x="97.3408"
                 y="178.057"
@@ -169,9 +165,8 @@ function WhySection() {
             whileInView={{ opacity: 1, y: 0, clipPath: "inset(0% 0% 0% 0%)" }}
             viewport={{ once: true }}
             transition={{ duration: 1, delay: 0.35, ease: "easeOut" }}
-            className="w-95 max-w-95 bg-white px-7 py-5 rounded-3xl rotate-6"
-          >
-            <h2 className="font-jakarta font-bold text-xl text-blue-dark border-b-2 border-line pb-3 mb-2">
+            className="bg-white px-7 max-md:px-6 max-lg:px-5 py-5 max-md:py-5 max-lg:py-4 rounded-3xl w-95 max-lg:w-full max-w-95 max-md:max-w-90 max-lg:max-w-77.5 rotate-6 max-md:rotate-3">
+            <h2 className="mb-2 pb-3 max-lg:pb-2 border-line border-b-2 font-jakarta font-bold text-blue-dark max-lg:text-base text-xl">
               Bali, day 1
             </h2>
             <motion.div
@@ -180,10 +175,13 @@ function WhySection() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ type: "spring", delay: 0.8 }}
-              className="flex gap-5 border-b-2 border-line items-center pb-3 mb-2"
-            >
-              <h3 className="font-jakarta text-xl font-bold text-red-muted">09:00</h3>
-              <p className="font-jakarta font-normal text-base text-blue-dark">Melasti Beach</p>
+              className="flex items-center gap-5 max-lg:gap-3 mb-2 pb-3 max-lg:pb-2 border-line border-b-2">
+              <h3 className="font-jakarta font-bold text-red-muted max-lg:text-base text-xl">
+                09:00
+              </h3>
+              <p className="font-jakarta font-normal text-blue-dark max-lg:text-sm text-base">
+                Melasti Beach
+              </p>
             </motion.div>
             <motion.div
               whileHover={{ x: 8, scale: 1.03 }}
@@ -191,10 +189,13 @@ function WhySection() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ type: "spring", delay: 1.15 }}
-              className="flex gap-5 border-b-2 border-line items-center pb-3 mb-2"
-            >
-              <h3 className="font-jakarta text-xl font-bold text-red-muted">12:00</h3>
-              <p className="font-jakarta font-normal text-base text-blue-dark">Melasti Beach</p>
+              className="flex items-center gap-5 max-lg:gap-3 mb-2 pb-3 max-lg:pb-2 border-line border-b-2">
+              <h3 className="font-jakarta font-bold text-red-muted max-lg:text-base text-xl">
+                12:00
+              </h3>
+              <p className="font-jakarta font-normal text-blue-dark max-lg:text-sm text-base">
+                Lunch in Jimbaran
+              </p>
             </motion.div>
             <motion.div
               whileHover={{ x: 8, scale: 1.03 }}
@@ -202,10 +203,13 @@ function WhySection() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ type: "spring", delay: 1.5 }}
-              className="flex gap-5 items-center pb-3 mb-2"
-            >
-              <h3 className="font-jakarta text-xl font-bold text-red-muted">15:00</h3>
-              <p className="font-jakarta font-normal text-base text-blue-dark">Melasti Beach</p>
+              className="flex items-center gap-5 max-lg:gap-3 mb-2 pb-3 max-lg:pb-2">
+              <h3 className="font-jakarta font-bold text-red-muted max-lg:text-base text-xl">
+                15:00
+              </h3>
+              <p className="font-jakarta font-normal text-blue-dark max-lg:text-sm text-base">
+                Uluwatu Temple sunset
+              </p>
             </motion.div>
             <motion.div
               whileHover={{ x: 8, scale: 1.03 }}
@@ -213,9 +217,8 @@ function WhySection() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ type: "spring", delay: 1.85 }}
-              className="bg-brown-muted px-3 py-2 rounded-2xl"
-            >
-              <h3 className="font-jakarta font-bold text-base text-blue-dark">
+              className="bg-brown-muted px-3 py-2 rounded-2xl">
+              <h3 className="font-jakarta font-bold text-blue-dark max-lg:text-xs text-base">
                 Estimated total: IDR 3.8M
               </h3>
             </motion.div>
@@ -223,20 +226,21 @@ function WhySection() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-16">
+      <div className="gap-8 grid grid-cols-1 md:grid-cols-2 pt-16">
         <motion.div
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}
-        >
-          <h3 className="font-jakarta font-bold text-sm text-white mb-4">WITHOUT SETAPAK</h3>
-          <div className="bg-blue-muted px-7 py-5 rounded-xl mb-4">
+          transition={{ duration: 0.7, delay: 0.2, ease: "easeOut" }}>
+          <h3 className="mb-4 font-jakarta font-bold text-white text-sm">
+            WITHOUT SETAPAK
+          </h3>
+          <div className="bg-blue-muted mb-4 px-7 py-5 rounded-xl">
             <p className="font-jakarta font-bold text-white text-sm">
               You only see the total cost after logging everything
             </p>
           </div>
-          <div className="bg-blue-muted px-7 py-5 rounded-xl mb-4">
+          <div className="bg-blue-muted mb-4 px-7 py-5 rounded-xl">
             <p className="font-jakarta font-bold text-white text-sm">
               Plans scattered across chats and everyone's heads
             </p>
@@ -252,15 +256,16 @@ function WhySection() {
           initial={{ opacity: 0, y: 25 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.7, delay: 0.4, ease: "easeOut" }}
-        >
-          <h3 className="font-jakarta font-bold text-sm text-brown-muted mb-4">WITH SETAPAK</h3>
-          <div className="bg-brown-muted px-7 py-5 rounded-xl mb-4">
+          transition={{ duration: 0.7, delay: 0.4, ease: "easeOut" }}>
+          <h3 className="mb-4 font-jakarta font-bold text-brown-muted text-sm">
+            WITH SETAPAK
+          </h3>
+          <div className="bg-brown-muted mb-4 px-7 py-5 rounded-xl">
             <p className="font-jakarta font-bold text-dark-blue text-sm">
               Set your budget upfront and see the estimated total right away
             </p>
           </div>
-          <div className="bg-brown-muted px-7 py-5 rounded-xl mb-4">
+          <div className="bg-brown-muted mb-4 px-7 py-5 rounded-xl">
             <p className="font-jakarta font-bold text-dark-blue text-sm">
               One plan you can share with family or friends
             </p>
