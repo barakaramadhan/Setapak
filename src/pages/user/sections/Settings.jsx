@@ -19,8 +19,8 @@ const card =
 const rowCls = "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 max-sm:gap-x-2";
 const labelCls = "font-jakarta font-bold text-base text-grey-light max-lg:text-sm max-sm:text-xs max-sm:font-normal max-sm:text-grey-label";
 const valueCls = "font-jakarta font-semibold text-base text-grey-light break-all max-lg:text-sm";
-const smallBtn = "px-4 py-2 rounded-xl font-semibold text-xs";
-const smallBase = "ring-grey-label ring-1 ring-inset text-grey-light max-sm:bg-dark-blue max-sm:text-white max-sm:ring-dark-blue";
+const smallBtn = "px-5 py-2 rounded-2xl font-semibold text-sm";
+const smallBase = "ring-grey-label ring-2 ring-inset text-grey-light bg-white";
 const smallFill = "bg-dark-blue rounded-xl text-white font-semibold";
 
 function Notice({ note }) {

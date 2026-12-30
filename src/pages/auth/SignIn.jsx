@@ -5,6 +5,7 @@ import FillButton from "../../components/ui/FillButton";
 import InputAll from "../../components/ui/InputAll";
 import ImageSignIn from "../../assets/images/auth/auth-cover.webp";
 import { useAuth } from "../../store/useAuth";
+import LogoSetapak from "../../assets/images/logo/logo-setapak-dark.webp";
 
 export default function SignIn() {
   const { signIn, isSupabaseReady } = useAuth();
@@ -34,8 +35,8 @@ export default function SignIn() {
   return (
     <div ref={rootRef} className="flex min-h-screen w-full bg-bright-white overflow-hidden">
       <div className="flex flex-1 flex-col justify-between p-5">
-        <Link to="/" className="font-clash text-3xl font-bold text-grey-light">
-          SETAPAK
+        <Link to="/" className="w-fit">
+          <img src={LogoSetapak} alt="SETAPAK" className="logo-setapak h-9 w-fit object-contain" />
         </Link>
 
         <div className="flex w-full flex-col items-center py-8">

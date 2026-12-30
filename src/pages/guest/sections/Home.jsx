@@ -78,7 +78,11 @@ function Home() {
           className="shrink-0 max-sm:w-full max-sm:flex max-sm:justify-center"
         >
           <div className="max-md:hidden">
-            <SwapButton onClick={() => navigate("/chats")}>
+            <SwapButton
+              onClick={() => navigate("/chats")}
+              pillClassName="bg-[#CFA766] text-[#1F1B16] ring-0"
+              circleClassName="bg-[#CFA766] text-[#1F1B16] ring-0"
+            >
               Let's Go
             </SwapButton>
           </div>

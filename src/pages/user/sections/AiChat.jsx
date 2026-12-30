@@ -248,14 +248,10 @@ function TempatCards({ places }) {
   );
 }
 
-function Avatar({ ai, src }) {
-  return ai ? (
+function Avatar() {
+  return (
     <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-grey-light text-white">
       <i className="fi fi-rr-sparkles text-sm leading-none pt-1"></i>
-    </span>
-  ) : (
-    <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-grey-label/40 text-xs font-bold text-grey-light">
-      {src}
     </span>
   );
 }
@@ -402,7 +398,6 @@ function AiChatInner() {
   // Profil trip dibaca dari SEMUA pesan user. Fakta ini yang dikirim ke AI
   // supaya kota/durasi/budget/makanan tidak ditanyakan ulang.
   const facts = useMemo(() => extractTripFacts(messages), [messages]);
-  const inisial = (displayName(user) || "U").slice(0, 1).toUpperCase();
 
   // Tempat terakhir yang punya koordinat -> ditampilkan di peta kanan.
   const titikPeta = useMemo(() => tempatPetaTerbaru(messages), [messages]);
@@ -1060,16 +1055,20 @@ function AiChatInner() {
                     </div>
                   );
                 }
-                const ai = msg.role !== "user";
+                if (msg.role === "user") {
+                  return (
+                    <div key={msg.id} className="flex justify-end">
+                      <p className="max-w-[75%] whitespace-pre-wrap break-words rounded-2xl bg-arctic-blue px-4 py-3 text-sm text-white max-sm:max-w-[90%]">
+                        {msg.text}
+                      </p>
+                    </div>
+                  );
+                }
                 return (
                   <div key={msg.id} className="flex items-start gap-3">
-                    <Avatar ai={ai} src={inisial} />
+                    <Avatar />
                     <div className="min-w-0 flex-1 pt-1">
-                      {ai ? (
-                        <AiText text={bersihkanSitasi(msg.text)} />
-                      ) : (
-                        <p className="text-sm text-grey-light">{msg.text}</p>
-                      )}
+                      <AiText text={bersihkanSitasi(msg.text)} />
 
                       {msg.wizardKey && msg.id === terakhirId && opsiAktif ? (
                         <WizardForm
@@ -1081,8 +1080,7 @@ function AiChatInner() {
                         />
                       ) : null}
 
-                      {ai &&
-                      msg.id === terakhirId &&
+                      {                      msg.id === terakhirId &&
                       !wiz &&
                       !isLoading &&
                       Array.isArray(msg.options) &&
@@ -1130,7 +1128,7 @@ function AiChatInner() {
                         </div>
                       ) : null}
 
-                      {ai && msg.source && msg.source !== "sistem" && (
+                      {msg.source && msg.source !== "sistem" && (
                         <span className="mt-1 block text-[11px] text-grey-light/50">
                           {msg.source === "engine"
                             ? "Setapak Planner"
@@ -1204,7 +1202,7 @@ function AiChatInner() {
 
               {isLoading && (
                 <div className="flex items-start gap-3">
-                  <Avatar ai />
+                  <Avatar />
                   <div className="flex items-center gap-2 pt-2 text-sm text-grey-label">
                     <span>
                       {mode === "search"

@@ -26,7 +26,7 @@ function WhySection() {
           </motion.p>
         </div>
 
-        <div className="flex gap-9 shrink-0 max-sm:zoom-[0.53]">
+        <div className="flex gap-9 shrink-0 max-sm:hidden">
           <motion.svg
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
@@ -193,7 +193,7 @@ function WhySection() {
               transition={{ type: "spring", delay: 1.15 }}
               className="flex gap-5 border-b-2 border-line items-center pb-3 mb-2"
             >
-              <h3 className="font-jakarta text-xl font-bold text-red-muted">09:00</h3>
+              <h3 className="font-jakarta text-xl font-bold text-red-muted">12:00</h3>
               <p className="font-jakarta font-normal text-base text-blue-dark">Melasti Beach</p>
             </motion.div>
             <motion.div
@@ -204,7 +204,7 @@ function WhySection() {
               transition={{ type: "spring", delay: 1.5 }}
               className="flex gap-5 items-center pb-3 mb-2"
             >
-              <h3 className="font-jakarta text-xl font-bold text-red-muted">09:00</h3>
+              <h3 className="font-jakarta text-xl font-bold text-red-muted">15:00</h3>
               <p className="font-jakarta font-normal text-base text-blue-dark">Melasti Beach</p>
             </motion.div>
             <motion.div
