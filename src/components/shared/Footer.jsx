@@ -7,9 +7,21 @@ import LogoSetapakFooter from "../../assets/images/logo/logo-setapak-dark.webp";
 
 const socialRows = [
   [
-    { label: "Setapak", icon: "fi fi-brands-youtube pt-2" },
-    { label: "SetapakGo", icon: "fi fi-brands-instagram pt-1" },
-    { label: "Setapak", icon: "fi fi-brands-facebook pt-1" },
+    {
+      label: "Setapak",
+      href: "https://www.youtube.com/@TheRijalz",
+      icon: "fi fi-brands-youtube pt-2",
+    },
+    {
+      label: "SetapakGo",
+      href: "https://www.instagram.com/setapakgo/",
+      icon: "fi fi-brands-instagram pt-1",
+    },
+    {
+      label: "Setapak",
+      href: "https://www.facebook.com/setapak/",
+      icon: "fi fi-brands-facebook pt-1",
+    },
   ],
   [
     { label: "fawwazRN", href: "https://github.com/fawwazRN", icon: "fi fi-brands-github pt-1" },
@@ -20,7 +32,7 @@ const socialRows = [
     },
     {
       label: "Izzamnuddin",
-      href: "https://github.com/Izzamnuddin",
+      href: "https://github.com/Coolgraydudes",
       icon: "fi fi-brands-github pt-1",
     },
   ],
